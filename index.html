@@ -399,9 +399,12 @@ function liveState(){
  const macMin=N?(Date.now()-new Date(N.t))/60000:1e9;
  if(N&&macMin<=10&&!N.ready)return{text:N.state||'Not ready for jobs',lv:'bad'};
  if(E){const idle=E.act?(Date.now()-E.act)/60000:1e9;
-  if(!E.online)return{text:'Offline on the explorer',lv:'bad'};
-  if(idle>15)return{text:'Online, no job for '+(idle<120?Math.round(idle)+' min':fN(idle/60,1)+' h'),lv:'warn'};
-  return{text:'Working',lv:'ok'}}
+  // Jobs are the proof. The explorer's own online flag flickers between reads (seen 23 Dec 22:27: flagged not online 30 s after a paid job),
+  // so it only counts when there has also been no job for a while.
+  const gap=idle<120?Math.round(idle)+' min':fN(idle/60,1)+' h';
+  if(idle<=15)return{text:'Working',lv:'ok'};
+  if(E.online)return{text:'Online, no job for '+gap,lv:'warn'};
+  return{text:'No job for '+gap+', not seen online',lv:'bad'}}
  if(N)return{text:N.state,lv:!N.ready?'bad':(macMin>75||N.busy===0)?'warn':'ok'};
  return null}
 dash.draw('x_state',el=>{const S=liveState();el.textContent=S?S.text:'\u2014';if(!loading())el.classList.remove('dash-skeleton')});
