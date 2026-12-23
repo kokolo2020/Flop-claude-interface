@@ -110,14 +110,14 @@ body{padding:10px}
   <p class="fx-statline"><b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
-<p class="fx-take" id="takeaway">With the tip on, the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip">—</b> G_n an hour, <b data-draw="tk_x" data-source="phase_rates" data-field="x_norway" data-where="id=tip">—</b> times the Norway rate, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="id=tip">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip">—</b> failed settlements.</p>
+<p class="fx-take" id="takeaway">In its current setup the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip">—</b> G_n an hour, <b data-draw="tk_x" data-source="phase_rates" data-field="x_norway" data-where="id=tip">—</b> times the Norway rate, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="id=tip">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip">—</b> failed settlements.</p>
 
 <div class="fx-tiles" id="tiles">
  <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served today</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n since 15:00, all GPUs</div></div>
  <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled today</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
  <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_rate_nor" data-source="phase_rates" data-field="gn_per_h" data-where="id=norway">—</b></div></div>
  <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_jobs_nor" data-source="phase_rates" data-field="settled_per_h" data-where="id=norway">—</b></div></div>
- <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements since the tip</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip"></div><div class="fx-small">before the tip: <b data-draw="t_fail_before" data-source="phase_rates" data-field="settle_failed" data-where="id=notip">—</b> in about an hour</div></div>
+ <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip"></div><div class="fx-small">before the tip: <b data-draw="t_fail_before" data-source="phase_rates" data-field="settle_failed" data-where="id=notip">—</b> in about an hour</div></div>
  <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers <span class="fx-livetag" data-draw="lv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="t_v"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · <b data-draw="lv_h1">—</b> in the last hour, <b data-draw="lv_h24">—</b> in 24 h</div></div>
  <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
  <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
@@ -129,8 +129,8 @@ body{padding:10px}
 <div class="fx-two">
  <div class="fx-card" id="work" data-embeddable><h2>Work served today</h2><p class="fx-note">Running total of G_n served since 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
   <div class="fx-chart fx-rel" data-draw="c_work" data-source="work events" data-field="gn"></div>
-  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, with tip</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
- <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in three setups today, counted per hour while each one ran. Bars compare G_n served per hour.</p>
+  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
+ <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in each setup today, counted per hour while that setup ran. Bars compare G_n served per hour.</p>
   <div data-draw="c_setups" data-source="phase_rates" data-field="gn_per_h"></div></div>
 </div>
 
@@ -185,7 +185,7 @@ const dayOnly=d=>d3.utcFormat('%a %d %b')(new Date(+new Date(d)+ICT));
 const fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
 const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'K':fN(v);
 const num=v=>v==null||v===''?null:+v;
-const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399'};
+const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8'};
 const SC={active:'#34d399',standby:'#fbbf24',stopped:'#93a2c6'};
 
 dash.calc('phase_rates',{title:'Work per hour by setup',description:'Each setup\u2019s totals divided by the hours it ran, and how many times the Norway rate that is',inputs:['phases'],
@@ -293,7 +293,7 @@ dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||
   const top=el('div','fx-setup-top');const name=el('span','fx-setup-name',p.setup);if(p.live)name.append(el('span','fx-live','now'));
   top.append(name,el('span','fx-setup-time',hm(p.start)+' to '+hm(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
   const bar=el('div','fx-bar');const fill=el('i');fill.style.width=Math.max(2,100*(p.gn_per_h||0)/max)+'%';
-  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:COL['PRO 6000, 14B, tip'];bar.append(fill);
+  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
   const nums=el('div','fx-setup-nums');
   const item=(v,label)=>{const s=el('span');s.append(el('b',null,v),' '+label);return s};
   nums.append(item(short(p.gn_per_h),'G_n per hour'),item(fN(p.settled_per_h),'jobs settled per hour'),item(fN(p.settled)+' of '+fN(p.opened),'jobs settled'),item(fN(p.settle_failed),'failed settlements'));
