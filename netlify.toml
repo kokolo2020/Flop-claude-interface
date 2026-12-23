@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+# Live wallet, vouchers and job counts come from the owner's other site's read-only API.
+[[redirects]]
+  from = "/fi/*"
+  to = "https://flop-interface.netlify.app/api/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/status.json"
+  [headers.values]
+    Cache-Control = "no-store"

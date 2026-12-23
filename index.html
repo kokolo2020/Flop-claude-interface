@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLOP miner live</title><meta name="description" content="Read-only live status of a FLOP testnet miner"><meta name="robots" content="noindex">
+<style>
+:root{--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--cds-font-size-body:14px}
+html,body{margin:0;background:#05080f}
+body{padding:10px}
+.dash-skeleton{color:transparent!important;background:rgba(147,162,198,.14);border-radius:6px}
+.fx .fx-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px;margin-bottom:2px}
+.fx .fx-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--fx-acc);margin-bottom:2px}
+.fx .fx-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fx .fx-upd{font-size:12px;color:var(--fx-mut)}
+.fx .fx-upd.fx-bad{color:var(--fx-bad)}
+.fx .fx-btn{font:inherit;font-size:13.5px;font-weight:650;color:var(--fx-fg);background:#18223d;border:1px solid #3a4c7a;border-radius:10px;padding:8px 14px;cursor:pointer}
+.fx .fx-btn:hover{background:#1f2c4f}
+.fx .fx-btn:disabled{opacity:.6;cursor:default}
+.fx .fx-btn:focus-visible{outline:2px solid var(--fx-acc);outline-offset:2px}
+.fx .fx-livetag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;color:#06281d;background:var(--fx-ok)}
+.fx .fx-livetag:empty{display:none}
+@media (min-width:900px){.fx .fx-tiles{grid-template-columns:repeat(4,1fr)}}
+
+#dash-root{--dash-gutter:0}
+.fx{--fx-bg:#0a0f1e;--fx-panel:#121a2f;--fx-panel2:#0e1527;--fx-line:#243152;--fx-fg:#e9eefc;--fx-mut:#93a2c6;--fx-acc:#38bdf8;--fx-ok:#34d399;--fx-warn:#fbbf24;--fx-bad:#f87171;--fx-nor:#7c9cf5;
+ font-family:var(--font-anthropic-sans);color:var(--fx-fg);background:var(--fx-bg);max-width:1120px;margin:0 auto;padding:18px;border-radius:16px;font-size:var(--cds-font-size-body);line-height:1.4}
+.fx *{box-sizing:border-box}
+.fx h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.01em;color:var(--fx-fg)}
+.fx .fx-sub{margin:2px 0 14px;color:var(--fx-mut);font-size:13px}
+.fx h2{font-size:15px;font-weight:650;margin:0 0 2px;color:var(--fx-fg)}
+.fx .fx-note{color:var(--fx-mut);font-size:12.5px;margin:0 0 10px}
+.fx .fx-card{background:var(--fx-panel);border:1px solid var(--fx-line);border-radius:14px;padding:16px;min-width:0;margin-bottom:12px}
+.fx .fx-status{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--fx-line);background:var(--fx-panel)}
+.fx .fx-status.fx-ok{border-color:rgba(52,211,153,.55);background:linear-gradient(120deg,rgba(52,211,153,.16),rgba(18,26,47,.9) 60%)}
+.fx .fx-status.fx-warn{border-color:rgba(251,191,36,.6);background:linear-gradient(120deg,rgba(251,191,36,.16),rgba(18,26,47,.9) 60%)}
+.fx .fx-status.fx-bad{border-color:rgba(248,113,113,.65);background:linear-gradient(120deg,rgba(248,113,113,.2),rgba(18,26,47,.9) 60%)}
+.fx .fx-lamp{flex:none;width:16px;height:16px;border-radius:50%;background:var(--fx-mut)}
+.fx .fx-ok .fx-lamp{background:var(--fx-ok);box-shadow:0 0 0 5px rgba(52,211,153,.18)}
+.fx .fx-warn .fx-lamp{background:var(--fx-warn);box-shadow:0 0 0 5px rgba(251,191,36,.18)}
+.fx .fx-bad .fx-lamp{background:var(--fx-bad);box-shadow:0 0 0 5px rgba(248,113,113,.2)}
+.fx .fx-state{font-size:26px;font-weight:750;line-height:1.15;min-height:30px;min-width:120px}
+.fx .fx-statline{margin:3px 0 0;color:var(--fx-mut);font-size:13px}
+.fx .fx-statline b{color:var(--fx-fg);font-weight:650}
+.fx .fx-old{color:var(--fx-warn)}
+.fx .fx-take{margin:0 0 14px;font-size:14.5px;color:#cfd9f3}
+.fx .fx-take b{color:var(--fx-fg);font-weight:700}
+.fx .fx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fx .fx-tile{background:var(--fx-panel);border:1px solid var(--fx-line);border-radius:14px;padding:13px 14px;min-width:0}
+.fx .fx-lab{color:var(--fx-mut);font-size:12px}
+.fx .fx-big{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 2px;white-space:nowrap;min-height:34px;color:var(--fx-fg)}
+.fx .fx-big.fx-c-ok{color:var(--fx-ok)} .fx .fx-big.fx-c-warn{color:var(--fx-warn)} .fx .fx-big.fx-c-bad{color:var(--fx-bad)} .fx .fx-big.fx-c-acc{color:var(--fx-acc)}
+.fx .fx-small{color:var(--fx-mut);font-size:12px}
+.fx .fx-small b{color:#cfd9f3;font-weight:600}
+.fx .fx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.fx .fx-rel{position:relative}
+.fx .fx-chart{min-height:240px;width:100%}
+.fx .fx-map{min-height:150px;width:100%;margin-top:10px}
+.fx svg{display:block;overflow:visible}
+.fx svg text{font-family:var(--font-anthropic-sans);font-size:11px;fill:var(--fx-mut)}
+.fx .fx-tip{position:absolute;pointer-events:none;background:#0b1326;border:1px solid #3a4c7a;color:var(--fx-fg);padding:5px 9px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.fx .fx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--fx-mut)}
+.fx .fx-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.fx .fx-legend i.fx-band{height:10px;border-radius:2px}
+.fx .fx-setup{padding:10px 0;border-top:1px solid var(--fx-line)}
+.fx .fx-setup:first-child{border-top:0;padding-top:2px}
+.fx .fx-setup-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px}
+.fx .fx-setup-name{font-weight:650}
+.fx .fx-setup-time{color:var(--fx-mut);font-size:12px}
+.fx .fx-bar{height:10px;border-radius:6px;background:rgba(124,156,245,.14);overflow:hidden;margin:7px 0 6px}
+.fx .fx-bar>i{display:block;height:100%;width:0;border-radius:6px;background:var(--fx-acc)}
+.fx .fx-setup-nums{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--fx-mut)}
+.fx .fx-setup-nums b{color:var(--fx-fg);font-weight:700;font-variant-numeric:tabular-nums}
+.fx .fx-live{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:650;color:#06281d;background:var(--fx-ok)}
+.fx ul.fx-list,.fx ol.fx-list{list-style:none;margin:0;padding:0}
+.fx .fx-todo-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--fx-line)}
+.fx .fx-todo-item:first-child{border-top:0;padding-top:2px}
+.fx .fx-tag{flex:none;align-self:flex-start;min-width:46px;text-align:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(147,162,198,.18);color:var(--fx-mut)}
+.fx .fx-tag.fx-you{background:var(--fx-warn);color:#2b1d00}
+.fx .fx-todo-item b{display:block;font-weight:650}
+.fx .fx-todo-item span.fx-d{display:block;color:var(--fx-mut);font-size:12.5px;margin-top:1px}
+.fx .fx-row{display:flex;align-items:baseline;gap:9px;padding:8px 0;border-top:1px solid var(--fx-line);font-size:13.5px}
+.fx .fx-row:first-child{border-top:0;padding-top:2px}
+.fx .fx-led{flex:none;width:9px;height:9px;border-radius:50%;background:var(--fx-mut);align-self:center}
+.fx .fx-row.fx-ok .fx-led{background:var(--fx-ok)} .fx .fx-row.fx-warn .fx-led{background:var(--fx-warn)} .fx .fx-row.fx-bad .fx-led{background:var(--fx-bad)}
+.fx .fx-k{flex:1 1 auto;color:#cfd9f3;min-width:0}
+.fx .fx-k small{display:block;color:var(--fx-mut);font-size:12px}
+.fx .fx-v{flex:none;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.fx .fx-row.fx-warn .fx-v{color:var(--fx-warn)} .fx .fx-row.fx-bad .fx-v{color:var(--fx-bad)}
+.fx .fx-scroll{overflow-x:auto}
+.fx table.fx-table{width:100%;border-collapse:collapse;font-size:13px}
+.fx .fx-table th{text-align:left;color:var(--fx-mut);font-weight:500;font-size:12px;padding:4px 8px 6px 0;border-bottom:1px solid var(--fx-line)}
+.fx .fx-table td{padding:7px 8px 7px 0;border-bottom:1px solid var(--fx-line);vertical-align:top}
+.fx .fx-table td.fx-num,.fx .fx-table th.fx-num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx .fx-table td small{display:block;color:var(--fx-mut);font-size:12px}
+.fx .fx-time-item{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--fx-line);font-size:13.5px}
+.fx .fx-time-item:first-child{border-top:0;padding-top:2px}
+.fx .fx-time-item time{flex:none;width:44px;color:var(--fx-acc);font-weight:650;font-variant-numeric:tabular-nums}
+.fx .fx-time-item.fx-jam time{color:var(--fx-bad)}
+.fx .fx-foot{color:var(--fx-mut);font-size:12px;margin:4px 2px 0}
+.fx .fx-err{color:var(--fx-bad);font-size:13px}
+</style></head><body>
+<div id="dash-root">
+<div class="fx">
+<div class="fx-top"><div><div class="fx-eyebrow">FLOP TESTNET · READ ONLY</div><h1 id="title">FLOP miner</h1></div>
+<div class="fx-actions"><span class="fx-upd" id="fx-upd">loading…</span><button class="fx-btn" id="fx-refresh" type="button">Refresh now</button></div></div>
+<p class="fx-sub" id="subtitle">Miner 1534 · <span data-draw="s_gpu" data-source="facts" data-field="gpu" data-row="0">—</span> · <span data-draw="s_place" data-source="facts" data-field="place" data-row="0">—</span> · <span data-draw="s_model" data-source="facts" data-field="model" data-row="0">—</span></p>
+
+<div class="fx-status" id="status" data-embeddable>
+ <div class="fx-lamp"></div>
+ <div>
+  <div class="fx-state dash-skeleton" data-draw="state" data-source="now" data-field="state" data-row="0"></div>
+  <p class="fx-statline"><b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
+ </div>
+</div>
+<p class="fx-take" id="takeaway">With the tip on, the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip">—</b> G_n an hour, <b data-draw="tk_x" data-source="phase_rates" data-field="x_norway" data-where="id=tip">—</b> times the Norway rate, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="id=tip">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip">—</b> failed settlements.</p>
+
+<div class="fx-tiles" id="tiles">
+ <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served today</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n since 15:00, all GPUs</div></div>
+ <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled today</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
+ <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_rate_nor" data-source="phase_rates" data-field="gn_per_h" data-where="id=norway">—</b></div></div>
+ <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_jobs_nor" data-source="phase_rates" data-field="settled_per_h" data-where="id=norway">—</b></div></div>
+ <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements since the tip</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip"></div><div class="fx-small">before the tip: <b data-draw="t_fail_before" data-source="phase_rates" data-field="settle_failed" data-where="id=notip">—</b> in about an hour</div></div>
+ <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers <span class="fx-livetag" data-draw="lv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="t_v"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · <b data-draw="lv_h1">—</b> in the last hour, <b data-draw="lv_h24">—</b> in 24 h</div></div>
+ <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
+ <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
+</div>
+
+<div class="fx-card" id="todo" data-embeddable><h2>Open points</h2><p class="fx-note">What needs the owner or is waiting on others, most urgent first.</p>
+ <ul class="fx-list" data-draw="todo" data-source="todo" data-field="item"></ul></div>
+
+<div class="fx-two">
+ <div class="fx-card" id="work" data-embeddable><h2>Work served today</h2><p class="fx-note">Running total of G_n served since 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
+  <div class="fx-chart fx-rel" data-draw="c_work" data-source="work events" data-field="gn"></div>
+  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, with tip</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
+ <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in three setups today, counted per hour while each one ran. Bars compare G_n served per hour.</p>
+  <div data-draw="c_setups" data-source="phase_rates" data-field="gn_per_h"></div></div>
+</div>
+
+<div class="fx-two">
+ <div class="fx-card" id="health" data-embeddable><h2>Health</h2><p class="fx-note">Green is fine, amber needs a look, red needs action.</p>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Miner ready for jobs</span><span class="fx-v" data-draw="h_ready" data-source="now" data-field="ready" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Tip on our transactions<small><span data-draw="h_tip_amt" data-source="facts" data-field="tip_flop" data-row="0">—</span> FLOP each, so they land in full blocks</small></span><span class="fx-v" data-draw="h_tip" data-source="now" data-field="tip" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Signer fences waiting<small>blocked signatures; cleared automatically from the Mac</small></span><span class="fx-v" data-draw="h_pend" data-source="now" data-field="pend" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Speed cap, G_n per second<small>lease ends about <span data-draw="h_lease" data-source="now" data-field="lease_end" data-row="0">—</span>, worked out from block speed</small></span><span class="fx-v" data-draw="h_cap" data-source="now" data-field="cap" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Disk used on the miner</span><span class="fx-v" data-draw="h_disk" data-source="now" data-field="disk" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Wallet, free FLOP<small><span data-draw="h_cushion" data-source="now" data-field="cushion" data-row="0">—</span> above the pause floor</small></span><span class="fx-v" data-draw="h_wallet" data-source="now" data-field="wallet" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Last backup to the Mac<small>finished run of <span data-draw="h_bk_t" data-source="facts" data-field="backup_t" data-row="0">—</span>, next one <span data-draw="h_bk_next" data-source="facts" data-field="backup_next" data-row="0">—</span></small></span><span class="fx-v" data-draw="h_bk" data-source="facts" data-field="backup_ok" data-row="0">—</span></div>
+ </div>
+ <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about</p>
+  <div class="fx-big dash-skeleton" data-draw="c_runout" data-source="now" data-field="runout" data-row="0"></div>
+  <p class="fx-small">$<b data-draw="c_credit" data-source="facts" data-field="vast_usd" data-row="0">—</b> read on Vast at <b data-draw="c_credit_t" data-source="facts" data-field="vast_t" data-row="0">—</b>; about $<b data-draw="c_now" data-source="now" data-field="credit_now" data-row="0">—</b> left now at $<b data-draw="c_burn" data-source="facts" data-field="burn_h" data-row="0">—</b> an hour for all rentals.</p>
+  <div class="fx-scroll"><table class="fx-table" data-source="sites" data-row-key="name"><thead><tr><th data-field="name">GPU</th><th data-field="role">Doing</th><th class="fx-num" data-field="cost_h">$ per hour</th></tr></thead><tbody data-draw="sites_rows"></tbody></table></div>
+  <div class="fx-map fx-rel" data-draw="c_map" data-source="land sites" data-field="lat"></div>
+ </div>
+</div>
+
+<div class="fx-card" id="today" data-embeddable><h2>What happened today</h2><p class="fx-note">Bangkok time.</p>
+ <ol class="fx-list" data-draw="timeline" data-source="events" data-field="label"></ol></div>
+
+<p class="fx-foot" id="foot">Work and job counts come from the miner's own logs and reach this page from the owner's Mac every 15 minutes. Wallet, vouchers and FLOPScan job counts are read live each time the page refreshes. Vast credit is typed in by hand. All times are Bangkok.</p>
+</div>
+</div>
+<script src="d3.min.js"></script>
+<script>// Small stand-in for the dashboard runtime: datasets, worked-out values and drawings.
+window.dash=(function(){
+ let DATA={},state='loading';const calcs={},draws={},ond=[],made=new WeakMap();
+ function get(id){
+  if(calcs[id]){const c=calcs[id];const ins=c.inputs.map(get);const bad=ins.find(i=>i.status!=='ok');
+   if(bad)return{status:bad.status,data:null};
+   try{return{status:'ok',data:c.fn(...ins.map(i=>i.data))}}catch(e){console.error('calc '+id,e);return{status:'error',data:null}}}
+  if(DATA[id])return{status:'ok',data:DATA[id]};
+  return{status:state,data:[]}}
+ function run(){
+  ond.forEach(f=>{try{f()}catch(e){console.error(e)}});
+  document.querySelectorAll('[data-draw]').forEach(el=>{const f=draws[el.getAttribute('data-draw')];if(!f)return;
+   try{if(typeof f==='function')f(el);else{if(!made.has(el))made.set(el,f.mount?f.mount(el):undefined);if(f.update)f.update(el,made.get(el))}}
+   catch(e){console.error('draw '+el.getAttribute('data-draw'),e)}})}
+ return{colors:['#38bdf8','#34d399','#fbbf24','#7c9cf5'],data:get,calc(id,o){calcs[id]=o},draw(n,f){if(f)draws[n]=f;else run()},onData(f){ond.push(f)},
+  params(){return{}},setParams(){},resetParams(){},setLink(){},refresh(){},_set(d,s){DATA=d;state=s||'missing'},_run:run}})();
+</script>
+<script>
+(function(){
+const ICT=7*3600e3;
+const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT));
+const dayHm=d=>d3.utcFormat('%a %d %b %H:%M')(new Date(+new Date(d)+ICT));
+const dayOnly=d=>d3.utcFormat('%a %d %b')(new Date(+new Date(d)+ICT));
+const fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
+const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'K':fN(v);
+const num=v=>v==null||v===''?null:+v;
+const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399'};
+const SC={active:'#34d399',standby:'#fbbf24',stopped:'#93a2c6'};
+
+dash.calc('phase_rates',{title:'Work per hour by setup',description:'Each setup\u2019s totals divided by the hours it ran, and how many times the Norway rate that is',inputs:['phases'],
+ fn:(phases)=>{
+  const P=phases.map(p=>{const h=+p.hours;return {id:p.id,setup:p.setup,start:p.start,end:p.end,live:+p.live,hours:h,opened:+p.opened,settled:+p.settled,gn:+p.gn,settle_failed:+p.settle_failed,
+   gn_per_h:h>0?+p.gn/h:null,settled_per_h:h>0?+p.settled/h:null,settle_pct:+p.opened?100*(+p.settled)/(+p.opened):null}});
+  const base=P.find(p=>p.id==='norway');
+  return P.map(p=>({...p,x_norway:base&&base.gn_per_h&&p.gn_per_h!=null?p.gn_per_h/base.gn_per_h:null}));
+ }});
+
+dash.calc('now',{title:'Miner status now',description:'The latest check, today\u2019s totals over all setups, the cap lease end from block speed and the Vast credit estimate',inputs:['readings','facts','phases'],
+ fn:(readings,facts,phases)=>{
+  const R=readings.map(r=>({...r,d:new Date(r.t)})).sort((a,b)=>a.d-b.d);
+  if(!R.length||!facts.length)return [];
+  const L=R[R.length-1],F=facts[0];
+  const ready=+L.ready?1:0,busy=num(L.busy)||0;
+  const state=!ready?'Not ready':busy>0?'Working':'Ready, waiting for jobs';
+  const total=k=>d3.sum(phases,p=>+p[k]||0);
+  const withBlock=R.filter(r=>r.block!=null);const B=withBlock[withBlock.length-1];
+  const blk=B?+B.block:+F.block,blkT=B?B.d:new Date(F.block_t);
+  const secPerBlock=(blkT-new Date(F.cap_t))/1000/(blk-(+F.cap_block));
+  const capExp=num(L.cap_exp)||+F.cap_exp;
+  const leaseEnd=new Date(+blkT+(capExp-blk)*secPerBlock*1000);
+  const hoursSince=(L.d-new Date(F.vast_t))/3600e3;
+  const runout=new Date(+new Date(F.vast_t)+(+F.vast_usd)/(+F.burn_h)*3600e3);
+  return [{t:L.t,state,ready,busy,slots:+F.slots,wallet:+L.wallet,cushion:+L.wallet-(+F.floor),disk:num(L.disk),tip:num(L.tip),pend:num(L.pend),
+   cap:num(L.cap)||+F.cap,lease_end:leaseEnd.toISOString(),lease_days:(leaseEnd-L.d)/864e5,
+   today_gn:total('gn'),today_settled:total('settled'),today_opened:total('opened'),
+   credit_now:Math.max(0,+F.vast_usd-(+F.burn_h)*hoursSince),runout:runout.toISOString(),hours_left:(runout-L.d)/3600e3}];
+ }});
+
+// one printed value: text from a source's rows, a dash until they are there
+function put(name,src,fn,after){dash.draw(name,el=>{const d=dash.data(src);let v=null;
+ if(d.status==='ok'&&d.data&&d.data.length){try{v=fn(d.data)}catch(e){v=null}}
+ el.textContent=v==null?'\u2014':v;if(d.status!=='loading')el.classList.remove('dash-skeleton');
+ if(after){try{after(el,d.status==='ok'&&d.data&&d.data.length?d.data:null)}catch(e){}}})}
+const byId=(rows,id)=>rows.find(r=>r.id===id);
+function level(el,lv){const row=el.closest('.fx-row');if(!row)return;row.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)row.classList.add('fx-'+lv)}
+
+put('s_gpu','facts',F=>F[0].gpu);put('s_place','facts',F=>F[0].place);put('s_model','facts',F=>F[0].model);
+put('state','now',N=>N[0].state);
+put('st_busy','now',N=>fN(N[0].busy));put('st_slots','now',N=>fN(N[0].slots));put('st_time','now',N=>hm(N[0].t));
+function paintAge(el){const d=dash.data('now');if(d.status!=='ok'||!d.data.length){el.textContent='\u2014';return}
+ const min=Math.max(0,Math.round((Date.now()-new Date(d.data[0].t))/60000));const old=min>75;
+ el.textContent=min<60?'('+min+' min ago'+(old?', may be out of date)':')'):'('+fN(min/60,1)+' hours ago, out of date)';
+ el.classList.toggle('fx-old',old)}
+dash.draw('st_age',{mount:el=>setInterval(()=>paintAge(el),60000),update:el=>paintAge(el),unmount:(el,id)=>clearInterval(id)});
+dash.onData(()=>{const d=dash.data('now');const N=d.status==='ok'&&d.data.length?d.data[0]:null;
+ const min=N?(Date.now()-new Date(N.t))/60000:0;
+ const lv=!N?null:!N.ready?'bad':(min>75||N.busy===0)?'warn':'ok';
+ document.querySelectorAll('.fx-status').forEach(s=>{s.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)s.classList.add('fx-'+lv)})});
+
+put('tk_rate','phase_rates',P=>short(byId(P,'tip').gn_per_h));
+put('tk_x','phase_rates',P=>fN(byId(P,'tip').x_norway,1));
+put('tk_set','phase_rates',P=>fN(byId(P,'tip').settled));
+put('tk_fail','phase_rates',P=>fN(byId(P,'tip').settle_failed));
+
+put('t_gn','now',N=>short(N[0].today_gn));
+put('t_set','now',N=>fN(N[0].today_settled));put('t_open','now',N=>fN(N[0].today_opened));
+put('t_rate','phase_rates',P=>short(byId(P,'tip').gn_per_h));put('t_rate_nor','phase_rates',P=>short(byId(P,'norway').gn_per_h));
+put('t_jobs','phase_rates',P=>fN(byId(P,'tip').settled_per_h));put('t_jobs_nor','phase_rates',P=>fN(byId(P,'norway').settled_per_h));
+put('t_fail','phase_rates',P=>fN(byId(P,'tip').settle_failed),(el,P)=>{el.classList.remove('fx-c-ok','fx-c-warn');if(P)el.classList.add(byId(P,'tip').settle_failed>0?'fx-c-warn':'fx-c-ok')});
+put('t_fail_before','phase_rates',P=>fN(byId(P,'notip').settle_failed));
+put('t_v','facts',F=>fN(F[0].vouchers));put('t_v_goal','facts',F=>fN(F[0].voucher_goal));put('t_v_t','facts',F=>dayHm(F[0].vouchers_t));
+dash.draw('b_v',el=>{const d=dash.data('facts');const F=d.status==='ok'&&d.data.length?d.data[0]:null;
+ el.style.width=F?Math.max(1,Math.min(100,100*(+F.vouchers)/(+F.voucher_goal)))+'%':'0%'});
+
+put('h_ready','now',N=>N[0].ready?'Yes':'No',(el,N)=>level(el,N?(N[0].ready?'ok':'bad'):null));
+put('h_tip','now',N=>N[0].tip==null?null:(N[0].tip?'On':'Off'),(el,N)=>level(el,N&&N[0].tip!=null?(N[0].tip?'ok':'bad'):null));
+put('h_tip_amt','facts',F=>String(+F[0].tip_flop));
+put('h_pend','now',N=>N[0].pend==null?null:fN(N[0].pend),(el,N)=>level(el,N&&N[0].pend!=null?(N[0].pend>0?'warn':'ok'):null));
+put('h_cap','now',N=>fN(N[0].cap),(el,N)=>level(el,N?(N[0].lease_days<2?'bad':N[0].lease_days<4?'warn':'ok'):null));
+put('h_lease','now',N=>dayOnly(N[0].lease_end));
+put('h_disk','now',N=>N[0].disk==null?null:fN(N[0].disk)+'%',(el,N)=>level(el,N&&N[0].disk!=null?(N[0].disk>90?'bad':N[0].disk>80?'warn':'ok'):null));
+put('h_wallet','now',N=>fN(N[0].wallet),(el,N)=>level(el,N?(N[0].cushion<0?'bad':N[0].cushion<500?'warn':'ok'):null));
+put('h_cushion','now',N=>fN(N[0].cushion));
+put('h_bk','facts',F=>+F[0].backup_ok?'OK':'Failed',(el,F)=>level(el,F?(+F[0].backup_ok?'ok':'bad'):null));
+put('h_bk_t','facts',F=>hm(F[0].backup_t));put('h_bk_next','facts',F=>hm(F[0].backup_next));
+
+put('c_runout','now',N=>dayHm(N[0].runout),(el,N)=>{el.classList.remove('fx-c-warn','fx-c-bad');if(N){if(N[0].hours_left<12)el.classList.add('fx-c-bad');else if(N[0].hours_left<30)el.classList.add('fx-c-warn')}});
+put('c_credit','facts',F=>fN(F[0].vast_usd,2));put('c_credit_t','facts',F=>hm(F[0].vast_t));
+put('c_now','now',N=>fN(N[0].credit_now,0));put('c_burn','facts',F=>fN(F[0].burn_h,2));
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function fail(box,d,what){box.replaceChildren();if(d.status==='error')box.append(el('p','fx-err','Could not load '+what+'.'));else box.textContent='\u2014'}
+
+dash.draw('todo',box=>{const d=dash.data('todo');if(d.status!=='ok'){fail(box,d,'the open points');return}
+ const rows=[...d.data].sort((a,b)=>(+a.n)-(+b.n));
+ box.replaceChildren(...rows.map(r=>{const li=el('li','fx-todo-item');const who=String(r.who||'');
+  const body=el('div');body.append(el('b',null,r.item),el('span','fx-d',r.detail));
+  li.append(el('span','fx-tag'+(who==='You'?' fx-you':''),who),body);return li}))});
+
+dash.draw('timeline',box=>{const d=dash.data('events');if(d.status!=='ok'){fail(box,d,'the timeline');return}
+ const rows=[...d.data].sort((a,b)=>new Date(a.t)-new Date(b.t));
+ box.replaceChildren(...rows.map(r=>{const li=el('li','fx-time-item'+(r.kind==='jam'?' fx-jam':''));
+  const t=el('time',null,hm(r.t));li.append(t,el('span',null,r.label+(r.t_end?' (until '+hm(r.t_end)+')':'')));return li}))});
+
+dash.draw('sites_rows',box=>{const d=dash.data('sites');if(d.status!=='ok'){box.replaceChildren();return}
+ box.replaceChildren(...d.data.map(r=>{const tr=el('tr');
+  tr.append(el('td',null,r.name),el('td',null,r.role),el('td','fx-num',fN(+r.cost_h,3)));return tr}))});
+
+dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||!d.data||!d.data.length){fail(box,d,'the comparison');return}
+ const P=d.data;const max=d3.max(P,p=>p.gn_per_h||0)||1;
+ box.replaceChildren(...P.map(p=>{const w=el('div','fx-setup');
+  const top=el('div','fx-setup-top');const name=el('span','fx-setup-name',p.setup);if(p.live)name.append(el('span','fx-live','now'));
+  top.append(name,el('span','fx-setup-time',hm(p.start)+' to '+hm(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
+  const bar=el('div','fx-bar');const fill=el('i');fill.style.width=Math.max(2,100*(p.gn_per_h||0)/max)+'%';
+  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:COL['PRO 6000, 14B, tip'];bar.append(fill);
+  const nums=el('div','fx-setup-nums');
+  const item=(v,label)=>{const s=el('span');s.append(el('b',null,v),' '+label);return s};
+  nums.append(item(short(p.gn_per_h),'G_n per hour'),item(fN(p.settled_per_h),'jobs settled per hour'),item(fN(p.settled)+' of '+fN(p.opened),'jobs settled'),item(fN(p.settle_failed),'failed settlements'));
+  w.append(top,bar,nums);return w}))});
+
+dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
+ if(W.status!=='ok'||!W.data.length){fail(box,W,'the work data');return}
+ const D=W.data.map(r=>({d:new Date(r.t),gn:+r.gn,settled:+r.settled,opened:+r.opened,setup:r.setup})).sort((a,b)=>a.d-b.d);
+ const EV=E.status==='ok'?E.data:[];
+ box.replaceChildren();
+ const w=Math.max(260,box.clientWidth||300),h=w<420?240:280,m={l:40,r:14,t:32,b:24};
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img')
+  .attr('aria-label','Running total of G_n served today, by setup, with the move, the transaction jams and the tip marked');
+ const x=d3.scaleUtc().domain(d3.extent(D,r=>r.d)).range([m.l,w-m.r]);
+ const y=d3.scaleLinear().domain([0,(d3.max(D,r=>r.gn)||1)*1.08]).nice(4).range([h-m.b,m.t]);
+ const fy=v=>v===0?'0':(v/1e6)+'M';
+ const gy=svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(fy).tickSize(-(w-m.l-m.r)));
+ gy.select('.domain').remove();gy.selectAll('line').style('stroke','rgba(124,156,245,.14)');
+ const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor((w-m.l-m.r)/70))).tickFormat(d=>hm(d)).tickSizeOuter(0));
+ gx.select('.domain').style('stroke','#3a4c7a');gx.selectAll('line').style('stroke','#3a4c7a');
+ const clampX=t=>Math.max(m.l,Math.min(w-m.r,x(new Date(t))));
+ EV.filter(e=>e.t_end&&(e.kind==='jam'||e.kind==='move')).forEach(e=>{const x0=clampX(e.t),x1=clampX(e.t_end);
+  svg.append('rect').attr('x',x0).attr('y',m.t).attr('width',Math.max(1,x1-x0)).attr('height',h-m.b-m.t).style('fill',e.kind==='jam'?'rgba(248,113,113,.2)':'rgba(147,162,198,.16)')});
+ EV.filter(e=>e.kind==='change').sort((a,b)=>new Date(a.t)-new Date(b.t)).forEach((e,i)=>{const xe=clampX(e.t);
+  svg.append('line').attr('x1',xe).attr('x2',xe).attr('y1',m.t-4).attr('y2',h-m.b).style('stroke','#93a2c6').style('stroke-dasharray','3 3').style('opacity',.7);
+  const right=xe>w-90;svg.append('text').attr('x',right?xe-4:xe+4).attr('y',i%2?m.t-18:m.t-6).attr('text-anchor',right?'end':'start').style('fill','#cfd9f3').text(e.short||'')});
+ for(let i=1;i<D.length;i++){const a=D[i-1],b=D[i],same=a.setup===b.setup;
+  svg.append('line').attr('x1',x(a.d)).attr('y1',y(a.gn)).attr('x2',x(b.d)).attr('y2',y(b.gn))
+   .style('stroke',same?(COL[b.setup]||'#38bdf8'):'#93a2c6').style('stroke-width',same?2.5:1.5).style('stroke-dasharray',same?null:'4 3').style('stroke-linecap','round')}
+ svg.selectAll('circle.p').data(D).join('circle').attr('class','p').attr('cx',r=>x(r.d)).attr('cy',r=>y(r.gn)).attr('r',2.2).style('fill',r=>COL[r.setup]||'#38bdf8');
+ const last=D[D.length-1];
+ svg.append('text').attr('x',x(last.d)).attr('y',y(last.gn)-8).attr('text-anchor','end').style('fill','#e9eefc').style('font-weight',700).style('font-size','12px').text(short(last.gn));
+ const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
+ const dot=svg.append('circle').attr('r',4.5).style('fill','none').style('stroke','#e9eefc').style('stroke-width',1.5).style('display','none');
+ const bis=d3.bisector(r=>r.d).center;
+ function show(ev){const [px]=d3.pointer(ev,box);const r=D[bis(D,x.invert(px))];if(!r)return;
+  dot.style('display',null).attr('cx',x(r.d)).attr('cy',y(r.gn));
+  tip.style('display','block').text(hm(r.d)+' \u00b7 '+short(r.gn)+' G_n \u00b7 '+fN(r.settled)+' jobs settled');
+  const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,x(r.d)-tw/2))+'px').style('top',Math.max(0,y(r.gn)-40)+'px')}
+ function hide(){tip.style('display','none');dot.style('display','none')}
+ svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',w-m.l-m.r).attr('height',h-m.b-m.t).style('fill','transparent')
+  .on('pointermove',show).on('pointerdown',show).on('pointerleave',hide)});
+
+dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
+ if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
+ box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York mining, Norway and Japan on standby');
+ const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
+ svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
+ const r=Math.max(1,w/440);
+ svg.selectAll('circle.l').data(L.data).join('circle').attr('class','l').attr('cx',d=>p([+d.lon,+d.lat])[0]).attr('cy',d=>p([+d.lon,+d.lat])[1]).attr('r',r).style('fill','#42629c').style('opacity',.75);
+ const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
+ const g=svg.selectAll('g.s').data(S.data).join('g').attr('class','s').attr('transform',d=>'translate('+p([+d.lon,+d.lat]).join(',')+')');
+ g.append('circle').attr('r',d=>d.status==='active'?7:5).style('fill',d=>SC[d.status]||SC.stopped).style('stroke','#0a0f1e').style('stroke-width',2)
+  .on('pointermove',(e,d)=>{const [px,py]=d3.pointer(e,box);tip.style('display','block').text(d.name+' \u00b7 '+d.role+' \u00b7 $'+fN(+d.cost_h,3)+'/h');const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top',Math.max(0,py-36)+'px')})
+  .on('pointerleave',()=>tip.style('display','none'));
+ g.append('text').attr('x',d=>(+d.lon>100?-10:10)).attr('y',4).attr('text-anchor',d=>(+d.lon>100?'end':'start')).style('fill','#e9eefc').style('font-size','12px').style('font-weight',600).text(d=>d.name)});
+})();
+</script>
+<script>// Public page extras: live wallet, vouchers and FLOPScan job counts, the Refresh button and loading the miner data.
+(function(){
+const ICT=7*3600e3,fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
+const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT)),hms=d=>d3.utcFormat('%H:%M:%S')(new Date(+new Date(d)+ICT));
+const row=id=>{const d=dash.data(id);return d.status==='ok'&&d.data&&d.data.length?d.data[0]:null};
+const loading=()=>dash.data('facts').status==='loading';
+function val(name,fn){dash.draw(name,el=>{let v=null;try{v=fn(row('live'),row('facts'))}catch(e){}
+ el.textContent=v==null?'\u2014':v;if(!loading())el.classList.remove('dash-skeleton')})}
+const vouch=(L,F)=>L&&L.vouchers!=null?L.vouchers:(F?+F.vouchers:null);
+const sign=(v,n)=>(v>=0?'+':'')+fN(v,n);
+val('t_v',(L,F)=>{const v=vouch(L,F);return v==null?null:fN(v,2)});
+dash.draw('b_v',el=>{const F=row('facts'),v=vouch(row('live'),F);el.style.width=v!=null&&F?Math.max(1,Math.min(100,100*v/(+F.voucher_goal)))+'%':'0%'});
+val('lv_h1',L=>L&&L.v1h!=null?sign(L.v1h,2):null);
+val('lv_h24',L=>L&&L.v24h!=null?sign(L.v24h,2):null);
+val('lv_tag',L=>L&&L.vouchers!=null?'live':'');
+val('lv_tag2',L=>L&&L.free!=null?'live':'');
+val('lv_tag3',L=>L&&L.paid!=null?'live':'');
+val('lv_free',L=>{const N=row('now');const v=L&&L.free!=null?L.free:(N?N.wallet:null);return v==null?null:fN(v,2)});
+val('lv_block',L=>L&&L.block!=null?fN(L.block):null);
+val('lv_at',L=>L&&L.at?hms(L.at):null);
+val('lv_paid',L=>L&&L.paid!=null?fN(L.paid):null);
+val('lv_in',L=>L&&L.incoming!=null?fN(L.incoming):null);
+val('lv_since',L=>L&&L.since?hm(L.since):null);
+val('lv_open',L=>L&&L.open!=null?fN(L.open):null);
+val('lv_disc',L=>L&&L.discarded!=null?fN(L.discarded):null);
+
+const btn=document.getElementById('fx-refresh'),upd=document.getElementById('fx-upd');
+const REPO='kokolo2020/Flop-claude-interface';
+let land=null,busy=false,last=0;
+const getJ=async(u,o)=>{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+async function loadStatus(){
+ const tries=await Promise.allSettled([
+  getJ('https://api.github.com/repos/'+REPO+'/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw+json'}}),
+  getJ('https://raw.githubusercontent.com/'+REPO+'/data/status.json?t='+Date.now()),
+  getJ('status.json?t='+Date.now())]);
+ const ok=tries.filter(t=>t.status==='fulfilled'&&t.value&&t.value.datasets).map(t=>t.value);
+ if(!ok.length)throw new Error('no miner data');
+ ok.sort((a,b)=>new Date(b.generated)-new Date(a.generated));return ok[0]}
+async function refresh(){
+ if(busy)return;busy=true;last=Date.now();btn.disabled=true;btn.textContent='Refreshing\u2026';
+ const [st,bal,vw,jf,ld]=await Promise.allSettled([loadStatus(),getJ('/fi/balances'),getJ('/fi/voucher-windows'),getJ('/fi/job-flow'),land?Promise.resolve(land):getJ('land.json')]);
+ if(ld.status==='fulfilled')land=ld.value;
+ if(st.status==='fulfilled'){
+  const D=Object.assign({},st.value.datasets);if(land)D.land=land;
+  const L={};let any=false;
+  if(bal.status==='fulfilled'&&bal.value&&bal.value.free!=null){L.free=+bal.value.free;L.vouchers=bal.value.vouchers!=null?+bal.value.vouchers:null;L.block=bal.value.block;L.at=bal.value.at?new Date(bal.value.at).toISOString():null;any=true}
+  if(vw.status==='fulfilled'&&vw.value&&Array.isArray(vw.value.windows)){const w=h=>{const x=vw.value.windows.find(q=>+q.h===h);return x&&x.delta!=null?+x.delta:null};L.v1h=w(1);L.v24h=w(24);any=true}
+  if(jf.status==='fulfilled'&&jf.value&&jf.value.totals){const t=jf.value.totals;L.paid=t.completed;L.incoming=t.incoming;L.open=t.open;L.discarded=t.discarded;L.since=jf.value.jobSince?new Date(jf.value.jobSince).toISOString():null;any=true}
+  if(any)D.live=[L];
+  dash._set(D,'missing');dash._run();
+  let s='Miner data '+hm(st.value.generated)+(L.at?' \u00b7 chain '+hms(L.at):' \u00b7 live chain data unavailable');
+  if(!st.value.mon_ok)s='Last miner check failed \u00b7 '+s;
+  upd.textContent=s;upd.classList.toggle('fx-bad',!st.value.mon_ok);
+ }else{upd.textContent='Could not load the miner data. Try again.';upd.classList.add('fx-bad');dash._set({},'error');dash._run()}
+ btn.disabled=false;btn.textContent='Refresh now';busy=false}
+btn.addEventListener('click',refresh);
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash._run(),150)});
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>120000)refresh()});
+dash._run();refresh();
+})();
+</script>
+</body></html>
