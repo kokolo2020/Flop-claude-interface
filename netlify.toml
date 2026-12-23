@@ -8,6 +8,13 @@
   status = 200
   force = true
 
+# Live miner status (online, last job, the newest 50 jobs with their compute) comes from the public FLOPScan explorer API.
+[[redirects]]
+  from = "/fs/*"
+  to = "https://testnet.flopscan.io/api/:splat"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/status.json"
   [headers.values]

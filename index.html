@@ -95,6 +95,7 @@ body{padding:10px}
 .fx .fx-btn:focus-visible{outline:2px solid var(--fx-acc);outline-offset:2px}
 .fx .fx-livetag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;color:#06281d;background:var(--fx-ok)}
 .fx .fx-livetag:empty{display:none}
+.fx .fx-statline.fx-inside{font-size:12px;opacity:.85}
 @media (min-width:900px){.fx .fx-tiles{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
 <div id="dash-root">
@@ -106,8 +107,9 @@ body{padding:10px}
 <div class="fx-status" id="status" data-embeddable>
  <div class="fx-lamp"></div>
  <div>
-  <div class="fx-state dash-skeleton" data-draw="state" data-source="now" data-field="state" data-row="0"></div>
-  <p class="fx-statline"><b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
+  <div class="fx-state dash-skeleton" data-draw="x_state"></div>
+  <p class="fx-statline" data-draw="x_live">—</p>
+  <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
 <p class="fx-take" id="takeaway">In its current setup the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip">—</b> G_n an hour, <b data-draw="tk_x" data-source="phase_rates" data-field="x_norway" data-where="id=tip">—</b> times the Norway rate, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="id=tip">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip">—</b> failed settlements.</p>
@@ -155,7 +157,7 @@ body{padding:10px}
 <div class="fx-card" id="today" data-embeddable><h2>What happened today</h2><p class="fx-note">Bangkok time.</p>
  <ol class="fx-list" data-draw="timeline" data-source="events" data-field="label"></ol></div>
 
-<p class="fx-foot" id="foot">Work and job counts come from the miner's own logs and reach this page from the owner's Mac every 15 minutes. Wallet, vouchers and FLOPScan job counts are read live each time the page refreshes. Vast credit is typed in by hand. All times are Bangkok.</p>
+<p class="fx-foot" id="foot">The status line, last job and the last hour's settled work are read live from the FLOPScan explorer each time the page refreshes, and so are wallet, vouchers and job counts. Slots, disk, stuck signatures and the history charts exist only on the miner machine; the owner's Mac reads them and sends them here every 3 minutes. Vast credit is typed in by hand. All times are Bangkok.</p>
 </div>
 </div>
 <script src="d3.min.js"></script>
@@ -353,7 +355,7 @@ dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  g.append('text').attr('x',d=>(+d.lon>100?-10:10)).attr('y',4).attr('text-anchor',d=>(+d.lon>100?'end':'start')).style('fill','#e9eefc').style('font-size','12px').style('font-weight',600).text(d=>d.name)});
 })();
 </script>
-<script>// Public page extras: live wallet, vouchers and FLOPScan job counts, the Refresh button and loading the miner data.
+<script>// Public page extras: live miner status from the FLOPScan explorer, live wallet, vouchers and job counts, the Refresh button and loading the machine data.
 (function(){
 const ICT=7*3600e3,fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
 const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT)),hms=d=>d3.utcFormat('%H:%M:%S')(new Date(+new Date(d)+ICT));
@@ -379,11 +381,41 @@ val('lv_since',L=>L&&L.since?hm(L.since):null);
 val('lv_open',L=>L&&L.open!=null?fN(L.open):null);
 val('lv_disc',L=>L&&L.discarded!=null?fN(L.discarded):null);
 
+// --- live miner status from the FLOPScan explorer (no Mac needed for this part)
+const MINER='5GCFVPcdhZEnwikDG43idau8tE8zDZUz7RD61Re6AqWUPczb';
+const short=v=>v>=1e6?fN(v/1e6,1)+'M':v>=1e3?fN(v/1e3,0)+'K':fN(v);
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<90?Math.round(s)+' s ago':s<5400?Math.round(s/60)+' min ago':fN(s/3600,1)+' h ago'};
+function exRow(j){ // one FLOPScan miner record -> one row
+ const now=Date.now(),rs=(j.work&&Array.isArray(j.work.recentSessions))?j.work.recentSessions:[];
+ const setAt=s=>+((s.settlement&&s.settlement.timestamp)||s.updatedAt)||0;
+ const oldest=rs.reduce((m,s)=>Math.min(m,+s.openedAt||now),now);
+ let win=60;if(rs.length>=50&&now-oldest<70*60000)win=Math.max(10,Math.floor((now-oldest)/60000)-10); // the explorer lists only the newest 50 jobs
+ const from=now-win*60000,done=rs.filter(s=>s.status==='settled'&&setAt(s)>=from);
+ const act=Math.max(j.lastJob&&j.lastJob.at?+j.lastJob.at:0,rs.reduce((m,s)=>Math.max(m,+s.openedAt||0,s.status==='settled'?setAt(s):0),0));
+ return{online:j.availability==='online'&&j.isActive!==false&&!j.blacklisted,act:act||null,win,settled:done.length,gn:done.reduce((a,s)=>a+(+s.aggregateGn||0),0),
+  opened:rs.filter(s=>+s.openedAt>=from).length,open:rs.filter(s=>s.status==='open').length,total:j.work&&j.work.settled!=null?+j.work.settled:null,at:now}}
+function liveState(){
+ const E=row('ex'),d=dash.data('now'),N=d.status==='ok'&&d.data&&d.data.length?d.data[0]:null;
+ const macMin=N?(Date.now()-new Date(N.t))/60000:1e9;
+ if(N&&macMin<=10&&!N.ready)return{text:N.state||'Not ready for jobs',lv:'bad'};
+ if(E){const idle=E.act?(Date.now()-E.act)/60000:1e9;
+  if(!E.online)return{text:'Offline on the explorer',lv:'bad'};
+  if(idle>15)return{text:'Online, no job for '+(idle<120?Math.round(idle)+' min':fN(idle/60,1)+' h'),lv:'warn'};
+  return{text:'Working',lv:'ok'}}
+ if(N)return{text:N.state,lv:!N.ready?'bad':(macMin>75||N.busy===0)?'warn':'ok'};
+ return null}
+dash.draw('x_state',el=>{const S=liveState();el.textContent=S?S.text:'\u2014';if(!loading())el.classList.remove('dash-skeleton')});
+dash.onData(()=>{const S=liveState();if(S)document.querySelectorAll('.fx-status').forEach(s=>{s.classList.remove('fx-ok','fx-warn','fx-bad');s.classList.add('fx-'+S.lv)})});
+function paintLive(el){const E=row('ex');
+ if(!E){el.textContent=loading()?'\u2014':'The explorer did not answer just now; the line below is the last check on the machine.';return}
+ el.innerHTML='Last job <b>'+(E.act?ago(E.act):'none listed')+'</b> \u00b7 <b>'+fN(E.settled)+'</b> settled, <b>'+short(E.gn)+'</b> G_n in the last '+(E.win===60?'hour':E.win+' min')+' \u00b7 explorer <b>'+hms(E.at)+'</b> <span class="fx-livetag">live</span>'}
+dash.draw('x_live',{mount:el=>setInterval(()=>paintLive(el),15000),update:el=>paintLive(el)});
+
 const btn=document.getElementById('fx-refresh'),upd=document.getElementById('fx-upd');
 const REPO='kokolo2020/Flop-claude-interface';
 let land=null,busy=false,last=0;
 const getJ=async(u,o,tries)=>{for(let i=0;;i++){try{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return await r.json()}catch(e){if(i+1>=(tries||1))throw e;await new Promise(z=>setTimeout(z,1500))}}};
-let keep={};
+let keep={},keepEx=null;
 async function loadStatus(){
  const tries=await Promise.allSettled([
   getJ('https://api.github.com/repos/'+REPO+'/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw+json'}}),
@@ -394,7 +426,9 @@ async function loadStatus(){
  ok.sort((a,b)=>new Date(b.generated)-new Date(a.generated));return ok[0]}
 async function refresh(){
  if(busy)return;busy=true;last=Date.now();btn.disabled=true;btn.textContent='Refreshing\u2026';
- const [st,bal,vw,jf,ld]=await Promise.allSettled([loadStatus(),getJ('/fi/balances',null,2),getJ('/fi/voucher-windows',null,2),getJ('/fi/job-flow',null,2),land?Promise.resolve(land):getJ('land.json')]);
+ const [st,bal,vw,jf,ld,ex]=await Promise.allSettled([loadStatus(),getJ('/fi/balances',null,2),getJ('/fi/voucher-windows',null,2),getJ('/fi/job-flow',null,2),land?Promise.resolve(land):getJ('land.json'),getJ('/fs/miners/'+MINER,null,2)]);
+ if(ex.status==='fulfilled'&&ex.value&&ex.value.address){try{keepEx=exRow(ex.value)}catch(e){console.error(e)}}
+ if(keepEx&&Date.now()-keepEx.at>10*60000)keepEx=null;
  if(ld.status==='fulfilled')land=ld.value;
  if(st.status==='fulfilled'){
   const D=Object.assign({},st.value.datasets);if(land)D.land=land;
@@ -403,16 +437,18 @@ async function refresh(){
   if(vw.status==='fulfilled'&&vw.value&&Array.isArray(vw.value.windows)){const w=h=>{const x=vw.value.windows.find(q=>+q.h===h);return x&&x.delta!=null?+x.delta:null};L.v1h=w(1);L.v24h=w(24);any=true}
   if(jf.status==='fulfilled'&&jf.value&&jf.value.totals){const t=jf.value.totals;L.paid=t.completed;L.incoming=t.incoming;L.open=t.open;L.discarded=t.discarded;L.since=jf.value.jobSince?new Date(jf.value.jobSince).toISOString():null;any=true}
   if(any){D.live=[L];keep=L}
+  if(keepEx)D.ex=[keepEx];
   dash._set(D,'missing');dash._run();
-  let s='Miner data '+hm(st.value.generated)+(L.at?' \u00b7 chain '+hms(L.at):' \u00b7 live chain data unavailable');
+  const age=Math.max(0,Math.round((Date.now()-new Date(st.value.generated))/60000));
+  let s=(keepEx&&Date.now()-keepEx.at<60000?'Explorer live '+hms(keepEx.at):L.at?'Chain '+hms(L.at):'Live data unavailable')+' \u00b7 machine check '+hm(st.value.generated)+' ('+age+' min old)';
   if(!st.value.mon_ok)s='Last miner check failed \u00b7 '+s;
   upd.textContent=s;upd.classList.toggle('fx-bad',!st.value.mon_ok);
  }else{upd.textContent='Could not load the miner data. Try again.';upd.classList.add('fx-bad');dash._set({},'error');dash._run()}
  btn.disabled=false;btn.textContent='Refresh now';busy=false}
 btn.addEventListener('click',refresh);
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash._run(),150)});
-setInterval(()=>{if(document.visibilityState==='visible')refresh()},300000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>120000)refresh()});
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000)refresh()});
 dash._run();refresh();
 })();
 </script>
