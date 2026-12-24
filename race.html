@@ -26,7 +26,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .p{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;position:relative;overflow:hidden}
 .p h2{margin:0 0 8px;font-size:17px;font-style:italic;font-weight:700;letter-spacing:.3px}.p h2 small{font-style:normal;font-weight:400;font-size:12px;color:var(--mut);margin-left:8px}
 .p::before{content:"";position:absolute;left:0;top:0;width:54px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 6px,#0a0f22 6px 12px)}
-#pCount{grid-column:span 5}#pPower{grid-column:span 7}#pRace{grid-column:span 12}#pRivals{grid-column:span 7}#pMap{grid-column:span 5}#pHeat{grid-column:span 12}#pPay{grid-column:span 12}
+#pCount{grid-column:span 5}#pPower{grid-column:span 7}#pRace{grid-column:span 12}#pRivals{grid-column:span 8}#pMap{grid-column:span 4}#pHeat{grid-column:span 12}#pPay{grid-column:span 12}
 @media (max-width:1000px){.grid>.p{grid-column:span 12!important}}
 .note{font-size:12px;color:var(--mut);margin:6px 0 0}.note b{color:var(--ink);font-weight:600}
 .big{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:1px;text-shadow:0 0 18px rgba(255,209,102,.35);color:var(--gold)}
@@ -46,7 +46,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th{font-weight:500;colo
 td{padding:5px 6px;border-bottom:1px solid #18244a;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.us td{background:rgba(255,209,102,.08);color:#fff;font-weight:600}
 .tag{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
 .tip{position:fixed;pointer-events:none;background:#060a18;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;z-index:9;display:none;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.riv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:800px){.riv{grid-template-columns:1fr}}
+.cmp td,.cmp th{text-align:right;white-space:normal}.cmp th{color:var(--ink);font-weight:600;font-size:13px;vertical-align:bottom}.cmp td:first-child{color:var(--mut);text-align:left}.cmp .us{background:rgba(255,209,102,.08)}
 .rc{background:#0a1230;border:1px solid var(--line);border-radius:8px;padding:10px}.rc.me{border-color:var(--gold)}.rc h3{margin:0 0 4px;font-size:15px}.rc dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:12.5px}.rc dt{color:var(--mut)}.rc dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .why{margin:8px 0 0;padding-left:18px;font-size:13px}.why li{margin:2px 0}
 .err{color:var(--warn);font-size:12.5px}
@@ -74,7 +74,7 @@ body.obs .big{font-size:58px}body.vert .big{font-size:76px}
   <div class="bar" role="img" aria-label="Progress of this payout period"><i id="cBar"></i></div>
   <div class="note" id="cSub">Reading the chain…</div>
   <div class="kv"><div class="k"><label>Banked vouchers (final)</label><b id="vBank">–</b><em id="vBankS"></em></div>
-   <div class="k"><label>Earned so far (provisional)</label><b id="vEarn">–</b><em>if we stopped now</em></div>
+   <div class="k"><label>Earned so far (provisional)</label><b id="vEarn">–</b><em>what today's work is worth if we stopped now</em></div>
    <div class="k"><label>Forecast payout</label><b id="vFore">–</b><em id="vForeS">at the last hour's pace</em></div></div>
   <div class="cht bcx">Forecast if our share holds, hour by hour this period. Lines: <b>1,555.2</b> vouchers at 0.025% and <b>3,110.4</b> at 0.05%.</div><svg class="ch bcx" id="chFore" height="150"></svg>
  </section>
@@ -270,7 +270,7 @@ function renderPower(){const c=S.c,st=S.st,ex=S.ex,L=st&&st.last,t=[];
   const me=S.dir&&S.dir[MY_PK],act=me&&me.own?me.inp:(L?L.busy:null);t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+SLOTS,act==null?'':(SLOTS-act)+' free'+(me&&me.own?' · directory count':' · monitor count')));
   t.push(tile('Jobs in, last hour',ex?fN(ex.opened):'–',ex?fN(ex.open)+' open now':''));t.push(tile('Settled, last hour',ex?fN(ex.settled):'–',ex?fG(ex.gn)+' G_n':''));
   t.push(tile('Timeouts, last hour',ex?fN(ex.timeouts):'–',ex&&ex.kinds.length?esc(ex.kinds.join(', ')):'explorer'));
-  if(st){const d=st.rd.filter(r=>r.ms>Date.now()-24*HOUR),up=d.length?100*d.filter(r=>r.ready).length/d.length:null;t.push(tile('Ready, last 24 h',up==null?'–':fN(up,0)+'%',d.length+' readings'))}
+  if(st){const from=Date.now()-24*HOUR,d=st.rd.filter(r=>r.ms>from);let on=0,all=0;d.forEach((r,i)=>{const end=i+1<d.length?d[i+1].ms:Math.min(Date.now(),r.ms+10*60000),w=Math.max(0,end-r.ms);all+=w;if(r.ready)on+=w});t.push(tile('Ready, last 24 h',all?fN(100*on/all,0)+'%':'–',d.length+' readings, by time'))}
   if(c){const r=c.r,v=k=>r[k]?fG(r[k].mine):'–';t.push(tile('Settled per hour',v('h1'),'5 min '+v('m5')+' · 15 min '+v('m15')));t.push(tile('Network per hour',r.h1?fG(r.h1.net):'–','all miners, last hour'))}
   t.push(tile('Calibration cap',L&&L.cap?fG(L.cap*3600)+'/h':'–','ceiling only, not output'));$('gpuKv').innerHTML=t.join('');
   if(st){const d=st.rd.filter(r=>r.ms>Date.now()-12*HOUR&&r.gn60!=null).map(r=>({t:new Date(r.ms),v:r.gn60}));$('srvNow').textContent=L?fG(L.gn60):'';lineChart('chServed',d,{color:'#338ced',fmt:fG,unit:'G_n served in the hour before'})}
@@ -287,7 +287,7 @@ function renderRace(){const R=S.view||S.race;if(!R)return;const rows=R.rows.slic
   const max=rows[0].v||1,x=d3.scaleLinear().domain([0,max]).range([lx,W-rx]),maxD=d3.max(rows,r=>r.d1||0)||1;
   const defs=svg.append('defs');defs.append('pattern').attr('id','chk').attr('width',10).attr('height',10).attr('patternUnits','userSpaceOnUse').html('<rect width="5" height="5" fill="#fff"/><rect x="5" y="5" width="5" height="5" fill="#fff"/>');
   defs.append('filter').attr('id','glow').html('<feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>');
-  svg.append('rect').attr('x',x(max)+20).attr('y',top).attr('width',10).attr('height',H-top-6).attr('fill','url(#chk)').attr('opacity',.8);svg.append('text').attr('x',x(max)+25).attr('y',12).attr('text-anchor','middle').text('leader');
+  svg.append('text').attr('x',x(max)+25).attr('y',12).attr('text-anchor','middle').text('leader');
   svg.append('line').attr('x1',lx).attr('x2',lx).attr('y1',top).attr('y2',H-6).attr('stroke','#fff').attr('stroke-width',2).attr('opacity',.6);svg.append('text').attr('x',lx).attr('y',12).attr('text-anchor','middle').text('0');
   rows.forEach((r,i)=>{const k=kind(r.pk),y=top+i*lane,cy=y+lane/2,us=k.t==='us',g=svg.append('g');
     g.append('rect').attr('x',lx).attr('y',y+2).attr('width',W-rx-lx+40).attr('height',lane-4).attr('rx',4).attr('fill',us?'rgba(255,209,102,.10)':i%2?'#0d1634':'#0b1330');
@@ -302,6 +302,7 @@ function renderRace(){const R=S.view||S.race;if(!R)return;const rows=R.rows.slic
     [-27,-8].forEach(wx=>[-1,1].forEach(sd=>car.append('rect').attr('x',wx).attr('y',sd*h/2-(sd>0?1:2)).attr('width',7).attr('height',3).attr('rx',1).attr('fill','#05070f')));
     if(us){car.append('line').attr('x1',-17).attr('x2',-17).attr('y1',-h/2).attr('y2',-lane*0.5-2).attr('stroke','#ffd166').attr('stroke-width',1.5);car.append('text').attr('x',-12).attr('y',-lane*0.5+7).style('fill','#ffd166').style('font-weight',700).style('font-style','italic').style('font-size',big?'13px':'11px').text('WE ARE HERE')}
     tipOn(g,'<b>#'+r.rank+' '+esc(nameOf(r.pk))+'</b><br>'+esc(k.l)+'<br>Settled '+fG(r.v)+' G_n · '+fP(r.share,4)+(r.d1!=null?'<br>Last hour '+fG(r.d1)+'/h · 6 h average '+fG(r.d6)+'/h ('+a.w+')':'')+'<br>Predicted payout '+fN(r.pay,0)+' vouchers')});
+  svg.append('rect').attr('x',x(max)+20).attr('y',top).attr('width',10).attr('height',H-top-6).attr('fill','url(#chk)').attr('opacity',.85);
   $('rSub').textContent=R.live?'top 10 miners and us, by work settled on chain this period ('+fN(R.n)+' miners racing)':'final result of payout '+R.idx+', '+bkk(R.ts,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' Bangkok ('+fN(R.n)+' miners)';
   const me=R.me,t10=rows.find(r=>r.rank===10),t1=rows[0],calls=[];
   if(me){calls.push('<span class="call flat">RANK #'+fN(me.rank)+' of '+fN(R.n)+'</span>');
@@ -314,12 +315,9 @@ function renderRace(){const R=S.view||S.race;if(!R)return;const rows=R.rows.slic
 function fillSel(){const sel=$('rSel');if(!S.c||sel.options.length)return;const o=[['live','Live race, payout '+S.c.idx]];for(let k=S.c.idx-1;k>=FIRST_IDX;k--)o.push([String(k),'Finished: payout '+k]);sel.innerHTML=o.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
   sel.onchange=async()=>{if(sel.value==='live'){S.view=null;renderRace();return}$('rSub').textContent='Reading the final result from the chain…';await safe('past race',async()=>{S.view=await loadPast(+sel.value)});renderRace()}}
 
-function renderRivals(){if(!S.riv||!S.race||!S.dir)return;const me=S.race.me,my=S.dir[MY_PK]||{},cards=[],why=[];
-  const card=(title,cls,r,d,extra)=>{const cp=S.caps[r.pk]||{},rowz=[['Settled this period',fG(r.v)+' G_n'],['Share',fP(r.share,4)],['Predicted payout',fN(r.pay,0)+' vouchers'],['Banked vouchers',extra.bank!=null?fN(extra.bank,0):cp.bv?fN(cp.bv,0):'–'],['Pace, last hour',r.d1==null?'–':fG(r.d1)+'/h'],
-      ['Model',esc(String(d.model||'–').replace(/^.*\//,''))],['Deposit asked',d.esc!=null?fN(+d.esc,+d.esc<10?2:0)+' FLOP':'–'],['Job length',d.turns!=null?fN(d.turns)+' turns, '+fN((d.dur||0)/60)+' min':'–'],['Up, last 24 h',d.up24!=null?fN(d.up24,0)+'%':'–'],['Jobs that settled, 24 h',d.sr24!=null?fN(d.sr24,0)+'%':'–'],['Directory score',d.score!=null?fN(d.score,1):'–'],['GPU as declared',esc(extra.gpu||d.gpu||'–')],['Calibration cap',cp.cap?fG(cp.cap)+'/s':extra.cap||'–']];
-    return'<div class="rc '+cls+'"><h3>'+title+'</h3><dl>'+rowz.map(x=>'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>').join('')+'</dl></div>'};
-  if(me)cards.push(card('Our GPU <span class="tag" style="color:#ffd166">WE ARE HERE</span>','me',me,my,{bank:S.bank?S.bank.sum:null,gpu:'RTX PRO 6000 Blackwell 96GB, New York',cap:S.st&&S.st.last&&S.st.last.cap?fG(S.st.last.cap)+'/s':null}));
-  S.riv.pks.forEach((pk,i)=>{const r=S.race.extra.find(x=>x.pk===pk),d=S.dir[pk];if(!r||!d)return;cards.push(card('Rival '+(i+1)+': '+esc(nameOf(pk)),'',r,d,{}));
+function renderRivals(){if(!S.riv||!S.race||!S.dir)return;const me=S.race.me,my=S.dir[MY_PK]||{},why=[];
+  const cols=[];if(me)cols.push({t:'Our GPU <span class="tag" style="color:#ffd166">WE ARE HERE</span>',us:1,r:me,d:my,x:{bank:S.bank?S.bank.sum:null,gpu:'RTX PRO 6000 Blackwell 96GB',cap:S.st&&S.st.last&&S.st.last.cap?fG(S.st.last.cap)+'/s':null}});
+  S.riv.pks.forEach((pk,i)=>{const r=S.race.extra.find(x=>x.pk===pk),d=S.dir[pk];if(!r||!d)return;cols.push({t:'Rival '+(i+1)+'<br>'+esc(nameOf(pk)),r,d,x:{}});
     const w=[],n=esc(nameOf(pk));if(my.esc!=null&&d.esc!=null&&+d.esc<+my.esc*0.8)w.push('asks a smaller deposit ('+fN(+d.esc,+d.esc<10?2:0)+' against our '+fN(+my.esc)+' FLOP)');
     if(my.turns!=null&&d.turns!=null&&+d.turns>+my.turns*1.5)w.push('allows longer jobs ('+fN(d.turns)+' turns against our '+fN(my.turns)+')');
     if(my.dur&&d.dur&&+d.dur<+my.dur*0.8)w.push('uses a shorter job window ('+fN(d.dur/60)+' against our '+fN(my.dur/60)+' minutes), so slots free up sooner');
@@ -329,16 +327,18 @@ function renderRivals(){if(!S.riv||!S.race||!S.dir)return;const me=S.race.me,my=
     if(d.fleet>=5)w.push('is one of '+d.fleet+' cards run by '+esc(d.pool||d.op)+', which can send its own buyers to its cards');
     if(d.free!=null&&my.free==null)w.push('publishes its free slots in that directory; ours are not shown there');
     why.push('<li><b>'+n+'</b> '+(w.length?w.join('; ')+'.':'shows no visible difference in the public data.')+'</li>')});
-  $('rivCards').innerHTML=cards.join('')||'<div class="note">No single RTX PRO 6000 with a directory advert has settled work this period.</div>';
+  const cp=c=>S.caps[c.r.pk]||{},defs=[['Settled this period',c=>fG(c.r.v)+' G_n'],['Share',c=>fP(c.r.share,4)],['Predicted payout',c=>fN(c.r.pay,0)+' vouchers'],['Banked vouchers',c=>c.x.bank!=null?fN(c.x.bank,0):cp(c).bv?fN(cp(c).bv,0):'–'],['Pace, last hour',c=>c.r.d1==null?'–':fG(c.r.d1)+'/h'],
+    ['Model',c=>esc(String(c.d.model||'–').replace(/^.*\//,''))],['Deposit asked',c=>c.d.esc!=null?fN(+c.d.esc,+c.d.esc<10?2:0)+' FLOP':'–'],['Job length',c=>c.d.turns!=null?fN(c.d.turns)+' turns, '+fN((c.d.dur||0)/60)+' min':'–'],['Up, last 24 h',c=>c.d.up24!=null?fN(c.d.up24,0)+'%':'–'],['Jobs that settled, 24 h',c=>c.d.sr24!=null?fN(c.d.sr24,0)+'%':'–'],['Directory score',c=>c.d.score!=null?fN(c.d.score,1):'–'],['GPU as declared',c=>esc(c.x.gpu||c.d.gpu||'–')],['Calibration cap',c=>cp(c).cap?fG(cp(c).cap)+'/s':c.x.cap||'–']];
+  $('rivCards').innerHTML=cols.length>1?'<table class="cmp"><tr><th></th>'+cols.map(c=>'<th class="'+(c.us?'us':'')+'">'+c.t+'</th>').join('')+'</tr>'+defs.map(d=>'<tr><td>'+d[0]+'</td>'+cols.map(c=>'<td class="'+(c.us?'us':'')+'">'+d[1](c)+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="note">No single RTX PRO 6000 with a directory advert has settled work this period.</div>';
   $('rivWhy').innerHTML=why.length?'<li style="list-style:none;margin-left:-18px;color:var(--mut)">Possible reasons for their lead, from public data only (not proven):</li>'+why.join(''):'';
   $('rivOld').innerHTML='Chosen from '+S.riv.n+' single cards whose signed directory advert says RTX PRO 6000 Blackwell; the advert is the operator’s own statement, and the calibration cap is shown as a cross-check. '+(S.riv.nOld?'Older RTX A6000 48GB cards are a different class ('+S.riv.nOld+' found); the best hold '+S.riv.old.map(o=>fP(100*o.v/S.c.tot,3)).join(', ')+'.':'')}
 let LAND=null;async function renderMap(){if(!LAND){try{LAND=await getJ('land.json')}catch(e){LAND=[]}}const{svg,W,H}=size('map'),p=d3.geoNaturalEarth1().fitExtent([[4,4],[W-4,H-4]],{type:'Sphere'});
   svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).attr('fill','rgba(51,140,237,.05)').attr('stroke','#25335e');
   svg.append('g').selectAll('circle').data(LAND).join('circle').attr('cx',d=>p([+d.lon,+d.lat])[0]).attr('cy',d=>p([+d.lon,+d.lat])[1]).attr('r',Math.max(0.8,W/520)).attr('fill','#33437a');
   const ny=p([-74.0,40.7]);svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',10).attr('fill','#ffd166').attr('opacity',.3).append('animate').attr('attributeName','r').attr('values','6;14;6').attr('dur','2.4s').attr('repeatCount','indefinite');
-  svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',5).attr('fill','#ffd166').attr('stroke','#0a0f22').attr('stroke-width',2);svg.append('text').attr('x',ny[0]+9).attr('y',ny[1]-8).style('fill','#ffd166').style('font-weight',700).text('WE ARE HERE · New York');
+  svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',5).attr('fill','#ffd166').attr('stroke','#0a0f22').attr('stroke-width',2);svg.append('text').attr('x',ny[0]-9).attr('y',ny[1]-8).attr('text-anchor','end').style('fill','#ffd166').style('font-weight',700).text('WE ARE HERE · New York');
   const notes=[];(S.riv?S.riv.pks:[]).forEach((pk,i)=>{const g=S.geo[pk],d=S.dir&&S.dir[pk],n=esc(nameOf(pk)),reg=d&&d.region?'operator’s own label: “'+esc(String(d.region).slice(0,40))+'”':'no region published';
-    if(g&&g.lat!=null){const q=p([g.lon,g.lat]);svg.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',6).attr('fill','none').attr('stroke','#338ced').attr('stroke-width',2).attr('stroke-dasharray','3 2');svg.append('text').attr('x',q[0]+9).attr('y',q[1]+4+i*12).style('fill','#c3ccea').text('rival '+(i+1)+' front server');
+    if(g&&g.lat!=null){const q=p([g.lon,g.lat]);svg.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',6).attr('fill','none').attr('stroke','#338ced').attr('stroke-width',2).attr('stroke-dasharray','3 2');svg.append('text').attr('x',q[0]+9).attr('y',q[1]+4+i*12).style('fill','#c3ccea').text('rival '+(i+1)+' answers here');
       notes.push('<b>'+n+'</b>: GPU location unknown ('+reg+'). Its public address answers from <b>'+esc(g.country||'an unknown country')+'</b>, which may be a proxy and not the GPU.')}
     else notes.push('<b>'+n+'</b>: location unknown ('+reg+').')});
   $('mapNote').innerHTML=notes.join('<br>')||'Rival locations appear here when the directory answers.'}
