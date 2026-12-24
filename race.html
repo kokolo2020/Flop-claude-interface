@@ -126,7 +126,7 @@ function tw64c(i){ // Twox64Concat of a u32: the period number inside the storag
  let s='';for(let j=0;j<8;j++)s+=Number((h>>BigInt(8*j))&255n).toString(16).padStart(2,'0');
  return s+b.map(x=>x.toString(16).padStart(2,'0')).join('')}
 const MINER_SS='5GCFVPcdhZEnwikDG43idau8tE8zDZUz7RD61Re6AqWUPczb',MY_PK=ACCT_KEY.slice(32),REPO='kokolo2020/Flop-claude-interface';
-const TGT=[{p:0.025,v:1555.2,n:'target'},{p:0.05,v:3110.4,n:'stretch'}],FIRST_IDX=15,STEP=900,SLOTS=40;
+const TGT=[{p:0.025,v:1555.2,n:'target'},{p:0.05,v:3110.4,n:'stretch'}],FIRST_IDX=15,STEP=900,SLOTS=64;
 const $=id=>document.getElementById(id);
 const S={c:null,race:null,view:null,hist:null,st:null,ex:null,dir:null,riv:null,bank:null,caps:{},geo:{},fm:null,fresh:{},err:{},mode:'page',px:{}};
 const fN=(v,d=0)=>v==null||!isFinite(v)?'–':v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -235,7 +235,8 @@ async function loadStatus(){const tries=await Promise.allSettled([getJ('https://
   S.st={rd,last:rd[rd.length-1]};S.fresh.monitor=S.st.last?S.st.last.ms:null}
 async function loadEx(){const j=await getJ('/fs/miners/'+MINER_SS),rs=(j.work&&Array.isArray(j.work.recentSessions))?j.work.recentSessions:[],now=Date.now(),from=now-HOUR;
   const setAt=s=>+((s.settlement&&s.settlement.timestamp)||s.updatedAt)||0,set=rs.filter(s=>s.status==='settled'&&setAt(s)>=from),oth=rs.filter(s=>s.status!=='open'&&s.status!=='settled'&&(+s.updatedAt||0)>=from);
-  S.ex={opened:rs.filter(s=>+s.openedAt>=from).length,settled:set.length,gn:set.reduce((a,s)=>a+(+s.aggregateGn||0),0),open:rs.filter(s=>s.status==='open').length,timeouts:oth.length,kinds:[...new Set(oth.map(s=>String(s.status)))]};S.fresh.explorer=now}
+  S.ex={opened:rs.filter(s=>+s.openedAt>=from).length,settled:set.length,gn:set.reduce((a,s)=>a+(+s.aggregateGn||0),0),open:rs.filter(s=>s.status==='open').length,timeouts:oth.length,kinds:[...new Set(oth.map(s=>String(s.status)))]};S.fresh.explorer=now;
+  try{const c=await getJ('/fs/compute-channels?miner='+MINER_SS+'&limit=1&offset=0'),r=+(((c&&c.data&&c.data[0])||{}).capGflopsPerSec)||0;if(r>0)S.jobRate=r}catch(e){}}
 
 // ---------- drawing ----------
 const tipEl=$('tip');function tipOn(sel,html){sel.on('mousemove',ev=>{tipEl.style.display='block';tipEl.innerHTML=typeof html==='function'?html(ev):html;const w=tipEl.offsetWidth;tipEl.style.left=Math.min(innerWidth-w-8,ev.clientX+14)+'px';tipEl.style.top=(ev.clientY+14)+'px'}).on('mouseleave',()=>{tipEl.style.display='none'})}
@@ -275,7 +276,7 @@ function renderPower(){const c=S.c,st=S.st,ex=S.ex,L=st&&st.last,t=[];
   t.push(g?tile('Power',fN(g[1])+' W','sampled'+at):tile('Power','not collected yet','',1));
   t.push(g?tile('Temperature',fN(g[2])+' °C',''):tile('Temperature','not collected yet','',1));
   t.push(g?tile('VRAM in use',fN(g[3]/1024,1)+' GB','of '+fN(g[4]/1024,1)+' GB'):tile('VRAM','not collected yet','',1));
-  const me=S.dir&&S.dir[MY_PK],act=me&&me.own?me.inp:(L?L.busy:null);t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+SLOTS,act==null?'':(SLOTS-act)+' free'+(me&&me.own?' · directory count':' · monitor count')));
+  const me=S.dir&&S.dir[MY_PK],act=me&&me.own?me.inp:(L?L.busy:null),capNow=(L&&+L.cap)||386388,slots=S.jobRate?Math.floor(capNow/S.jobRate):SLOTS;t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+slots,act==null?'':Math.max(0,slots-act)+' free'+(me&&me.own?' · directory count':' · monitor count')));
   t.push(tile('Jobs in, last hour',ex?fN(ex.opened):'–',ex?fN(ex.open)+' open now':''));t.push(tile('Settled, last hour',ex?fN(ex.settled):'–',ex?fG(ex.gn)+' G_n':''));
   t.push(tile('Timeouts, last hour',ex?fN(ex.timeouts):'–',ex&&ex.kinds.length?esc(ex.kinds.join(', ')):'explorer'));
   if(st){const from=Date.now()-24*HOUR,d=st.rd.filter(r=>r.ms>from);let on=0,all=0;d.forEach((r,i)=>{const end=i+1<d.length?d[i+1].ms:Math.min(Date.now(),r.ms+10*60000),w=Math.max(0,end-r.ms);all+=w;if(r.ready)on+=w});t.push(tile('Ready, last 24 h',all?fN(100*on/all,0)+'%':'–',d.length+' readings, by time'))}
