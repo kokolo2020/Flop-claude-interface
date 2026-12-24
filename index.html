@@ -99,6 +99,7 @@ body{padding:10px}
 .fx .fx-statline.fx-pay{font-size:14.5px}
 .fx .fx-count{color:var(--fx-acc);font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fx .fx-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+@media (min-width:760px){.fx .fx-three{grid-template-columns:1fr 1fr}}
 .fx .fx-three .fx-row:first-of-type{border-top:1px solid var(--fx-line);padding-top:8px}
 .fx .fx-three .fx-big{margin-bottom:6px}
 .fx .fx-three .fx-v{color:var(--fx-fg)}
@@ -154,6 +155,15 @@ body{padding:10px}
   <div class="fx-row"><span class="fx-k">Our settled work this period<small>of <span data-draw="pp_tot">—</span> G_n on the whole network</small></span><span class="fx-v" data-draw="pp_mine">—</span></div>
   <div class="fx-row"><span class="fx-k">Recent pace<small>network +<span data-draw="pp_htot">—</span>; our share of it <span data-draw="pp_hshare">—</span></small></span><span class="fx-v">+<span data-draw="pp_hmine">—</span></span></div>
   <div class="fx-row"><span class="fx-k">One million G_n is worth<small>FLOP and vouchers, at the projected network total</small></span><span class="fx-v" data-draw="pp_perm">—</span></div>
+ </div>
+ <div class="fx-card" id="airdrop"><h2>Airdrop estimate at the end of the testnet</h2><p class="fx-note">Our part of the 1.2 billion FLOP miner pool if the testnet runs its full 90 days, to 28 Feb 2027. An estimate, not a promise.</p>
+  <div class="fx-big fx-c-acc dash-skeleton" data-draw="ad_range"></div>
+  <div class="fx-small">FLOP at genesis · about <b data-draw="ad_after">—</b> more payouts to come</div>
+  <div class="fx-row"><span class="fx-k">If our share stays at this period's<small><span data-draw="ad_snow">—</span> of the network's work</small></span><span class="fx-v" data-draw="ad_low">—</span></div>
+  <div class="fx-row"><span class="fx-k">If it goes back to the first period's<small>0.0194% of the network's work</small></span><span class="fx-v" data-draw="ad_first">—</span></div>
+  <div class="fx-row"><span class="fx-k">If the recent pace holds<small><span data-draw="ad_space">—</span> of the network's recent work</small></span><span class="fx-v" data-draw="ad_pace">—</span></div>
+  <div class="fx-row"><span class="fx-k">Banked so far<small><span data-draw="ad_bankedv">—</span> vouchers × <span data-draw="ad_per">—</span> FLOP each</small></span><span class="fx-v" data-draw="ad_banked">—</span></div>
+  <p class="fx-small">Assumes the pool is split by block-reward vouchers and that every payout until 28 Feb mints 6,220,800 of them. Not counted: the backfill Flop plans for work before 21 Dec, and the recounted inference vouchers. Flop's rules are still draft. By the draft, 25% is liquid at genesis and the rest unlocks as the miner earns on mainnet. The price of FLOP is not known.</p>
  </div>
  <div class="fx-card" id="whatif"><h2>What if the tip changes?</h2><p class="fx-note">Pick a tip per transaction to see what it costs.</p>
   <div data-draw="x_tip"></div>
@@ -518,6 +528,19 @@ dash.draw('pp_eta',{mount:el=>setInterval(()=>paintEta(el),5000),update:el=>pain
 function paintPay(el){const P=PAY(),c=payCalc(P);if(!c){el.textContent=loading()?'\u2014':'';return}
  el.innerHTML='Next block-reward payout in <b class="fx-count">'+(c.left<=0?'now':dur(c.ms))+'</b>'+(c.left>0?' \u00b7 about <b>'+hm(Date.now()+c.ms)+'</b>':'')+(P.tot?' \u00b7 earned so far <b>'+fN(c.now,0)+'</b> FLOP and vouchers':'')}
 dash.draw('x_pay',{mount:el=>setInterval(()=>paintPay(el),1000),update:el=>paintPay(el)});
+// --- airdrop estimate at the end of the testnet (the assumptions are written on the card)
+const AIRDROP=1.2e9,END_MS=Date.UTC(2027,1,28,8,0,0),FIRST_IDX=15,S_FIRST=1204.5176/POOL; // miner pool; 90 days from 30 Nov 2026; the first paid period was number 15 and our share of it
+function adCalc(P){const c=payCalc(P);if(!c||!P.tot||P.br==null)return null;
+ const toEnd=Math.max(0,(END_MS-Date.now())/P.ms),after=Math.max(0,(toEnd-Math.max(0,P.next-P.block))/PERIOD); // payout periods after the current one
+ const total=(P.idx-FIRST_IDX)+1+after,per=AIRDROP/(total*POOL),est=sh=>per*(P.br+c.close+POOL*sh*after);
+ return{after,total,per,banked:P.br+c.now,low:est(c.share/100),first:est(S_FIRST),pace:est(c.hShare/100),sNow:c.share,sPace:c.hShare}}
+function ad(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY(),a=P?adCalc(P):null;v=a?fn(a,P):null}catch(e){}
+ el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
+const kf=v=>v>=1e6?fN(v/1e6,2)+'M':v>=1e4?fN(v/1e3,0)+'K':fN(v,0);
+ad('ad_range',a=>{const lo=Math.min(a.low,a.first,a.pace),hi=Math.max(a.low,a.first,a.pace);return kf(lo)+' to '+kf(hi)});
+ad('ad_low',a=>fN(a.low,0));ad('ad_first',a=>fN(a.first,0));ad('ad_pace',a=>fN(a.pace,0));
+ad('ad_snow',a=>fN(a.sNow,4)+'%');ad('ad_space',a=>fN(a.sPace,4)+'%');
+ad('ad_per',a=>fN(a.per,2));ad('ad_banked',a=>fN(a.banked*a.per,0));ad('ad_bankedv',a=>fN(a.banked,0));ad('ad_after',a=>fN(a.after,0));
 // what if the tip changes: the cost is certain; the effect on speed was only measured for 0.03 and 0.20
 const TIPS=[0,0.03,0.1,0.2,0.5,1];let tipSel=null;
 function txPerHour(){const d=dash.data('readings');if(d.status!=='ok'||!d.data)return null;const R=d.data.filter(r=>r.nonce!=null);if(R.length<2)return null;
