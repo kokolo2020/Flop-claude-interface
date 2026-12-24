@@ -111,6 +111,12 @@ body{padding:10px}
 @media (min-width:900px){.fx .fx-tiles{grid-template-columns:repeat(4,1fr)}}
 .fx .fx-per{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;font-weight:400;text-align:right}
 .fx .fx-per b{font-weight:700}
+.fx .fx-hist{margin:2px 0 8px;font-size:13px}
+.fx .fx-hrow{display:grid;grid-template-columns:1.25fr .8fr 1.35fr;gap:8px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--fx-line)}
+.fx .fx-hrow b{text-align:right;font-variant-numeric:tabular-nums;color:var(--fx-fg)}
+.fx .fx-hrow span:last-child{text-align:right;color:var(--fx-mut);font-size:12px}
+.fx .fx-hsum b{color:var(--fx-ok)}
+.fx .fx-hnext span:first-child,.fx .fx-hnext b{color:var(--fx-acc)}
 </style></head><body>
 <div id="dash-root">
 <div class="fx">
@@ -145,17 +151,20 @@ body{padding:10px}
   <div class="fx-lab">Real vouchers, by the announced rules (estimate)</div>
   <div class="fx-big fx-c-ok dash-skeleton" data-draw="pw_real"></div>
   <div class="fx-row"><span class="fx-k">Block-reward vouchers, paid<small data-draw="pw_brn">—</small></span><span class="fx-v" data-draw="pw_br">—</span></div>
-  <div class="fx-row"><span class="fx-k">Earned this period, paid at the close<small>our share of the network's settled work: <span data-draw="pw_share">—</span></small></span><span class="fx-v" data-draw="pw_acc">—</span></div>
+  <div class="fx-row"><span class="fx-k">Earned so far this period<small>our share now (<span data-draw="pw_share">—</span>) × the part of the period that has passed · paid at the close</small></span><span class="fx-v" data-draw="pw_acc">—</span></div>
   <div class="fx-row"><span class="fx-k">Inference vouchers, recounted<small><span data-draw="pw_gn">—</span> G_n settled × 0.000000017 (Flop's 9 Dec rule)</small></span><span class="fx-v" data-draw="pw_inf">—</span></div>
   <div class="fx-row fx-oldrow"><span class="fx-k">On the chain today, old count<small>inference vouchers still at the old count (<span data-draw="pw_oldinf">—</span>); the recount is announced but not applied yet</small></span><span class="fx-v" data-draw="pw_old">—</span></div>
  </div>
  <div class="fx-card" id="payout"><h2>Next block-reward payout</h2><p class="fx-note">Every 86,400 blocks the miners split 6,220,800 FLOP, and the same number of vouchers, by settled work. Read from the chain every 30 seconds.</p>
   <div class="fx-big fx-c-acc dash-skeleton" data-draw="pp_count"></div>
   <div class="fx-small">about <b data-draw="pp_eta">—</b> · block <b data-draw="pp_next">—</b></div>
-  <div class="fx-row"><span class="fx-k">Earned so far this period<small>FLOP, and the same number of vouchers</small></span><span class="fx-v" data-draw="pp_now">—</span></div>
+  <div class="fx-row"><span class="fx-k">Earned so far this period<small>FLOP, and the same number of vouchers · <span data-draw="pp_frac">—</span> of the period has passed</small></span><span class="fx-v" data-draw="pp_now">—</span></div>
+  <div class="fx-row"><span class="fx-k">If our share stays as it is now<small>what the close would pay</small></span><span class="fx-v" data-draw="pp_ifnow">—</span></div>
   <div class="fx-row"><span class="fx-k">By the close, at the recent pace<small>our pace and the network's over the last <span data-draw="pp_hmin">—</span> min</small></span><span class="fx-v" data-draw="pp_close">—</span></div>
   <div class="fx-row"><span class="fx-k">Our settled work this period<small>of <span data-draw="pp_tot">—</span> G_n on the whole network</small></span><span class="fx-v" data-draw="pp_mine">—</span></div>
   <div class="fx-row"><span class="fx-k">Recent pace<small>network +<span data-draw="pp_htot">—</span>; our share of it <span data-draw="pp_hshare">—</span></small></span><span class="fx-v">+<span data-draw="pp_hmine">—</span></span></div>
+  <div class="fx-row"><span class="fx-k">All payouts so far<small>date of the close, Bangkok time · FLOP and the same number of vouchers · our share of the network's work</small></span><span class="fx-v"></span></div>
+  <div class="fx-hist" data-draw="pp_hist">—</div>
   <div class="fx-row"><span class="fx-k">One million G_n is worth<small>FLOP and vouchers, at the projected network total</small></span><span class="fx-v" data-draw="pp_perm">—</span></div>
  </div>
  <div class="fx-card" id="netpower"><h2>Network power</h2><p class="fx-note">Settled work per hour on the whole network, and whether we keep up. The payout is our part of it. Read from the chain every 5 minutes.</p>
@@ -164,9 +173,9 @@ body{padding:10px}
   <div class="fx-row"><span class="fx-k">Network now<small>G_n per hour, last 3 hours</small></span><span class="fx-v" data-draw="nw_now">—</span></div>
   <div class="fx-row"><span class="fx-k">Same 3 hours yesterday<small>G_n per hour</small></span><span class="fx-v" data-draw="nw_yday">—</span></div>
   <div class="fx-row"><span class="fx-k">Our work now<small>G_n per hour, last 3 hours · our share <span data-draw="nw_share">—</span></small></span><span class="fx-v" data-draw="nw_mine">—</span></div>
-  <div class="fx-row"><span class="fx-k">Needed to hold the last payout's share<small><span data-draw="nw_lastshare">—</span> of the network, at today's network speed · we are at <b data-draw="nw_keep">—</b></small></span><span class="fx-v" data-draw="nw_need">—</span></div>
+  <div class="fx-row"><span class="fx-k">Needed for the <span data-draw="nw_target">0.02%</span> target<small>G_n per hour at today's network speed · we are at <b data-draw="nw_keep">—</b> · the last payout's share was <span data-draw="nw_lastshare">—</span></small></span><span class="fx-v" data-draw="nw_need">—</span></div>
   <div class="fx-row"><span class="fx-k">Network by payout period<small>G_n per hour</small></span><span class="fx-v fx-per" data-draw="nw_per">—</span></div>
-  <p class="fx-small">The owner's rule: if the network doubles within a day, we act. The figure at the top turns amber at 1.5 times and red at 2 times.</p>
+  <p class="fx-small">The owner's target is 0.02% of the network's settled work at all times. His rule: if the network doubles within a day, we act. The figure at the top turns amber at 1.5 times and red at 2 times.</p>
  </div>
  <div class="fx-card" id="airdrop"><h2>Airdrop estimate at the end of the testnet</h2><p class="fx-note">Our part of the 1.2 billion FLOP miner pool if the testnet runs its full 90 days, to 28 Feb 2027. An estimate, not a promise.</p>
   <div class="fx-big fx-c-acc dash-skeleton" data-draw="ad_range"></div>
@@ -502,12 +511,13 @@ function payCalc(P){ // everything the payout card shows, worked out from one ch
  if(!P||!P.block)return null;
  const est=P.block+Math.floor((Date.now()-P.at)/P.ms),left=P.next-est,L=Math.max(0,P.next-P.block);
  const dM=Math.max(0,P.mine-P.mine1),dT=Math.max(0,P.tot-P.tot1),mC=P.mine+dM/P.back*L,tC=P.tot+dT/P.back*L;
- return{left,ms:left*P.ms,now:P.tot>0?POOL*P.mine/P.tot:0,close:tC>0?POOL*mC/tC:0,share:P.tot>0?100*P.mine/P.tot:0,
+ const frac=P.last>0?Math.max(0,Math.min(1,(P.block-P.last)/PERIOD)):0,now=P.tot>0?POOL*P.mine/P.tot:0;
+ return{left,ms:left*P.ms,now,frac,acc:now*frac,close:tC>0?POOL*mC/tC:0,share:P.tot>0?100*P.mine/P.tot:0,
   hMine:dM,hTot:dT,hMin:P.back*P.ms/60000,hShare:dT>0?100*dM/dT:0,perM:tC>0?POOL/tC*1e6:0}}
 const PAY=()=>row('pay');
 const gnLife=(P,F)=>P&&P.gnLife!=null?P.gnLife:(F&&+F.gn_life>0?+F.gn_life:null);
 function real(P,F){ // vouchers that count under the announced rules: paid block rewards + this period's share so far + inference recounted by compute
- const g=gnLife(P,F);if(!P||P.br==null||g==null)return null;const c=payCalc(P);return P.br+(c?c.now:0)+g*RATE}
+ const g=gnLife(P,F);if(!P||P.br==null||g==null)return null;const c=payCalc(P);return P.br+(c?c.acc:0)+g*RATE}
 const gnBig=v=>v>=1e12?fN(v/1e12,3)+'T':v>=1e9?fN(v/1e9,2)+'B':v>=1e6?fN(v/1e6,1)+'M':fN(v);
 const dur=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h>0?h+' h '+String(m).padStart(2,'0')+' min':m>0?m+' min '+String(t%60).padStart(2,'0')+' s':t+' s'};
 function pv(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY();v=P?fn(P,payCalc(P),row('facts')):null}catch(e){}
@@ -517,13 +527,15 @@ pv('pw_real',(P,c,F)=>{const v=real(P,F);return v==null?null:fN(v,2)});
 dash.draw('b_v',el=>{const F=row('facts'),v=real(PAY(),F);el.style.width=v!=null&&F?Math.max(1,Math.min(100,100*v/(+F.voucher_goal)))+'%':'0%'});
 pv('pw_br',P=>P.br!=null?fN(P.br,2):null);
 pv('pw_brn',P=>P.brN!=null?P.brN+(P.brN===1?' payout':' payouts')+(P.brLast?', the last at block '+fN(P.brLast):''):null);
-pv('pw_acc',(P,c)=>c&&P.tot?fN(c.now,2):null);
+pv('pw_acc',(P,c)=>c&&P.tot?fN(c.acc,2):null);
 pv('pw_share',(P,c)=>c&&P.tot?fN(c.share,4)+'%':null);
 pv('pw_inf',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:fN(g*RATE,2)});
 pv('pw_gn',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:gnBig(g)});
 pv('pw_old',P=>P.inf!=null&&P.br!=null?fN(P.inf+P.br,2):null);
 pv('pw_oldinf',P=>P.inf!=null?fN(P.inf,2):null);
-pv('pp_now',(P,c)=>c&&P.tot?fN(c.now,2):null);
+pv('pp_now',(P,c)=>c&&P.tot?fN(c.acc,2):null);
+pv('pp_ifnow',(P,c)=>c&&P.tot?fN(c.now,0):null);
+pv('pp_frac',(P,c)=>c?fN(100*c.frac,1)+'%':null);
 pv('pp_close',(P,c)=>c&&P.tot?fN(c.close,0):null);
 pv('pp_mine',P=>P.tot?gnBig(P.mine):null);
 pv('pp_tot',P=>P.tot?gnBig(P.tot):null);
@@ -535,17 +547,18 @@ pv('pp_perm',(P,c)=>c&&c.perM?fN(c.perM,2):null);
 pv('pp_next',P=>P.next?fN(P.next):null);
 function paintCount(el){const c=payCalc(PAY());if(!c){el.textContent='\u2014';return}el.textContent=c.left<=0?'paying now':dur(c.ms);el.classList.remove('dash-skeleton')}
 dash.draw('pp_count',{mount:el=>setInterval(()=>paintCount(el),1000),update:el=>paintCount(el)});
-function paintEta(el){const c=payCalc(PAY());el.textContent=c&&c.left>0?hm(Date.now()+c.ms)+' \u00b7 '+fN(c.left)+' blocks to go':'\u2014'}
+const whenTxt=ms=>ms>20*3600e3?dayHM(Date.now()+ms):hm(Date.now()+ms); // far away: say the day too
+function paintEta(el){const c=payCalc(PAY());el.textContent=c&&c.left>0?whenTxt(c.ms)+' \u00b7 '+fN(c.left)+' blocks to go':'\u2014'}
 dash.draw('pp_eta',{mount:el=>setInterval(()=>paintEta(el),5000),update:el=>paintEta(el)});
 function paintPay(el){const P=PAY(),c=payCalc(P);if(!c){el.textContent=loading()?'\u2014':'';return}
- el.innerHTML='Next block-reward payout in <b class="fx-count">'+(c.left<=0?'now':dur(c.ms))+'</b>'+(c.left>0?' \u00b7 about <b>'+hm(Date.now()+c.ms)+'</b>':'')+(P.tot?' \u00b7 earned so far <b>'+fN(c.now,0)+'</b> FLOP and vouchers':'')}
+ el.innerHTML='Next block-reward payout in <b class="fx-count">'+(c.left<=0?'now':dur(c.ms))+'</b>'+(c.left>0?' \u00b7 about <b>'+whenTxt(c.ms)+'</b>':'')+(P.tot?' \u00b7 at our share now it pays <b>'+fN(c.now,0)+'</b> FLOP and vouchers':'')}
 dash.draw('x_pay',{mount:el=>setInterval(()=>paintPay(el),1000),update:el=>paintPay(el)});
 // --- airdrop estimate at the end of the testnet (the assumptions are written on the card)
 const AIRDROP=1.2e9,END_MS=Date.UTC(2027,1,28,8,0,0),FIRST_IDX=15,S_FIRST=1204.5176/POOL; // miner pool; 90 days from 30 Nov 2026; the first paid period was number 15 and our share of it
 function adCalc(P){const c=payCalc(P);if(!c||!P.tot||P.br==null)return null;
  const toEnd=Math.max(0,(END_MS-Date.now())/P.ms),after=Math.max(0,(toEnd-Math.max(0,P.next-P.block))/PERIOD); // payout periods after the current one
  const total=(P.idx-FIRST_IDX)+1+after,per=AIRDROP/(total*POOL),est=sh=>per*(P.br+c.close+POOL*sh*after);
- return{after,total,per,banked:P.br+c.now,low:est(c.share/100),first:est(S_FIRST),pace:est(c.hShare/100),sNow:c.share,sPace:c.hShare}}
+ return{after,total,per,banked:P.br+c.acc,low:est(c.share/100),first:est(S_FIRST),pace:est(c.hShare/100),sNow:c.share,sPace:c.hShare}}
 function ad(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY(),a=P?adCalc(P):null;v=a?fn(a,P):null}catch(e){}
  el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
 const kf=v=>v>=1e6?fN(v/1e6,2)+'M':v>=1e4?fN(v/1e3,0)+'K':fN(v,0);
@@ -575,7 +588,7 @@ async function netRead(P){
  const now={b:P.block,ts:P.ts,idx:P.idx,tot:P.tot,mine:P.mine},pts=[];
  for(const back of [WIN_H,24,24+WIN_H])pts.push(await readAt(await blockAtTime(P.ts-back*HOUR,P.block,P.ts,P.ms)));
  const wN=await workBetween(pts[0],now),wY=await workBetween(pts[2],pts[1]),per=[];
- for(let k=Math.max(15,P.idx-3);k<P.idx;k++){const e=await endOf(k);if(e.hours>0&&e.tot>0)per.push({ts0:e.ts0,ts:e.ts,rate:e.tot/e.hours,share:100*e.mine/e.tot})}
+ for(let k=Math.max(15,P.idx-12);k<P.idx;k++){const e=await endOf(k);if(e.hours>0&&e.tot>0)per.push({idx:k,ts0:e.ts0,ts:e.ts,rate:e.tot/e.hours,share:100*e.mine/e.tot,tot:e.tot,mine:e.mine,pay:POOL*e.mine/e.tot})}
  const st=await tsAt(P.last+1),hCur=(P.ts-st.ts)/HOUR;
  return{at:Date.now(),now:wN.h>0?wN.tot/wN.h:null,yday:wY.h>0?wY.tot/wY.h:null,mine:wN.h>0?wN.mine/wN.h:null,share:wN.tot>0?100*wN.mine/wN.tot:null,per,cur:hCur>0.25?P.tot/hCur:null}}
 let keepNet=null,netBusy=false;
@@ -590,11 +603,19 @@ nw('nw_verdict',N=>{const r=netRatio(N);if(r==null)return null;return r>=2?'The 
 nw('nw_now',N=>N.now!=null?gB(N.now):null);nw('nw_yday',N=>N.yday!=null?gB(N.yday):null);
 nw('nw_mine',N=>N.mine!=null?gM(N.mine):null);nw('nw_share',N=>N.share!=null?fN(N.share,4)+'%':null);
 nw('nw_lastshare',N=>{const L=lastPer(N);return L?fN(L.share,4)+'%':null});
-nw('nw_need',N=>{const L=lastPer(N);return L&&N.now?gM(N.now*L.share/100):null});
-dash.draw('nw_keep',el=>{const N=NET(),L=lastPer(N);let v=null;if(N&&L&&N.now&&N.mine!=null){const need=N.now*L.share/100;v=need>0?100*N.mine/need:null}
+const TARGET=0.02; // the owner's target: our share of the network's settled work, in percent
+nw('nw_need',N=>N.now?gM(N.now*TARGET/100):null);
+nw('nw_target',()=>TARGET+'%');
+dash.draw('nw_keep',el=>{const N=NET();let v=null;if(N&&N.now&&N.mine!=null){const need=N.now*TARGET/100;v=need>0?100*N.mine/need:null}
  el.textContent=v==null?'\u2014':fN(v,0)+'% of it';el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');if(v!=null)el.classList.add(v>=100?'fx-c-ok':v>=60?'fx-c-warn':'fx-c-bad')});
 dash.draw('nw_per',el=>{const N=NET();if(!N){el.textContent='\u2014';return}
  const rows=N.per.map(p=>'<span>'+dayM(p.ts0)+' to '+dayM(p.ts)+': <b>'+gB(p.rate)+'</b></span>');if(N.cur)rows.push('<span>this period: <b>'+gB(N.cur)+'</b></span>');el.innerHTML=rows.join('')});
+const dayHM=t=>{const d=new Date(t+7*HOUR);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length){el.textContent=loading()?'\u2014':'';return}
+ let sum=0;const rows=N.per.map((p,i)=>{sum+=p.pay;return '<div class="fx-hrow"><span>'+(i+1)+'. '+dayHM(p.ts)+'</span><b>'+fN(p.pay,2)+'</b><span>'+fN(p.share,4)+'% of '+gB(p.tot)+'</span></div>'});
+ rows.push('<div class="fx-hrow fx-hsum"><span>Paid in total</span><b>'+fN(sum,2)+'</b><span>'+N.per.length+(N.per.length===1?' payout':' payouts')+'</span></div>');
+ if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
+ el.innerHTML=rows.join('')});
 async function refreshNet(){if(netBusy||!keepPay||!keepPay.block||!keepPay.ts)return;netBusy=true;try{keepNet=await netRead(keepPay);dash._run()}catch(e){console.error(e)}finally{netBusy=false}}
 // what if the tip changes: the cost is certain; the effect on speed was only measured for 0.03 and 0.20
 const TIPS=[0,0.03,0.1,0.2,0.5,1];let tipSel=null;
