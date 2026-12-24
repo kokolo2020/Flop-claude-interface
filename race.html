@@ -61,6 +61,7 @@ body.vert .grid{grid-template-columns:1fr;grid-auto-rows:auto;gap:10px;padding:6
 body.vert #pCount{order:1}body.vert #pRace{order:2}body.vert #pPower{order:3}body.vert #pHeat{order:4}body.vert #pRivals{order:5}body.vert #pMap,body.vert #pPay{display:none}
 body.obs .bcx,body.vert .bcx{display:none}body.obs .p,body.vert .p{padding:10px 12px}
 body.obs .big{font-size:58px}body.vert .big{font-size:76px}
+.fr2{display:none;font-size:12px;color:var(--mut)}body.obs .fr2,body.vert .fr2{display:block;margin-left:auto}body.obs .fr2+.clock,body.vert .fr2+.clock{margin-left:18px}
 body.obs .views,body.vert .views{display:none}body.obs .brand,body.vert .brand{cursor:pointer}
 body.obs #gpuKv,body.vert #gpuKv{grid-template-columns:repeat(8,1fr);gap:5px;margin-top:2px}body.obs #gpuKv .k:nth-child(n+9),body.vert #gpuKv .k:nth-child(n+9){display:none}
 body.obs #gpuKv .k{padding:5px 6px}body.obs #gpuKv .k b{font-size:16px}body.obs #gpuKv .k label{font-size:10px}body.obs #gpuKv .k em{font-size:9.5px}
@@ -71,7 +72,7 @@ body.vert .grid{font-size:17px}body.vert .p h2{font-size:22px}body.vert .cmp td,
 <div class="top"><div class="brand" id="brand" title="FLOP RACE &amp; STATS">FLOP RACE &amp; STATS <small>FLOP TESTNET</small></div>
  <nav class="tabs" aria-label="Pages"><a class="tab" href="./">Live dashboard</a><a class="tab on" href="race.html" aria-current="page">FLOP RACE &amp; STATS</a></nav>
  <div class="views"><button id="vPage" class="hidebc">Page</button><button id="vObs">Broadcast 16:9</button><button id="vVert">Vertical 9:16</button></div>
- <div class="clock"><b id="clk">--:--:--</b><span>Bangkok time</span></div></div>
+ <div class="fr2" id="fr2"></div><div class="clock"><b id="clk">--:--:--</b><span>Bangkok time</span></div></div>
 <div class="fresh" id="fresh"></div>
 <div class="grid">
  <section class="p" id="pCount"><h2>Payout countdown <small id="cPer"></small></h2>
@@ -255,7 +256,7 @@ function lineChart(id,data,o){const{svg,W,H}=size(id),m={l:46,r:12,t:8,b:18};
 function renderFresh(){const now=Date.now(),chips=[],c=S.c,add=(label,t,lim,extra)=>{const age=t?now-t:null,cls=age==null?'dead':age>lim*4?'dead':age>lim?'old':'';
     const txt=age==null?'no data':age<90e3?Math.round(age/1000)+' s ago':age<90*60e3?Math.round(age/60000)+' min ago':fN(age/HOUR,1)+' h ago';chips.push('<span class="chip '+cls+'">'+label+': '+txt+(cls==='old'?' (late)':cls==='dead'&&age!=null?' (stale)':'')+(extra||'')+'</span>')};
   add('Chain'+(c?' block '+fN(c.block):''),S.fresh.chain,90e3);add('Race ranking',S.fresh.race,8*60e3);add('Our monitor',S.fresh.monitor,7*60e3);add('Explorer',S.fresh.explorer,3*60e3);add('Directories',S.fresh.directory,15*60e3);add('Hourly history',S.fresh.history,45*60e3);
-  const er=Object.keys(S.err);if(er.length)chips.push('<span class="chip old">No answer from: '+er.map(esc).join(', ')+'</span>');$('fresh').innerHTML=chips.join('')}
+  const er=Object.keys(S.err);if(er.length)chips.push('<span class="chip old">No answer from: '+er.map(esc).join(', ')+'</span>');$('fresh').innerHTML=chips.join('');const ag=t=>t?(now-t<90e3?Math.round((now-t)/1000)+' s':Math.round((now-t)/60000)+' min'):'no data';$('fr2').textContent='Live data: chain '+ag(S.fresh.chain)+' ago · our monitor '+ag(S.fresh.monitor)+' ago · ranking '+ag(S.fresh.race)+' ago'}
 function renderClock(){$('clk').textContent=bkk(Date.now(),{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
 function renderCount(){const c=S.c;if(!c)return;const left=Math.max(0,(c.next-c.block)*c.ms-(Date.now()-c.at)),s=Math.floor(left/1000),d=Math.floor(s/86400),p2=n=>String(n).padStart(2,'0');
   $('cBig').innerHTML=(d?d+'<span>d</span>':'')+p2(Math.floor(s%86400/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60);
