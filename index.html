@@ -96,6 +96,17 @@ body{padding:10px}
 .fx .fx-livetag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;color:#06281d;background:var(--fx-ok)}
 .fx .fx-livetag:empty{display:none}
 .fx .fx-statline.fx-inside{font-size:12px;opacity:.85}
+.fx .fx-statline.fx-pay{font-size:14.5px}
+.fx .fx-count{color:var(--fx-acc);font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fx .fx-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.fx .fx-three .fx-row:first-of-type{border-top:1px solid var(--fx-line);padding-top:8px}
+.fx .fx-three .fx-big{margin-bottom:6px}
+.fx .fx-three .fx-v{color:var(--fx-fg)}
+.fx .fx-oldrow .fx-v{color:var(--fx-mut)}
+.fx .fx-tipbtns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.fx .fx-chip{font:inherit;font-size:13px;font-weight:650;color:var(--fx-fg);background:#18223d;border:1px solid #3a4c7a;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
+.fx .fx-chip.fx-on{background:var(--fx-acc);color:#04202e;border-color:var(--fx-acc)}
+.fx .fx-chip:focus-visible{outline:2px solid var(--fx-acc);outline-offset:2px}
 @media (min-width:900px){.fx .fx-tiles{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
 <div id="dash-root">
@@ -109,6 +120,7 @@ body{padding:10px}
  <div>
   <div class="fx-state dash-skeleton" data-draw="x_state"></div>
   <p class="fx-statline" data-draw="x_live">—</p>
+  <p class="fx-statline fx-pay" data-draw="x_pay">—</p>
   <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
@@ -120,9 +132,34 @@ body{padding:10px}
  <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_rate_nor" data-source="phase_rates" data-field="gn_per_h" data-where="id=norway">—</b></div></div>
  <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_jobs_nor" data-source="phase_rates" data-field="settled_per_h" data-where="id=norway">—</b></div></div>
  <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip"></div><div class="fx-small">before the tip: <b data-draw="t_fail_before" data-source="phase_rates" data-field="settle_failed" data-where="id=notip">—</b> in about an hour</div></div>
- <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers <span class="fx-livetag" data-draw="lv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="t_v"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · <b data-draw="lv_h1">—</b> in the last hour, <b data-draw="lv_h24">—</b> in 24 h</div></div>
+ <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers, real count <span class="fx-livetag" data-draw="pv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="pw_real"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · on the chain today <b data-draw="pw_old">—</b> (old count)</div></div>
  <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
  <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
+</div>
+
+<div class="fx-three">
+ <div class="fx-card" id="vwallet"><h2>Voucher wallet</h2><p class="fx-note">What counts under the rules Flop has announced, next to what the chain shows today.</p>
+  <div class="fx-lab">Real vouchers, by the announced rules (estimate)</div>
+  <div class="fx-big fx-c-ok dash-skeleton" data-draw="pw_real"></div>
+  <div class="fx-row"><span class="fx-k">Block-reward vouchers, paid<small data-draw="pw_brn">—</small></span><span class="fx-v" data-draw="pw_br">—</span></div>
+  <div class="fx-row"><span class="fx-k">Earned this period, paid at the close<small>our share of the network's settled work: <span data-draw="pw_share">—</span></small></span><span class="fx-v" data-draw="pw_acc">—</span></div>
+  <div class="fx-row"><span class="fx-k">Inference vouchers, recounted<small><span data-draw="pw_gn">—</span> G_n settled × 0.000000017 (Flop's 9 Dec rule)</small></span><span class="fx-v" data-draw="pw_inf">—</span></div>
+  <div class="fx-row fx-oldrow"><span class="fx-k">On the chain today, old count<small>inference vouchers still at the old count (<span data-draw="pw_oldinf">—</span>); the recount is announced but not applied yet</small></span><span class="fx-v" data-draw="pw_old">—</span></div>
+ </div>
+ <div class="fx-card" id="payout"><h2>Next block-reward payout</h2><p class="fx-note">Every 86,400 blocks the miners split 6,220,800 FLOP, and the same number of vouchers, by settled work. Read from the chain every 30 seconds.</p>
+  <div class="fx-big fx-c-acc dash-skeleton" data-draw="pp_count"></div>
+  <div class="fx-small">about <b data-draw="pp_eta">—</b> · block <b data-draw="pp_next">—</b></div>
+  <div class="fx-row"><span class="fx-k">Earned so far this period<small>FLOP, and the same number of vouchers</small></span><span class="fx-v" data-draw="pp_now">—</span></div>
+  <div class="fx-row"><span class="fx-k">By the close, at the recent pace<small>our pace and the network's over the last <span data-draw="pp_hmin">—</span> min</small></span><span class="fx-v" data-draw="pp_close">—</span></div>
+  <div class="fx-row"><span class="fx-k">Our settled work this period<small>of <span data-draw="pp_tot">—</span> G_n on the whole network</small></span><span class="fx-v" data-draw="pp_mine">—</span></div>
+  <div class="fx-row"><span class="fx-k">Recent pace<small>network +<span data-draw="pp_htot">—</span>; our share of it <span data-draw="pp_hshare">—</span></small></span><span class="fx-v">+<span data-draw="pp_hmine">—</span></span></div>
+  <div class="fx-row"><span class="fx-k">One million G_n is worth<small>FLOP and vouchers, at the projected network total</small></span><span class="fx-v" data-draw="pp_perm">—</span></div>
+ </div>
+ <div class="fx-card" id="whatif"><h2>What if the tip changes?</h2><p class="fx-note">Pick a tip per transaction to see what it costs.</p>
+  <div data-draw="x_tip"></div>
+  <p class="fx-small">Measured on 23 and 24 Dec: at 0.03, 14% of our transactions waited more than 20 seconds; at 0.20, 5%. Compute per hour and lost jobs were the same at both. Above 0.20 has not been tried.</p>
+  <p class="fx-small">A tip does not change the payout: that depends only on settled work.</p>
+ </div>
 </div>
 
 <div class="fx-card" id="todo" data-embeddable><h2>Open points</h2><p class="fx-note">What needs the owner or is waiting on others, most urgent first.</p>
@@ -143,7 +180,7 @@ body{padding:10px}
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Signer fences waiting<small>blocked signatures; cleared automatically from the Mac</small></span><span class="fx-v" data-draw="h_pend" data-source="now" data-field="pend" data-row="0">—</span></div>
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Speed cap, G_n per second<small>lease ends about <span data-draw="h_lease" data-source="now" data-field="lease_end" data-row="0">—</span>, worked out from block speed</small></span><span class="fx-v" data-draw="h_cap" data-source="now" data-field="cap" data-row="0">—</span></div>
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Disk used on the miner</span><span class="fx-v" data-draw="h_disk" data-source="now" data-field="disk" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Wallet, free FLOP<small><span data-draw="h_cushion" data-source="now" data-field="cushion" data-row="0">—</span> above the pause floor</small></span><span class="fx-v" data-draw="h_wallet" data-source="now" data-field="wallet" data-row="0">—</span></div>
+  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Wallet, free FLOP</span><span class="fx-v" data-draw="h_wallet" data-source="now" data-field="wallet" data-row="0">—</span></div>
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Last backup to the Mac<small>finished run of <span data-draw="h_bk_t" data-source="facts" data-field="backup_t" data-row="0">—</span>, next one <span data-draw="h_bk_next" data-source="facts" data-field="backup_next" data-row="0">—</span></small></span><span class="fx-v" data-draw="h_bk" data-source="facts" data-field="backup_ok" data-row="0">—</span></div>
  </div>
  <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about</p>
@@ -363,10 +400,7 @@ const row=id=>{const d=dash.data(id);return d.status==='ok'&&d.data&&d.data.leng
 const loading=()=>dash.data('facts').status==='loading';
 function val(name,fn){dash.draw(name,el=>{let v=null;try{v=fn(row('live'),row('facts'))}catch(e){}
  el.textContent=v==null?'\u2014':v;if(!loading())el.classList.remove('dash-skeleton')})}
-const vouch=(L,F)=>L&&L.vouchers!=null?L.vouchers:(F?+F.vouchers:null);
 const sign=(v,n)=>(v>=0?'+':'')+fN(v,n);
-val('t_v',(L,F)=>{const v=vouch(L,F);return v==null?null:fN(v,2)});
-dash.draw('b_v',el=>{const F=row('facts'),v=vouch(row('live'),F);el.style.width=v!=null&&F?Math.max(1,Math.min(100,100*v/(+F.voucher_goal)))+'%':'0%'});
 val('lv_h1',L=>L&&L.v1h!=null?sign(L.v1h,2):null);
 val('lv_h24',L=>L&&L.v24h!=null?sign(L.v24h,2):null);
 val('lv_tag',L=>L&&L.vouchers!=null?'live':'');
@@ -415,11 +449,107 @@ function paintLive(el){const E=row('ex');
  el.innerHTML='Last job <b>'+(E.act?ago(E.act):'none listed')+'</b> \u00b7 <b>'+fN(E.settled)+'</b> settled, <b>'+short(E.gn)+'</b> G_n in the last '+(E.win===60?'hour':E.win+' min')+' \u00b7 explorer <b>'+hms(E.at)+'</b> <span class="fx-livetag">live</span>'}
 dash.draw('x_live',{mount:el=>setInterval(()=>paintLive(el),15000),update:el=>paintLive(el)});
 
+// --- block rewards read straight from the chain, the voucher wallet and the tip what-if
+const RPC='https://flop-testnet-rpc.publicnode.com',PERIOD=86400,POOL=6220800; // the miners' 75% of one period's block rewards: 72 FLOP x 86,400 blocks (matches the 22 Dec payout to four decimals)
+const RATE=1.7e-8; // inference voucher per G_n for the miner: 85% of the fixed price of 0.00000002 FLOP (Flop's 9 Dec rule)
+const BR='0xc2ad8813901dcccdf6f4b6ce11257734',K_IDX=BR+'7cc814f754cd5a1bf5c5751d3ba50cb8',K_TOT=BR+'e1d6c6f921f99896095df2b1e71bd919',K_LAST=BR+'4ccbda7d58db8c3ab115d1b83ba33d53',K_PC=BR+'dea0644c143a546848aae6bee6264424';
+const K_TS='0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb';
+const ACCT_KEY='f923becbee4cce30b4255525b3efd5e3b6b223660065b382118e520d75fbc329fdd4a6914aad2ff80f9930bb683e9820'; // blake2_128(miner account) + account
+const M64=(1n<<64n)-1n,X1=11400714785074694791n,X2=14029467366897019727n,X3=1609587929392839161n,X5=2870177450012600261n;
+const rotl=(x,r)=>((x<<r)|(x>>(64n-r)))&M64;
+function tw64c(i){ // Twox64Concat of a u32: the period number inside the storage key
+ const b=[i&255,(i>>>8)&255,(i>>>16)&255,(i>>>24)&255];let k=0n;for(let j=3;j>=0;j--)k=(k<<8n)|BigInt(b[j]);
+ let h=(X5+4n)&M64;h^=(k*X1)&M64;h=(rotl(h,23n)*X2+X3)&M64;h^=h>>33n;h=(h*X2)&M64;h^=h>>29n;h=(h*X3)&M64;h^=h>>32n;
+ let s='';for(let j=0;j<8;j++)s+=Number((h>>BigInt(8*j))&255n).toString(16).padStart(2,'0');
+ return s+b.map(x=>x.toString(16).padStart(2,'0')).join('')}
+const leNum=h=>{if(!h||h==='0x')return 0;let v=0n;const s=h.slice(2);for(let i=s.length-2;i>=0;i-=2)v=(v<<8n)|BigInt(parseInt(s.substr(i,2),16));return Number(v)};
+async function rpcMany(calls){
+ const r=await fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:'2.0',id:i,method:c[0],params:c[1]||[]})))});
+ if(!r.ok)throw new Error('rpc '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('rpc answer');
+ const out=[];j.forEach(x=>{if(x.error)throw new Error('rpc '+x.error.message);out[x.id]=x.result});return out}
+async function chainRead(prev){
+ const a=await rpcMany([['chain_getHeader'],['state_getStorage',[K_IDX]],['state_getStorage',[K_TOT]],['state_getStorage',[K_LAST]],['state_getStorage',[K_TS]]]);
+ const block=parseInt(a[0].number,16),idx=leNum(a[1]),tot=leNum(a[2]),last=leNum(a[3]),ts=leNum(a[4]);
+ const back=Math.max(1,Math.min(2000,block-last-1)),key=K_PC+tw64c(idx)+ACCT_KEY;
+ const b=await rpcMany([['state_getStorage',[key]],['chain_getBlockHash',[block-back]]]);
+ const c=await rpcMany([['state_getStorage',[K_TOT,b[1]]],['state_getStorage',[key,b[1]]],['state_getStorage',[K_TS,b[1]]]]);
+ const ts1=leNum(c[2]),ms=ts>ts1?(ts-ts1)/back:0;
+ return Object.assign(prev?Object.assign({},prev):{},{block,at:Date.now(),ms:(ms>300&&ms<30000)?ms:((prev&&prev.ms)||1800),idx,last,
+  next:last>0?last+PERIOD:(Math.floor(block/PERIOD)+1)*PERIOD,tot,mine:leNum(b[0]),tot1:leNum(c[0]),mine1:leNum(c[1]),back})}
+function payCalc(P){ // everything the payout card shows, worked out from one chain reading
+ if(!P||!P.block)return null;
+ const est=P.block+Math.floor((Date.now()-P.at)/P.ms),left=P.next-est,L=Math.max(0,P.next-P.block);
+ const dM=Math.max(0,P.mine-P.mine1),dT=Math.max(0,P.tot-P.tot1),mC=P.mine+dM/P.back*L,tC=P.tot+dT/P.back*L;
+ return{left,ms:left*P.ms,now:P.tot>0?POOL*P.mine/P.tot:0,close:tC>0?POOL*mC/tC:0,share:P.tot>0?100*P.mine/P.tot:0,
+  hMine:dM,hTot:dT,hMin:P.back*P.ms/60000,hShare:dT>0?100*dM/dT:0,perM:tC>0?POOL/tC*1e6:0}}
+const PAY=()=>row('pay');
+const gnLife=(P,F)=>P&&P.gnLife!=null?P.gnLife:(F&&+F.gn_life>0?+F.gn_life:null);
+function real(P,F){ // vouchers that count under the announced rules: paid block rewards + this period's share so far + inference recounted by compute
+ const g=gnLife(P,F);if(!P||P.br==null||g==null)return null;const c=payCalc(P);return P.br+(c?c.now:0)+g*RATE}
+const gnBig=v=>v>=1e12?fN(v/1e12,3)+'T':v>=1e9?fN(v/1e9,2)+'B':v>=1e6?fN(v/1e6,1)+'M':fN(v);
+const dur=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h>0?h+' h '+String(m).padStart(2,'0')+' min':m>0?m+' min '+String(t%60).padStart(2,'0')+' s':t+' s'};
+function pv(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY();v=P?fn(P,payCalc(P),row('facts')):null}catch(e){}
+ el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
+pv('pv_tag',P=>P.block?'live':'');
+pv('pw_real',(P,c,F)=>{const v=real(P,F);return v==null?null:fN(v,2)});
+dash.draw('b_v',el=>{const F=row('facts'),v=real(PAY(),F);el.style.width=v!=null&&F?Math.max(1,Math.min(100,100*v/(+F.voucher_goal)))+'%':'0%'});
+pv('pw_br',P=>P.br!=null?fN(P.br,2):null);
+pv('pw_brn',P=>P.brN!=null?P.brN+(P.brN===1?' payout':' payouts')+(P.brLast?', the last at block '+fN(P.brLast):''):null);
+pv('pw_acc',(P,c)=>c&&P.tot?fN(c.now,2):null);
+pv('pw_share',(P,c)=>c&&P.tot?fN(c.share,4)+'%':null);
+pv('pw_inf',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:fN(g*RATE,2)});
+pv('pw_gn',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:gnBig(g)});
+pv('pw_old',P=>P.inf!=null&&P.br!=null?fN(P.inf+P.br,2):null);
+pv('pw_oldinf',P=>P.inf!=null?fN(P.inf,2):null);
+pv('pp_now',(P,c)=>c&&P.tot?fN(c.now,2):null);
+pv('pp_close',(P,c)=>c&&P.tot?fN(c.close,0):null);
+pv('pp_mine',P=>P.tot?gnBig(P.mine):null);
+pv('pp_tot',P=>P.tot?gnBig(P.tot):null);
+pv('pp_hmine',(P,c)=>c?gnBig(c.hMine):null);
+pv('pp_htot',(P,c)=>c?gnBig(c.hTot):null);
+pv('pp_hshare',(P,c)=>c?fN(c.hShare,4)+'%':null);
+pv('pp_hmin',(P,c)=>c?fN(c.hMin,0):null);
+pv('pp_perm',(P,c)=>c&&c.perM?fN(c.perM,2):null);
+pv('pp_next',P=>P.next?fN(P.next):null);
+function paintCount(el){const c=payCalc(PAY());if(!c){el.textContent='\u2014';return}el.textContent=c.left<=0?'paying now':dur(c.ms);el.classList.remove('dash-skeleton')}
+dash.draw('pp_count',{mount:el=>setInterval(()=>paintCount(el),1000),update:el=>paintCount(el)});
+function paintEta(el){const c=payCalc(PAY());el.textContent=c&&c.left>0?hm(Date.now()+c.ms)+' \u00b7 '+fN(c.left)+' blocks to go':'\u2014'}
+dash.draw('pp_eta',{mount:el=>setInterval(()=>paintEta(el),5000),update:el=>paintEta(el)});
+function paintPay(el){const P=PAY(),c=payCalc(P);if(!c){el.textContent=loading()?'\u2014':'';return}
+ el.innerHTML='Next block-reward payout in <b class="fx-count">'+(c.left<=0?'now':dur(c.ms))+'</b>'+(c.left>0?' \u00b7 about <b>'+hm(Date.now()+c.ms)+'</b>':'')+(P.tot?' \u00b7 earned so far <b>'+fN(c.now,0)+'</b> FLOP and vouchers':'')}
+dash.draw('x_pay',{mount:el=>setInterval(()=>paintPay(el),1000),update:el=>paintPay(el)});
+// what if the tip changes: the cost is certain; the effect on speed was only measured for 0.03 and 0.20
+const TIPS=[0,0.03,0.1,0.2,0.5,1];let tipSel=null;
+function txPerHour(){const d=dash.data('readings');if(d.status!=='ok'||!d.data)return null;const R=d.data.filter(r=>r.nonce!=null);if(R.length<2)return null;
+ const b=R[R.length-1],t1=+new Date(b.t),a=R.find(r=>r!==b&&t1-(+new Date(r.t))<=75*60000);if(!a)return null;const h=(t1-(+new Date(a.t)))/3600e3;return h>0.2?(b.nonce-a.nonce)/h:null}
+function paintTip(el){const F=row('facts'),cur=F&&F.tip_flop!=null?+F.tip_flop:0.2,tx=txPerHour();if(tipSel==null)tipSel=cur;
+ el.querySelectorAll('button').forEach(b=>{const t=+b.dataset.tip,on=Math.abs(t-tipSel)<1e-9;b.classList.toggle('fx-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.textContent=t+(Math.abs(t-cur)<1e-9?' (now)':'')});
+ const o=el.querySelector('.fx-tipout');if(tx==null){o.textContent='Waiting for the machine data.';return}
+ const P=PAY(),hours=P&&P.ms?PERIOD*P.ms/3600e3:44,c=tx*tipSel,c0=tx*cur;
+ o.innerHTML='At <b>'+fN(tx)+'</b> transactions an hour, a tip of <b>'+tipSel+'</b> FLOP costs <b>'+fN(c)+'</b> FLOP an hour'+(Math.abs(tipSel-cur)<1e-9?'':' (<b>'+sign(c-c0,0)+'</b> against now)')+', about <b>'+fN(c*hours)+'</b> FLOP over one payout period.'}
+dash.draw('x_tip',{mount:el=>{el.innerHTML='<div class="fx-tipbtns" role="group" aria-label="Tip per transaction, in FLOP">'+TIPS.map(t=>'<button type="button" class="fx-chip" data-tip="'+t+'"></button>').join('')+'</div><p class="fx-tipout fx-small"></p>';
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tipSel=+b.dataset.tip;paintTip(el)}});return 1},update:el=>paintTip(el)});
+
 const btn=document.getElementById('fx-refresh'),upd=document.getElementById('fx-upd');
 const REPO='kokolo2020/Flop-claude-interface';
 let land=null,busy=false,last=0;
 const getJ=async(u,o,tries)=>{for(let i=0;;i++){try{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return await r.json()}catch(e){if(i+1>=(tries||1))throw e;await new Promise(z=>setTimeout(z,1500))}}};
-let keep={},keepEx=null;
+let keep={},keepEx=null,keepPay=null,lastD=null,slowBusy=false,chainBusy=false;
+const nap=ms=>new Promise(z=>setTimeout(z,ms));
+function paintPayData(){if(keepPay&&lastD){lastD.pay=[keepPay];dash._set(lastD,'missing');dash._run()}}
+async function refreshChain(){ // the payout numbers, straight from a public chain node
+ if(chainBusy)return;chainBusy=true;try{keepPay=await chainRead(keepPay);paintPayData()}catch(e){console.error(e)}finally{chainBusy=false}}
+async function refreshSlow(){ // our two voucher kinds (explorer) and our lifetime settled work (offer book); one explorer read at a time
+ if(slowBusy)return;slowBusy=true;
+ try{await nap(1700);let vo=null,mb=null;
+  try{vo=await getJ('/fs/accounts/'+MINER+'/vouchers?limit=20')}catch(e){}
+  try{mb=await getJ('https://mailbox.testnet.flop.network/api/session-offers?miner='+MINER)}catch(e){}
+  const o=keepPay?Object.assign({},keepPay):{};
+  if(vo&&Array.isArray(vo.streams)){const f=n=>vo.streams.find(x=>x.source===n),br=f('MinerBlockReward'),inf=f('MinerInferenceFee');
+   o.br=br?+br.totalUnits/1e18:0;o.brN=br?+br.mints:0;o.brLast=br?+br.lastBlock:null;if(inf)o.inf=+inf.totalUnits/1e18}
+  const arr=mb&&(mb.offers||mb.items||mb.data||mb),rel=Array.isArray(arr)&&arr[0]&&arr[0].onChainFacts&&arr[0].onChainFacts.reliability;
+  if(rel&&+rel.settledVolumeGn>0)o.gnLife=+rel.settledVolumeGn;
+  keepPay=o;paintPayData()}finally{slowBusy=false}}
 async function loadStatus(){
  const tries=await Promise.allSettled([
   getJ('https://api.github.com/repos/'+REPO+'/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw+json'}}),
@@ -442,7 +572,8 @@ async function refresh(){
   if(jf.status==='fulfilled'&&jf.value&&jf.value.totals){const t=jf.value.totals;L.paid=t.completed;L.incoming=t.incoming;L.open=t.open;L.discarded=t.discarded;L.since=jf.value.jobSince?new Date(jf.value.jobSince).toISOString():null;any=true}
   if(any){D.live=[L];keep=L}
   if(keepEx)D.ex=[keepEx];
-  dash._set(D,'missing');dash._run();
+  if(keepPay)D.pay=[keepPay];lastD=D;
+  dash._set(D,'missing');dash._run();refreshSlow();
   const age=Math.max(0,Math.round((Date.now()-new Date(st.value.generated))/60000));
   let s=(keepEx&&Date.now()-keepEx.at<60000?'Explorer live '+hms(keepEx.at):L.at?'Chain '+hms(L.at):'Live data unavailable')+' \u00b7 machine check '+hm(st.value.generated)+' ('+age+' min old)';
   if(!st.value.mon_ok)s='Last miner check failed \u00b7 '+s;
@@ -452,8 +583,9 @@ async function refresh(){
 btn.addEventListener('click',refresh);
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash._run(),150)});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
+setInterval(()=>{if(document.visibilityState==='visible')refreshChain()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000)refresh()});
-dash._run();refresh();
+dash._run();refresh();refreshChain();
 })();
 </script>
 </body></html>
