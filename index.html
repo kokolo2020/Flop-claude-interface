@@ -173,9 +173,9 @@ body{padding:10px}
   <div class="fx-row"><span class="fx-k">Network now<small>G_n per hour, last 3 hours</small></span><span class="fx-v" data-draw="nw_now">—</span></div>
   <div class="fx-row"><span class="fx-k">Same 3 hours yesterday<small>G_n per hour</small></span><span class="fx-v" data-draw="nw_yday">—</span></div>
   <div class="fx-row"><span class="fx-k">Our work now<small>G_n per hour, last 3 hours · our share <span data-draw="nw_share">—</span></small></span><span class="fx-v" data-draw="nw_mine">—</span></div>
-  <div class="fx-row"><span class="fx-k">Needed for the <span data-draw="nw_target">0.02%</span> target<small>G_n per hour at today's network speed · we are at <b data-draw="nw_keep">—</b> · the last payout's share was <span data-draw="nw_lastshare">—</span></small></span><span class="fx-v" data-draw="nw_need">—</span></div>
+  <div class="fx-row"><span class="fx-k">Needed for the <span data-draw="nw_target">0.025%</span> target<small>G_n per hour at today's network speed · we are at <b data-draw="nw_keep">—</b> · the last payout's share was <span data-draw="nw_lastshare">—</span></small></span><span class="fx-v" data-draw="nw_need">—</span></div>
   <div class="fx-row"><span class="fx-k">Network by payout period<small>G_n per hour</small></span><span class="fx-v fx-per" data-draw="nw_per">—</span></div>
-  <p class="fx-small">The owner's target is 0.02% of the network's settled work at all times. His rule: if the network doubles within a day, we act. The figure at the top turns amber at 1.5 times and red at 2 times.</p>
+  <p class="fx-small">The owner's target is at least 0.025% of the network's settled work at all times (raised from 0.02% on 24 Dec). His rule: if the network doubles within a day, we act. The figure at the top turns amber at 1.5 times and red at 2 times.</p>
  </div>
  <div class="fx-card" id="airdrop"><h2>Airdrop estimate at the end of the testnet</h2><p class="fx-note">Our part of the 1.2 billion FLOP miner pool if the testnet runs its full 90 days, to 28 Feb 2027. An estimate, not a promise.</p>
   <div class="fx-big fx-c-acc dash-skeleton" data-draw="ad_range"></div>
@@ -603,7 +603,7 @@ nw('nw_verdict',N=>{const r=netRatio(N);if(r==null)return null;return r>=2?'The 
 nw('nw_now',N=>N.now!=null?gB(N.now):null);nw('nw_yday',N=>N.yday!=null?gB(N.yday):null);
 nw('nw_mine',N=>N.mine!=null?gM(N.mine):null);nw('nw_share',N=>N.share!=null?fN(N.share,4)+'%':null);
 nw('nw_lastshare',N=>{const L=lastPer(N);return L?fN(L.share,4)+'%':null});
-const TARGET=0.02; // the owner's target: our share of the network's settled work, in percent
+const TARGET=0.025; // the owner's target (raised from 0.02 on 24 Dec 13:45): our share of the network's settled work, in percent
 nw('nw_need',N=>N.now?gM(N.now*TARGET/100):null);
 nw('nw_target',()=>TARGET+'%');
 dash.draw('nw_keep',el=>{const N=NET();let v=null;if(N&&N.now&&N.mine!=null){const need=N.now*TARGET/100;v=need>0?100*N.mine/need:null}
