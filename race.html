@@ -220,9 +220,9 @@ async function loadRace(){const c=S.c,all=await standings(c.idx),mi=all.findInde
 async function loadPast(k){const e=await endOf(k),all=await standings(k,e.h),mi=all.findIndex(x=>x.pk===MY_PK),sel=all.slice(0,10);if(mi>=10)sel.push(all[mi]);
   const row=(x,i)=>({pk:x.pk,v:x.v,rank:all.indexOf(x)+1,share:100*x.v/e.tot,pay:POOL*x.v/e.tot,d1:null,d6:null});
   return{idx:k,live:0,n:all.length,rows:sel.map(row),extra:[],me:mi>=0?row(all[mi]):null,ts:e.ts}}
-async function loadCaps(pks){const C=lsGet('race_caps_v1')||{},need=pks.filter(pk=>S.dir&&S.dir[pk]&&S.dir[pk].ss&&(!C[pk]||Date.now()-C[pk].at>6*HOUR)).slice(0,16);
+async function loadCaps(pks){const C=lsGet('race_caps_v2')||{},need=pks.filter(pk=>S.dir&&S.dir[pk]&&S.dir[pk].ss&&(!C[pk]||Date.now()-C[pk].at>6*HOUR)).slice(0,16);
   await Promise.all(need.map(async pk=>{try{const a=await getJ('https://flopmesh.com/api/account?address='+S.dir[pk].ss),ms=a.minerState||{};C[pk]={at:Date.now(),cap:ms.calibratedCapGnPerSec||0,bv:(a.vouchers||{}).minerBlockReward||0}}catch(e){}}));
-  lsSet('race_caps_v1',C);S.caps=C}
+  lsSet('race_caps_v2',C);S.caps=C}
 async function loadGeo(){const G=lsGet('race_geo_v1')||{};for(const pk of(S.riv?S.riv.pks:[])){const d=S.dir&&S.dir[pk];if(!d||!d.ep||(G[pk]&&Date.now()-G[pk].at<24*HOUR))continue;
     try{const host=String(d.ep).replace(/^https?:\/\//,'').split('/')[0].split(':')[0],q=await getJ('https://dns.google/resolve?name='+host+'&type=A'),ip=((q.Answer||[]).filter(a=>a.type===1)[0]||{}).data;
       if(!ip){G[pk]={at:Date.now()};continue}const g=await getJ('https://ipwho.is/'+ip);G[pk]={at:Date.now(),country:g.country,lat:g.latitude,lon:g.longitude}}catch(e){}}
@@ -276,7 +276,7 @@ function renderPower(){const c=S.c,st=S.st,ex=S.ex,L=st&&st.last,t=[];
   t.push(g?tile('Power',fN(g[1])+' W','sampled'+at):tile('Power','not collected yet','',1));
   t.push(g?tile('Temperature',fN(g[2])+' °C',''):tile('Temperature','not collected yet','',1));
   t.push(g?tile('VRAM in use',fN(g[3]/1024,1)+' GB','of '+fN(g[4]/1024,1)+' GB'):tile('VRAM','not collected yet','',1));
-  const me=S.dir&&S.dir[MY_PK],act=me&&me.own?me.inp:(L?L.busy:null),capNow=(L&&+L.cap)||618323,slots=S.jobRate?Math.floor(capNow/S.jobRate):SLOTS;t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+slots,act==null?'':Math.max(0,slots-act)+' free'+(me&&me.own?' · directory count':' · monitor count')));
+  const me=S.dir&&S.dir[MY_PK],capNow=(L&&+L.cap)||618323,slots=S.jobRate?Math.floor(capNow/S.jobRate):SLOTS,dirN=me&&me.own?me.inp:null,monN=L?L.busy:null,over=dirN!=null&&dirN>slots&&monN!=null,act=over?monN:(dirN!=null?dirN:monN);t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+slots,act==null?'':Math.max(0,slots-act)+' free'+(over?' · monitor count; '+fN(dirN)+' holds on chain, old jobs at the previous rate included':(dirN!=null?' · directory count':' · monitor count'))));
   t.push(tile('Jobs in, last hour',ex?fN(ex.opened):'–',ex?fN(ex.open)+' open now':''));t.push(tile('Settled, last hour',ex?fN(ex.settled):'–',ex?fG(ex.gn)+' G_n':''));
   t.push(tile('Timeouts, last hour',ex?fN(ex.timeouts):'–',ex&&ex.kinds.length?esc(ex.kinds.join(', ')):'explorer'));
   if(st){const from=Date.now()-24*HOUR,d=st.rd.filter(r=>r.ms>from);let on=0,all=0;d.forEach((r,i)=>{const end=i+1<d.length?d[i+1].ms:Math.min(Date.now(),r.ms+10*60000),w=Math.max(0,end-r.ms);all+=w;if(r.ready)on+=w});t.push(tile('Ready, last 24 h',all?fN(100*on/all,0)+'%':'–',d.length+' readings, by time'))}
