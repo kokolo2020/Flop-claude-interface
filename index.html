@@ -217,7 +217,7 @@ body{padding:10px}
  <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about</p>
   <div class="fx-big dash-skeleton" data-draw="c_runout" data-source="now" data-field="runout" data-row="0"></div>
   <p class="fx-small">$<b data-draw="c_credit" data-source="facts" data-field="vast_usd" data-row="0">—</b> read on Vast at <b data-draw="c_credit_t" data-source="facts" data-field="vast_t" data-row="0">—</b>; about $<b data-draw="c_now" data-source="now" data-field="credit_now" data-row="0">—</b> left now at $<b data-draw="c_burn" data-source="facts" data-field="burn_h" data-row="0">—</b> an hour for all Vast rentals.</p>
-  <p class="fx-small">Verda (H200 test): $<b data-draw="c_verda" data-source="facts" data-field="verda_usd" data-row="0">—</b> read at <b data-draw="c_verda_t" data-source="facts" data-field="verda_t" data-row="0">—</b>, $<b data-draw="c_verda_h" data-source="facts" data-field="verda_h" data-row="0">—</b> an hour, lasts until about <b data-draw="c_verda_out" data-source="facts" data-field="verda_usd" data-row="0">—</b>.</p>
+  <p class="fx-small">Verda (H200 test 19:07 to 21:00 on 25 Dec, shut down at about 21:14): $<b data-draw="c_verda" data-source="facts" data-field="verda_usd" data-row="0">—</b> read at <b data-draw="c_verda_t" data-source="facts" data-field="verda_t" data-row="0">—</b>, $<b data-draw="c_verda_h" data-source="facts" data-field="verda_h" data-row="0">—</b> an hour while it ran.<span hidden><b data-draw="c_verda_out" data-source="facts" data-field="verda_usd" data-row="0">—</b></span></p>
   <div class="fx-scroll"><table class="fx-table" data-source="sites" data-row-key="name"><thead><tr><th data-field="name">GPU</th><th data-field="role">Doing</th><th class="fx-num" data-field="cost_h">$ per hour</th></tr></thead><tbody data-draw="sites_rows"></tbody></table></div>
   <div class="fx-map fx-rel" data-draw="c_map" data-source="land sites" data-field="lat"></div>
  </div>
@@ -412,7 +412,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: Finland mining (H200 test), New York, Norway and Japan on standby');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York mining, Finland (H200 test, shut down), Norway and Japan stopped');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);

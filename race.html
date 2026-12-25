@@ -84,7 +84,7 @@ body.vert .grid{font-size:17px}body.vert .p h2{font-size:22px}body.vert .cmp td,
    <div class="k"><label>Forecast payout</label><b id="vFore">–</b><em id="vForeS">at the last hour's pace</em></div></div>
   <div class="cht bcx">Forecast if our share holds, hour by hour this period. Lines: <b>2,177.3</b> vouchers at 0.035% and <b>4,043.5</b> at 0.065%.</div><svg class="ch" id="chFore" height="150"></svg>
  </section>
- <section class="p" id="pPower"><h2>Live power <small>Finland · H200 141GB · on test since 25 Dec 19:07 (before: New York · RTX PRO 6000)</small></h2>
+ <section class="p" id="pPower"><h2>Live power <small>New York · RTX PRO 6000 Blackwell WS 96GB · back since 25 Dec 21:23 (19:07 to 21:00: H200 test in Finland)</small></h2>
   <div class="kv" id="gpuKv"></div>
   <div class="row2"><div><div class="cht">Compute served, G_n per hour <b id="srvNow"></b> <span class="bcx">(worker log, every 3 minutes)</span></div><svg class="ch" id="chServed" height="120"></svg></div>
    <div><div class="cht">Settled on chain, G_n per hour <b id="setNow"></b></div><svg class="ch" id="chSettled" height="120"></svg></div></div>
@@ -99,7 +99,7 @@ body.vert .grid{font-size:17px}body.vert .p h2{font-size:22px}body.vert .cmp td,
   <div class="bcx" style="overflow-x:auto;margin-top:8px"><table id="rTab"></table></div>
   <p class="note bcx" id="rNote"></p>
  </section>
- <section class="p" id="pRivals"><h2>Top 2 H200 rivals <small>single cards, the same GPU as ours since 25 Dec 19:07</small></h2>
+ <section class="p" id="pRivals"><h2>Top 2 RTX PRO 6000 rivals <small>single cards, the same GPU and edition as ours</small></h2>
   <div class="riv" id="rivCards"><div class="note">Finding them in the public directory…</div></div>
   <ul class="why bcx" id="rivWhy"></ul><p class="note bcx" id="rivOld"></p>
  </section>
@@ -206,8 +206,8 @@ async function standings(idx,at){const prefix=K_PC+tw64c(idx);let keys=[],start=
   return keys.map(k=>({key:k,pk:k.slice(-64),v:vals[k]||0})).sort((a,b)=>b.v-a.v)}
 function pickRivals(all){if(!S.dir)return;const by=new Map(all.map(x=>[x.pk,x.v])),cand=[],old=[];
   for(const pk in S.dir){const g=String(S.dir[pk].gpu||'');if(pk===MY_PK||!g||!by.has(pk))continue;const multi=/^\s*([2-9]|\d\d+)\s*x/i.test(g);
-    if(/\bH200\b/i.test(g)&&!multi)cand.push({pk,v:by.get(pk),ws:false});else if(/pro\s*6000/i.test(g)&&!multi)old.push({pk,v:by.get(pk)})}
-  cand.sort((a,b)=>b.v-a.v);old.sort((a,b)=>b.v-a.v);const ws=cand.filter(x=>x.ws),pick=ws.length>=2?ws:cand; // since 25 Dec 19:07 ours is an H200 (no editions); 'old' now holds the RTX PRO 6000 single cards, our card before
+    if(/pro\s*6000/i.test(g)&&!multi)cand.push({pk,v:by.get(pk),ws:/\bWS\b|workstation/i.test(g)});else if(/a6000/i.test(g)&&!multi)old.push({pk,v:by.get(pk)})}
+  cand.sort((a,b)=>b.v-a.v);old.sort((a,b)=>b.v-a.v);const ws=cand.filter(x=>x.ws),pick=ws.length>=2?ws:cand; // ours is the Workstation (WS) edition, so the same edition is compared first
   S.riv={pks:pick.slice(0,2).map(x=>x.pk),n:cand.length,nWs:ws.length,sameEd:ws.length>=2,best:cand[0]||null,old:old.slice(0,3),nOld:old.length}}
 async function loadRace(){const c=S.c,all=await standings(c.idx),mi=all.findIndex(x=>x.pk===MY_PK);pickRivals(all);
   const sel=all.slice(0,10);if(mi>=10)sel.push(all[mi]);const extra=(S.riv?S.riv.pks:[]).map(pk=>all.find(x=>x.pk===pk)).filter(Boolean);
@@ -220,9 +220,9 @@ async function loadRace(){const c=S.c,all=await standings(c.idx),mi=all.findInde
 async function loadPast(k){const e=await endOf(k),all=await standings(k,e.h),mi=all.findIndex(x=>x.pk===MY_PK),sel=all.slice(0,10);if(mi>=10)sel.push(all[mi]);
   const row=(x,i)=>({pk:x.pk,v:x.v,rank:all.indexOf(x)+1,share:100*x.v/e.tot,pay:POOL*x.v/e.tot,d1:null,d6:null});
   return{idx:k,live:0,n:all.length,rows:sel.map(row),extra:[],me:mi>=0?row(all[mi]):null,ts:e.ts}}
-async function loadCaps(pks){const C=lsGet('race_caps_v2')||{},need=pks.filter(pk=>S.dir&&S.dir[pk]&&S.dir[pk].ss&&(!C[pk]||Date.now()-C[pk].at>6*HOUR)).slice(0,16);
+async function loadCaps(pks){const C=lsGet('race_caps_v3')||{},need=pks.filter(pk=>S.dir&&S.dir[pk]&&S.dir[pk].ss&&(!C[pk]||Date.now()-C[pk].at>6*HOUR)).slice(0,16);
   await Promise.all(need.map(async pk=>{try{const a=await getJ('https://flopmesh.com/api/account?address='+S.dir[pk].ss),ms=a.minerState||{};C[pk]={at:Date.now(),cap:ms.calibratedCapGnPerSec||0,bv:(a.vouchers||{}).minerBlockReward||0}}catch(e){}}));
-  lsSet('race_caps_v2',C);S.caps=C}
+  lsSet('race_caps_v3',C);S.caps=C}
 async function loadGeo(){const G=lsGet('race_geo_v1')||{};for(const pk of(S.riv?S.riv.pks:[])){const d=S.dir&&S.dir[pk];if(!d||!d.ep||(G[pk]&&Date.now()-G[pk].at<24*HOUR))continue;
     try{const host=String(d.ep).replace(/^https?:\/\//,'').split('/')[0].split(':')[0],q=await getJ('https://dns.google/resolve?name='+host+'&type=A'),ip=((q.Answer||[]).filter(a=>a.type===1)[0]||{}).data;
       if(!ip){G[pk]={at:Date.now()};continue}const g=await getJ('https://ipwho.is/'+ip);G[pk]={at:Date.now(),country:g.country,lat:g.latitude,lon:g.longitude}}catch(e){}}
@@ -276,7 +276,7 @@ function renderPower(){const c=S.c,st=S.st,ex=S.ex,L=st&&st.last,t=[];
   t.push(g?tile('Power',fN(g[1])+' W','sampled'+at):tile('Power','not collected yet','',1));
   t.push(g?tile('Temperature',fN(g[2])+' °C',''):tile('Temperature','not collected yet','',1));
   t.push(g?tile('VRAM in use',fN(g[3]/1024,1)+' GB','of '+fN(g[4]/1024,1)+' GB'):tile('VRAM','not collected yet','',1));
-  const me=S.dir&&S.dir[MY_PK],capNow=(L&&+L.cap)||618323,slots=S.jobRate?Math.floor(capNow/S.jobRate):SLOTS,dirN=me&&me.own?me.inp:null,monN=L?L.busy:null,over=dirN!=null&&dirN>slots&&monN!=null,act=over?monN:(dirN!=null?dirN:monN);t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+slots,act==null?'':Math.max(0,slots-act)+' free'+(over?' · monitor count; '+fN(dirN)+' holds on chain, old jobs at the previous rate included':(dirN!=null?' · directory count':' · monitor count'))));
+  const me=S.dir&&S.dir[MY_PK],capNow=(L&&+L.cap)||388736,slots=S.jobRate?Math.floor(capNow/S.jobRate):SLOTS,dirN=me&&me.own?me.inp:null,monN=L?L.busy:null,over=dirN!=null&&dirN>slots&&monN!=null,act=over?monN:(dirN!=null?dirN:monN);t.push(tile('Slots busy',act==null?'–':fN(act)+' of '+slots,act==null?'':Math.max(0,slots-act)+' free'+(over?' · monitor count; '+fN(dirN)+' holds on chain, old jobs at the previous rate included':(dirN!=null?' · directory count':' · monitor count'))));
   t.push(tile('Jobs in, last hour',ex?fN(ex.opened):'–',ex?fN(ex.open)+' open now':''));t.push(tile('Settled, last hour',ex?fN(ex.settled):'–',ex?fG(ex.gn)+' G_n':''));
   t.push(tile('Timeouts, last hour',ex?fN(ex.timeouts):'–',ex&&ex.kinds.length?esc(ex.kinds.join(', ')):'explorer'));
   if(st){const from=Date.now()-24*HOUR,d=st.rd.filter(r=>r.ms>from);let on=0,all=0;d.forEach((r,i)=>{const end=i+1<d.length?d[i+1].ms:Math.min(Date.now(),r.ms+10*60000),w=Math.max(0,end-r.ms);all+=w;if(r.ready)on+=w});t.push(tile('Ready, last 24 h',all?fN(100*on/all,0)+'%':'–',d.length+' readings, by time'))}
@@ -325,7 +325,7 @@ function fillSel(){const sel=$('rSel');if(!S.c||sel.options.length)return;const 
   sel.onchange=async()=>{if(sel.value==='live'){S.view=null;renderRace();return}$('rSub').textContent='Reading the final result from the chain…';await safe('past race',async()=>{S.view=await loadPast(+sel.value)});renderRace()}}
 
 function renderRivals(){if(!S.riv||!S.race||!S.dir)return;const me=S.race.me,my=S.dir[MY_PK]||{},why=[];
-  const cols=[];if(me)cols.push({t:'Our GPU <span class="tag" style="color:#ffd166">WE ARE HERE</span>',us:1,r:me,d:my,x:{bank:S.bank?S.bank.sum:null,gpu:'H200 141GB',cap:S.st&&S.st.last&&S.st.last.cap?fG(S.st.last.cap)+'/s':null}});
+  const cols=[];if(me)cols.push({t:'Our GPU <span class="tag" style="color:#ffd166">WE ARE HERE</span>',us:1,r:me,d:my,x:{bank:S.bank?S.bank.sum:null,gpu:'RTX PRO 6000 Blackwell WS 96GB',cap:S.st&&S.st.last&&S.st.last.cap?fG(S.st.last.cap)+'/s':null}});
   S.riv.pks.forEach((pk,i)=>{const r=S.race.extra.find(x=>x.pk===pk),d=S.dir[pk];if(!r||!d)return;cols.push({t:'Rival '+(i+1)+'<br>'+esc(nameOf(pk)),r,d,x:{}});
     const w=[],n=esc(nameOf(pk));if(my.esc!=null&&d.esc!=null&&+d.esc<+my.esc*0.8)w.push('asks a smaller deposit ('+fN(+d.esc,+d.esc<10?2:0)+' against our '+fN(+my.esc)+' FLOP)');
     if(my.turns!=null&&d.turns!=null&&+d.turns>+my.turns*1.5)w.push('allows longer jobs ('+fN(d.turns)+' turns against our '+fN(my.turns)+')');
@@ -340,12 +340,12 @@ function renderRivals(){if(!S.riv||!S.race||!S.dir)return;const me=S.race.me,my=
     ['Model',c=>esc(String(c.d.model||'–').replace(/^.*\//,'')),1],['Deposit asked',c=>c.d.esc!=null?fN(+c.d.esc,+c.d.esc<10?2:0)+' FLOP':'–'],['Job length',c=>c.d.turns!=null?fN(c.d.turns)+' turns, '+fN((c.d.dur||0)/60)+' min':'–'],['Up, last 24 h',c=>c.d.up24!=null?fN(c.d.up24,0)+'%':'–'],['Jobs that settled, 24 h',c=>c.d.sr24!=null?fN(c.d.sr24,0)+'%':'–',1],['Directory score',c=>c.d.score!=null?fN(c.d.score,1):'–',1],['GPU as declared',c=>esc(c.x.gpu||c.d.gpu||'–'),1],['Calibration cap',c=>cp(c).cap?fG(cp(c).cap)+'/s':c.x.cap||'–',1]];
   $('rivCards').innerHTML=cols.length>1?'<table class="cmp"><tr><th></th>'+cols.map(c=>'<th class="'+(c.us?'us':'')+'">'+c.t+'</th>').join('')+'</tr>'+defs.map(d=>'<tr'+(d[2]?' class="bcx"':'')+'><td>'+d[0]+'</td>'+cols.map(c=>'<td class="'+(c.us?'us':'')+'">'+d[1](c)+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="note">No single RTX PRO 6000 with a directory advert has settled work this period.</div>';
   $('rivWhy').innerHTML=why.length?'<li style="list-style:none;margin-left:-18px;color:var(--mut)">Possible reasons for their lead, from public data only (not proven):</li>'+why.join(''):'';
-  $('rivOld').innerHTML='Chosen from '+S.riv.n+' single cards whose directory advert says H200'+(S.riv.sameEd?' ('+S.riv.nWs+' of them the WS edition, the same as ours; the two best WS cards are shown)':'')+'; the advert is the operator’s own statement, and the calibration cap is shown as a cross-check. '+(S.riv.best&&S.riv.pks.indexOf(S.riv.best.pk)<0?'The best of any edition is '+esc(nameOf(S.riv.best.pk))+' with '+fP(100*S.riv.best.v/S.c.tot,3)+'. ':'')+(S.riv.nOld?'RTX PRO 6000 single cards (our card until 25 Dec) are a different class ('+S.riv.nOld+' found); the best hold '+S.riv.old.map(o=>fP(100*o.v/S.c.tot,3)).join(', ')+'.':'')}
+  $('rivOld').innerHTML='Chosen from '+S.riv.n+' single cards whose directory advert says RTX PRO 6000 Blackwell'+(S.riv.sameEd?' ('+S.riv.nWs+' of them the WS edition, the same as ours; the two best WS cards are shown)':'')+'; the advert is the operator’s own statement, and the calibration cap is shown as a cross-check. '+(S.riv.best&&S.riv.pks.indexOf(S.riv.best.pk)<0?'The best of any edition is '+esc(nameOf(S.riv.best.pk))+' with '+fP(100*S.riv.best.v/S.c.tot,3)+'. ':'')+(S.riv.nOld?'Older RTX A6000 48GB cards are a different class ('+S.riv.nOld+' found); the best hold '+S.riv.old.map(o=>fP(100*o.v/S.c.tot,3)).join(', ')+'.':'')}
 let LAND=null;async function renderMap(){if(!LAND){try{LAND=await getJ('land.json')}catch(e){LAND=[]}}const{svg,W,H}=size('map'),p=d3.geoNaturalEarth1().fitExtent([[4,4],[W-4,H-4]],{type:'Sphere'});
   svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).attr('fill','rgba(51,140,237,.05)').attr('stroke','#25335e');
   svg.append('g').selectAll('circle').data(LAND).join('circle').attr('cx',d=>p([+d.lon,+d.lat])[0]).attr('cy',d=>p([+d.lon,+d.lat])[1]).attr('r',Math.max(0.8,W/520)).attr('fill','#33437a');
-  const ny=p([24.94,60.17]);svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',10).attr('fill','#ffd166').attr('opacity',.3).append('animate').attr('attributeName','r').attr('values','6;14;6').attr('dur','2.4s').attr('repeatCount','indefinite');
-  svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',5).attr('fill','#ffd166').attr('stroke','#0a0f22').attr('stroke-width',2);svg.append('text').attr('x',Math.max(4,ny[0]-46)).attr('y',ny[1]+22).style('fill','#ffd166').style('font-weight',700).text('WE ARE HERE · Finland');
+  const ny=p([-74.0,40.7]);svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',10).attr('fill','#ffd166').attr('opacity',.3).append('animate').attr('attributeName','r').attr('values','6;14;6').attr('dur','2.4s').attr('repeatCount','indefinite');
+  svg.append('circle').attr('cx',ny[0]).attr('cy',ny[1]).attr('r',5).attr('fill','#ffd166').attr('stroke','#0a0f22').attr('stroke-width',2);svg.append('text').attr('x',Math.max(4,ny[0]-46)).attr('y',ny[1]+22).style('fill','#ffd166').style('font-weight',700).text('WE ARE HERE · New York');
   const notes=[];(S.riv?S.riv.pks:[]).forEach((pk,i)=>{const g=S.geo[pk],d=S.dir&&S.dir[pk],n=esc(nameOf(pk)),reg=d&&d.region?'operator’s own label: “'+esc(String(d.region).slice(0,40))+'”':'no region published';
     if(g&&g.lat!=null){const q=p([g.lon,g.lat]);svg.append('circle').attr('cx',q[0]).attr('cy',q[1]).attr('r',6).attr('fill','none').attr('stroke','#338ced').attr('stroke-width',2).attr('stroke-dasharray','3 2');svg.append('text').attr('x',q[0]+9).attr('y',q[1]+4+i*12).style('fill','#c3ccea').text('rival '+(i+1)+' answers here');
       notes.push('<b>'+n+'</b>: GPU location unknown ('+reg+'). Its public address answers from <b>'+esc(g.country||'an unknown country')+'</b>, which may be a proxy and not the GPU.')}
