@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLOP miner technical sheet</title>
+<style>
+:root{--paper:#F4F7FA;--panel:#FFFFFF;--ink:#0F2238;--soft:#4A5D73;--rule:#C7D2DD;--blue:#1D5FD1;--ok:#0B7A6B;--warn:#A85D00;--bad:#B3261E}
+@media (prefers-color-scheme:dark){:root{--paper:#0C1826;--panel:#122235;--ink:#E6EDF5;--soft:#9DB0C5;--rule:#2A3B4F;--blue:#7FB0FF;--ok:#4FD1BC;--warn:#F0B45A;--bad:#FF8A80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:0 auto;padding:16px 16px 56px}
+a{color:var(--blue)} a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+nav.tabs a{padding:6px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+nav.tabs a[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+h1,h2{font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.01em;margin:0}
+.plate{border:2px solid var(--ink);background:var(--panel);padding:18px 18px 6px}
+.plate header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}
+.sub{color:var(--soft);margin:4px 0 0}
+.stamp{font:700 20px/1 "Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;padding:10px 14px;border:3px solid currentColor;transform:rotate(-2deg);white-space:nowrap}
+.stamp.ok{color:var(--ok)} .stamp.bad{color:var(--bad)} .stamp.wait{color:var(--soft)}
+dl.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin:0}
+dl.spec div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule)}
+dl.spec dt{color:var(--soft)} dl.spec dd{margin:0;text-align:right;font-weight:600}
+dd.new{color:var(--blue)}
+section{margin-top:34px}
+h2{font-size:26px;font-weight:700;border-top:4px solid var(--ink);padding-top:10px;margin-bottom:6px}
+p.note{color:var(--soft);margin:0 0 12px;max-width:70ch}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--rule);background:var(--panel)}
+.live div{padding:12px 14px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.live b{display:block;font-size:26px;line-height:1.15;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+.live span{color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--rule);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.n{text-align:right;white-space:nowrap} tr.now td{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+ol.day{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
+ol.day li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:8px 0 8px 14px;border-bottom:1px solid var(--rule)}
+ol.day time{font-weight:700}
+ul.limits{margin:0;padding:0;list-style:none}
+ul.limits li{padding:12px 0;border-bottom:1px solid var(--rule);max-width:78ch}
+ul.limits strong{display:block}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border:1px solid currentColor;border-radius:99px;margin-left:6px}
+.tag.fixed{color:var(--ok)} .tag.open{color:var(--warn)}
+footer{margin-top:28px;color:var(--soft);font-size:14px}
+@media (max-width:640px){dl.spec{grid-template-columns:1fr}.live{grid-template-columns:repeat(2,minmax(0,1fr))}.stamp{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav class="tabs" aria-label="Pages"><a href="./">Live dashboard</a><a href="race.html">FLOP RACE &amp; STATS</a><a href="tech.html" aria-current="page">Technical sheet</a></nav>
+
+<div class="plate">
+<header>
+<div><h1>Miner technical sheet</h1><p class="sub">Sponsored miner 1534 on the FLOP testnet. Settings as they run now.</p></div>
+<div id="stamp" class="stamp wait" role="status">Reading…</div>
+</header>
+<dl class="spec">
+<div><dt>Host</dt><dd id="fPlace">New York, Vast.ai</dd></div>
+<div><dt>GPU</dt><dd>RTX PRO 6000 Blackwell WS, 96 GB</dd></div>
+<div><dt>Model</dt><dd>Qwen3-14B, BF16</dd></div>
+<div><dt>Context per request</dt><dd>40,960 tokens</dd></div>
+<div><dt>Worker</dt><dd>0.1.865</dd></div>
+<div><dt>Prover and engine</dt><dd>0.1.844 and 0.1.603 (vLLM 0.31)</dd></div>
+<div><dt>Slots</dt><dd id="fSlots">40</dd></div>
+<div><dt>Job length offered</dt><dd>128 turns, 20 minutes</dd></div>
+<div><dt>Deposit floor</dt><dd class="new">1 FLOP (was 3.92)</dd></div>
+<div><dt>Transaction tip</dt><dd>0.20 FLOP</dd></div>
+<div><dt>Transaction lifetime</dt><dd class="new">32 blocks (was 64)</dd></div>
+<div><dt>Transaction watch time</dt><dd class="new">120 s (was 300 s)</dd></div>
+<div><dt>Calibration cap</dt><dd id="fCap">389,495 G_n/s</dd></div>
+<div><dt>Rate reserved per job</dt><dd>9,737 G_n/s</dd></div>
+<div><dt>Chain address</dt><dd>PublicNode, one entry</dd></div>
+<div><dt>Running like this since</dt><dd>26 Dec, 17:26 Bangkok</dd></div>
+</dl>
+</div>
+
+<section aria-labelledby="hLive">
+<h2 id="hLive">Right now</h2>
+<p class="note" id="liveNote">Latest reading from the miner's own monitor, one every three minutes.</p>
+<div class="live" id="live">
+<div><b id="vGpu">–</b><span>GPU load</span></div>
+<div><b id="vBusy">–</b><span>jobs running, of 40 slots</span></div>
+<div><b id="vServed">–</b><span>G_n served, last 60 min</span></div>
+<div><b id="vOpen">–</b><span>jobs opened, last 60 min</span></div>
+<div><b id="vSettled">–</b><span>jobs settled, last 60 min</span></div>
+<div><b id="vWallet">–</b><span>FLOP in the wallet</span></div>
+</div>
+</section>
+
+<section aria-labelledby="hRuns">
+<h2 id="hRuns">Settings tested on 26 December</h2>
+<p class="note">Same card and model each time. "Served" is the worker's own count while the miner was ready; credited work arrives later on the chain.</p>
+<div class="scroll"><table>
+<thead><tr><th>Run</th><th>Floor</th><th>Lifetime</th><th>Watch</th><th>Time ready</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>New York, 12:15 to 14:07</td><td class="n">3.92</td><td class="n">64</td><td class="n">300 s</td><td class="n">81%</td><td>75.5M credited in the first full hour</td></tr>
+<tr><td>Sweden, 15:40 to 17:23</td><td class="n">3.92</td><td class="n">64</td><td class="n">300 s</td><td class="n">68%</td><td>About 113M an hour served while ready</td></tr>
+<tr class="now"><td>New York, from 17:36 (running)</td><td class="n">1</td><td class="n">32</td><td class="n">120 s</td><td class="n">test to 19:36</td><td>15.4M served in the first 30 minutes</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="hDay">
+<h2 id="hDay">What happened today</h2>
+<ol class="day" id="day">
+<li><time>11:48</time><span>Watch time raised to 300 s. Locks from transactions that had landed but were not seen stopped.</span></li>
+<li><time>14:12</time><span>Location test: miner moved to the same card in Sweden. Cap 397,376. 1 h 25 min down, because unfinished job records travelled with the move.</span></li>
+<li><time>16:26</time><span>Sweden out for 38 minutes with the same kind of outage as New York.</span></li>
+<li><time>17:23</time><span>Moved back to New York in 9 minutes, now with the 25 December settings. Cap 389,495.</span></li>
+</ol>
+</section>
+
+<section aria-labelledby="hLimits">
+<h2 id="hLimits">What limits the output</h2>
+<p class="note">Found by reading the worker and engine code and by measuring on the chain. The card itself is not the limit.</p>
+<ul class="limits">
+<li><strong>The engine answers one turn at a time <span class="tag open">open</span></strong>With the GPU at full load the miner serves about 10% of its cap. More slots do not add output.</li>
+<li><strong>Every unfinished job record blocks "ready" <span class="tag open">open</span></strong>After any outage or restart the worker re-publishes them one by one before it takes new jobs. A move with 63 records open cost 1 h 25 min; with 8 open it cost 9 minutes.</li>
+<li><strong>Transactions wait in the pool until about 12 blocks before they expire <span class="tag open">open</span></strong>A higher tip does not shorten the wait. Lifetime 64 means about 90 seconds a transaction; lifetime 32 about 35 seconds.</li>
+<li><strong>The worker gave up watching a transaction after 120 s <span class="tag fixed">fixed with 300 s</span></strong>It then locked its signer although the transaction had landed. The 25 December settings bring the 120 s back, so this can return during the test.</li>
+<li><strong>The public chain address falls behind <span class="tag open">open</span></strong>Four of today's nine outages started when it was 30 to 117 blocks behind the official one. A second address as fallback is the next candidate.</li>
+<li><strong>A low deposit floor fills the slots with idle sessions <span class="tag open">open</span></strong>At floor 1 the directory counted 35 of 40 slots held while about 4 jobs were running.</li>
+</ul>
+</section>
+
+<footer id="foot">Static details written 26 Dec 2026, 18:15 Bangkok. Live figures load from the miner's status file.</footer>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function fmt(n){return n==null||isNaN(n)?'–':Number(n).toLocaleString('en-US')}
+  function big(n){if(n==null||isNaN(n))return'–';return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':fmt(Math.round(n))}
+  function hm(t){return t?String(t).slice(11,16):''}
+  function show(d){
+    var ds=(d&&d.datasets)||{},rows=ds.readings||[],r=rows[rows.length-1]||{},f=(ds.facts||[])[0]||{};
+    var st=$('stamp');
+    if(r.ready==null){st.textContent='No reading';st.className='stamp wait'}
+    else if(r.ready==1){st.textContent='Ready at '+hm(r.t);st.className='stamp ok'}
+    else{st.textContent='Not ready at '+hm(r.t);st.className='stamp bad'}
+    if(f.cap)$('fCap').textContent=fmt(f.cap)+' G_n/s';
+    if(f.slots)$('fSlots').textContent=fmt(f.slots);
+    if(f.place)$('fPlace').textContent=f.place+', Vast.ai';
+    var g=r.gpu!=null?String(r.gpu).split(',')[0]:null;
+    $('vGpu').textContent=g==null||g===''?'–':g+'%';
+    $('vBusy').textContent=fmt(r.busy);
+    $('vServed').textContent=big(r.gn60);
+    $('vOpen').textContent=fmt(r.o60);
+    $('vSettled').textContent=fmt(r.s60);
+    $('vWallet').textContent=r.wallet==null?'–':fmt(Math.round(r.wallet));
+    if(r.t)$('liveNote').textContent='Reading from '+hm(r.t)+' Bangkok time, taken by the miner\u2019s own monitor every three minutes. Miner disk '+(r.disk==null?'–':r.disk+'%')+' full.';
+    var ev=(ds.events||[]).filter(function(e){return String(e.t).slice(0,10)==='2026-12-26'});
+    if(ev.length>=3){var ol=$('day');ol.innerHTML='';ev.forEach(function(e){var li=document.createElement('li'),t=document.createElement('time'),s=document.createElement('span');t.textContent=hm(e.t);s.textContent=e.label||e.short||'';li.appendChild(t);li.appendChild(s);ol.appendChild(li)})}
+    if(d&&d.generated)$('foot').textContent='Static details written 26 Dec 2026, 18:15 Bangkok. Live figures from the status file of '+hm(d.generated)+'.';
+  }
+  function fail(){var st=$('stamp');st.textContent='Status file not reachable';st.className='stamp wait';$('liveNote').textContent='The live figures could not be loaded. Reload the page to try again; the settings above do not depend on it.'}
+  fetch('https://api.github.com/repos/kokolo2020/flop-claude-interface/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'})
+    .then(function(x){if(!x.ok)throw 0;return x.json()}).then(show)
+    .catch(function(){fetch('status.json?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.json()}).then(show).catch(fail)});
+})();
+</script>
+</body>
+</html>
