@@ -156,7 +156,7 @@ body{padding:10px}
 </div>
 <div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
  <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Read live from the chain.</p>
- <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>Japan, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Latvia, RTX 3090, Qwen3-8B</small></th></tr></thead><tbody>
+ <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Latvia, RTX 3090, Qwen3-8B</small></th></tr></thead><tbody>
   <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
   <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
   <tr><th scope="row">Work credited this payout period</th><td id="m1_gn">—</td><td id="m2_gn">—</td></tr>
@@ -166,8 +166,8 @@ body{padding:10px}
  <div class="fx-strip-lab"><span>Miner 2, step by step</span></div>
  <ol class="fx-steps" id="m2_steps"></ol>
 </div>
-<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Miner 1 in Japan, current run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Since 27 Dec 12:29: transaction lifetime 16 blocks, expired transactions checked every 5 seconds (was 60), deposit floor 3.92 FLOP. Reviewed at 15:00: Japan stays, ready 68% of the hour with 4 paid jobs. Two causes of the stops were found: a chain server that fell behind (a guard now reconnects by itself) and the whole network confirming late (a fix is ready). The run is measured until the payout.</p>
+<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Miner 1 in New York, current run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
+ <p class="fx-note">Moved back from Japan on 27 Dec: Japan stopped at 15:53, New York started at 15:56. New here: each transaction now lives longer when the network confirms late, so it no longer expires before it can land. Deposit floor 3.92 FLOP, 32 slots. Measured until the payout.</p>
  <div class="fx-bar"><i data-draw="w_bar"></i></div>
  <div class="fx-wgrid">
   <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
@@ -189,9 +189,9 @@ body{padding:10px}
 <div class="fx-tiles" id="tiles">
  <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served since 23 Dec</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n, all GPUs, paid or not</div></div>
  <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled since 23 Dec</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
- <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1"></div><div class="fx-small">served; New York did <b data-draw="t_rate_nor">—</b></div></div>
- <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="live=1"></div><div class="fx-small">New York did <b data-draw="t_jobs_nor">—</b></div></div>
- <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1"></div><div class="fx-small">New York: <b data-draw="t_fail_before">—</b> in <b data-draw="t_fail_h">—</b> h</div></div>
+ <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1"></div><div class="fx-small">served; Japan did <b data-draw="t_rate_nor">—</b></div></div>
+ <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="live=1"></div><div class="fx-small">Japan did <b data-draw="t_jobs_nor">—</b></div></div>
+ <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1"></div><div class="fx-small">Japan: <b data-draw="t_fail_before">—</b> in <b data-draw="t_fail_h">—</b> h</div></div>
  <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers, real count <span class="fx-livetag" data-draw="pv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="pw_real"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · on the chain today <b data-draw="pw_old">—</b> (old count)</div></div>
  <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
  <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
@@ -250,7 +250,7 @@ body{padding:10px}
 <div class="fx-two">
  <div class="fx-card" id="work" data-embeddable><h2>Work served since 23 Dec</h2><p class="fx-note">Running total of G_n served since 23 Dec 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
   <div class="fx-chart fx-rel" data-draw="c_work" data-source="work events" data-field="gn"></div>
-  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i style="background:#f472b6"></i>H200, 14B, tip 0.20</span><span><i style="background:#a3e635"></i>Japan PRO 6000, 14B</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
+  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i style="background:#f472b6"></i>H200, 14B, tip 0.20</span><span><i style="background:#a3e635"></i>Japan PRO 6000, 14B</span><span><i style="background:#22d3ee"></i>New York again, 14B</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
  <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in each setup since 23 Dec, counted per hour while that setup ran, with all stops. Bars compare G_n served per hour.</p>
   <div data-draw="c_setups" data-source="phase_rates" data-field="gn_per_h"></div></div>
 </div>
@@ -307,7 +307,7 @@ const dayOnly=d=>d3.utcFormat('%a %d %b')(new Date(+new Date(d)+ICT));
 const fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
 const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'K':fN(v);
 const num=v=>v==null||v===''?null:+v;
-const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8','H200, 14B, tip 0.20':'#f472b6','Japan PRO 6000, 14B':'#a3e635'};
+const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8','H200, 14B, tip 0.20':'#f472b6','Japan PRO 6000, 14B':'#a3e635','New York PRO 6000, 14B':'#22d3ee'};
 const SC={active:'#34d399',standby:'#fbbf24',stopped:'#93a2c6'};
 
 dash.calc('phase_rates',{title:'Work per hour by setup',description:'Each setup\u2019s totals divided by the hours it ran, and how many times the Norway rate that is',inputs:['phases'],
@@ -416,7 +416,7 @@ dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||
   const top=el('div','fx-setup-top');const name=el('span','fx-setup-name',p.setup);if(p.live)name.append(el('span','fx-live','now'));
   top.append(name,el('span','fx-setup-time',sdt(p.start)+' to '+sdt(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
   const bar=el('div','fx-bar');const fill=el('i');fill.style.width=Math.max(2,100*(p.gn_per_h||0)/max)+'%';
-  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:p.id==='h200'?COL['H200, 14B, tip 0.20']:p.id==='japan'?COL['Japan PRO 6000, 14B']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
+  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:p.id==='h200'?COL['H200, 14B, tip 0.20']:p.id==='japan'?COL['Japan PRO 6000, 14B']:p.id==='ny3'?COL['New York PRO 6000, 14B']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
   const nums=el('div','fx-setup-nums');
   const item=(v,label)=>{const s=el('span');s.append(el('b',null,v),' '+label);return s};
   nums.append(item(short(p.gn_per_h),'G_n per hour'),item(fN(p.settled_per_h),'jobs settled per hour'),item(fN(p.settled)+' of '+fN(p.opened),'jobs settled'),item(fN(p.settle_failed),'failed settlements'));
@@ -463,7 +463,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: Japan mining, New York on standby');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Latvia mining, Japan on standby');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);
@@ -688,13 +688,13 @@ function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
 // ---- the current run
-const W0=Date.parse('2026-12-27T12:29:33+07:00'),W1=Date.parse('2026-12-28T01:55:00+07:00'),WB=2049170; // start, end, and the block closest to the start
+const W0=Date.parse('2026-12-27T15:56:19+07:00'),W1=Date.parse('2026-12-28T01:55:00+07:00'),WB=2055550; // start, end, and the block closest to the start
 const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
 function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
  const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
 const share=S=>{const t=S.reduce((x,q)=>x+q.b-q.a,0);return t>0?100*S.reduce((x,q)=>x+(q.ok?q.b-q.a:0),0)/t:null};
 const wr=()=>rd().filter(r=>r.d>=W0&&r.d<=W1+240e3),lastW=()=>{const R=wr();return R[R.length-1]||null};
-const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='japan'):null};
+const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='ny3'):null};
 const wh=()=>{const R=lastW();return R?(R.d-W0)/3600e3:0};
 function wd(name,fn,cls){dash.draw(name,el=>{let v=null;try{v=fn()}catch(e){console.error(e)}el.innerHTML=v==null?'\u2014':v;if(cls){el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');let c=null;try{c=v==null?null:cls()}catch(e){}if(c)el.classList.add('fx-c-'+c)}})}
 function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished, the figures below are for the whole run'}
