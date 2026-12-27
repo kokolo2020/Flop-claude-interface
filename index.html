@@ -117,6 +117,16 @@ body{padding:10px}
 .fx .fx-hrow span:last-child{text-align:right;color:var(--fx-mut);font-size:12px}
 .fx .fx-hsum b{color:var(--fx-ok)}
 .fx .fx-hnext span:first-child,.fx .fx-hnext b{color:var(--fx-acc)}
+.fx .fx-watch{border-color:#2f5d86}
+.fx .fx-whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px}
+.fx .fx-whead h2{font-size:18px}
+.fx .fx-wleft{font-size:13px;color:var(--fx-mut)} .fx .fx-wleft b{color:var(--fx-fg)}
+.fx .fx-wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px;margin:12px 0 14px}
+.fx .fx-wgrid .fx-big{font-size:24px;min-height:30px;margin:1px 0}
+.fx .fx-strip-lab{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--fx-mut);margin:12px 0 4px}
+.fx .fx-strip{min-height:42px;width:100%} .fx .fx-reg{min-height:150px;width:100%}
+.fx .fx-legend i.fx-b2{height:10px;width:10px;border-radius:2px}
+.fx .fx-time-item time{width:88px}
 </style></head><body>
 <div id="dash-root">
 <div class="fx">
@@ -133,14 +143,32 @@ body{padding:10px}
   <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
-<p class="fx-take" id="takeaway">In its current setup the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip">—</b> G_n an hour, <b data-draw="tk_x" data-source="phase_rates" data-field="x_norway" data-where="id=tip">—</b> times the Norway rate, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="id=tip">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip">—</b> failed settlements.</p>
+<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Japan, 4-hour watch</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
+ <p class="fx-note">Since 27 Dec 10:42: transaction lifetime 32 blocks, watch time 300 s, deposit floor 3.92 FLOP, pause fix. No settings change until 14:50.</p>
+ <div class="fx-bar"><i data-draw="w_bar"></i></div>
+ <div class="fx-wgrid">
+  <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
+  <div><div class="fx-lab">Credited per hour, on chain</div><div class="fx-big" data-draw="w_cred">—</div><div class="fx-small" data-draw="w_credn">goal 100M G_n</div></div>
+  <div><div class="fx-lab">Served per hour (not all paid)</div><div class="fx-big" data-draw="w_serv">—</div><div class="fx-small">G_n, from the worker's own counter</div></div>
+  <div><div class="fx-lab">Jobs opened / settled</div><div class="fx-big" data-draw="w_jobs">—</div><div class="fx-small" data-draw="w_fail">—</div></div>
+  <div><div class="fx-lab">Registration wait, median</div><div class="fx-big" data-draw="w_reg">—</div><div class="fx-small" data-draw="w_regn">—</div></div>
+  <div><div class="fx-lab">Wallet use, FLOP per hour</div><div class="fx-big" data-draw="w_cost">—</div><div class="fx-small" data-draw="w_tx">—</div></div>
+ </div>
+ <div class="fx-strip-lab"><span>Ready or not, last 24 hours</span><span data-draw="w_r24">—</span></div>
+ <div class="fx-strip fx-rel" data-draw="w_strip"></div>
+ <div class="fx-legend"><span><i class="fx-b2" style="background:#34d399"></i>ready</span><span><i class="fx-b2" style="background:#f87171"></i>not ready</span><span><i class="fx-b2" style="background:#243152"></i>no reading (over 20 min)</span></div>
+ <div class="fx-strip-lab"><span>Registration wait in seconds, rolling last hour. Under 10 is a good hour on the chain, over 40 is a slow one.</span></div>
+ <div class="fx-reg fx-rel" data-draw="w_regc"></div>
+ <div class="fx-legend"><span><i style="background:#38bdf8"></i>median</span><span><i style="background:#fbbf24"></i>fastest tenth</span></div>
+</div>
+<p class="fx-take" id="takeaway">In its current setup the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1">—</b> G_n an hour, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="live=1">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1">—</b> failed settlements.</p>
 
 <div class="fx-tiles" id="tiles">
- <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served today</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n since 15:00, all GPUs</div></div>
- <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled today</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
- <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_rate_nor" data-source="phase_rates" data-field="gn_per_h" data-where="id=norway">—</b></div></div>
- <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="id=tip"></div><div class="fx-small">Norway did <b data-draw="t_jobs_nor" data-source="phase_rates" data-field="settled_per_h" data-where="id=norway">—</b></div></div>
- <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="id=tip"></div><div class="fx-small">before the tip: <b data-draw="t_fail_before" data-source="phase_rates" data-field="settle_failed" data-where="id=notip">—</b> in about an hour</div></div>
+ <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served since 23 Dec</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n, all GPUs, paid or not</div></div>
+ <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled since 23 Dec</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
+ <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1"></div><div class="fx-small">served; New York did <b data-draw="t_rate_nor">—</b></div></div>
+ <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="live=1"></div><div class="fx-small">New York did <b data-draw="t_jobs_nor">—</b></div></div>
+ <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1"></div><div class="fx-small">New York: <b data-draw="t_fail_before">—</b> in <b data-draw="t_fail_h">—</b> h</div></div>
  <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers, real count <span class="fx-livetag" data-draw="pv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="pw_real"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · on the chain today <b data-draw="pw_old">—</b> (old count)</div></div>
  <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
  <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
@@ -197,10 +225,10 @@ body{padding:10px}
  <ul class="fx-list" data-draw="todo" data-source="todo" data-field="item"></ul></div>
 
 <div class="fx-two">
- <div class="fx-card" id="work" data-embeddable><h2>Work served today</h2><p class="fx-note">Running total of G_n served since 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
+ <div class="fx-card" id="work" data-embeddable><h2>Work served since 23 Dec</h2><p class="fx-note">Running total of G_n served since 23 Dec 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
   <div class="fx-chart fx-rel" data-draw="c_work" data-source="work events" data-field="gn"></div>
-  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i style="background:#f472b6"></i>H200, 14B, tip 0.20</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
- <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in each setup today, counted per hour while that setup ran. Bars compare G_n served per hour.</p>
+  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i style="background:#f472b6"></i>H200, 14B, tip 0.20</span><span><i style="background:#a3e635"></i>Japan PRO 6000, 14B</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
+ <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in each setup since 23 Dec, counted per hour while that setup ran, with all stops. Bars compare G_n served per hour.</p>
   <div data-draw="c_setups" data-source="phase_rates" data-field="gn_per_h"></div></div>
 </div>
 
@@ -214,16 +242,15 @@ body{padding:10px}
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Wallet, free FLOP</span><span class="fx-v" data-draw="h_wallet" data-source="now" data-field="wallet" data-row="0">—</span></div>
   <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Last backup to the Mac<small>finished run of <span data-draw="h_bk_t" data-source="facts" data-field="backup_t" data-row="0">—</span>, next one <span data-draw="h_bk_next" data-source="facts" data-field="backup_next" data-row="0">—</span></small></span><span class="fx-v" data-draw="h_bk" data-source="facts" data-field="backup_ok" data-row="0">—</span></div>
  </div>
- <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about</p>
+ <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about (an estimate, see Open points)</p>
   <div class="fx-big dash-skeleton" data-draw="c_runout" data-source="now" data-field="runout" data-row="0"></div>
   <p class="fx-small">$<b data-draw="c_credit" data-source="facts" data-field="vast_usd" data-row="0">—</b> read on Vast at <b data-draw="c_credit_t" data-source="facts" data-field="vast_t" data-row="0">—</b>; about $<b data-draw="c_now" data-source="now" data-field="credit_now" data-row="0">—</b> left now at $<b data-draw="c_burn" data-source="facts" data-field="burn_h" data-row="0">—</b> an hour for all Vast rentals.</p>
-  <p class="fx-small">Verda (H200 test 19:07 to 21:00 on 25 Dec, shut down at about 21:14): $<b data-draw="c_verda" data-source="facts" data-field="verda_usd" data-row="0">—</b> read at <b data-draw="c_verda_t" data-source="facts" data-field="verda_t" data-row="0">—</b>, $<b data-draw="c_verda_h" data-source="facts" data-field="verda_h" data-row="0">—</b> an hour while it ran.<span hidden><b data-draw="c_verda_out" data-source="facts" data-field="verda_usd" data-row="0">—</b></span></p>
   <div class="fx-scroll"><table class="fx-table" data-source="sites" data-row-key="name"><thead><tr><th data-field="name">GPU</th><th data-field="role">Doing</th><th class="fx-num" data-field="cost_h">$ per hour</th></tr></thead><tbody data-draw="sites_rows"></tbody></table></div>
   <div class="fx-map fx-rel" data-draw="c_map" data-source="land sites" data-field="lat"></div>
  </div>
 </div>
 
-<div class="fx-card" id="today" data-embeddable><h2>What happened today</h2><p class="fx-note">Bangkok time.</p>
+<div class="fx-card" id="today" data-embeddable><h2>What happened</h2><p class="fx-note">Newest first, Bangkok time.</p>
  <ol class="fx-list" data-draw="timeline" data-source="events" data-field="label"></ol></div>
 
 <p class="fx-foot" id="foot">The status line, last job and the last hour's settled work are read live from the FLOPScan explorer each time the page refreshes, and so are wallet, vouchers and job counts. Slots, disk, stuck signatures and the history charts exist only on the miner machine; the owner's Mac reads them and sends them here every 3 minutes. Vast credit is typed in by hand. All times are Bangkok.</p>
@@ -252,11 +279,12 @@ window.dash=(function(){
 const ICT=7*3600e3;
 const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT));
 const dayHm=d=>d3.utcFormat('%a %d %b %H:%M')(new Date(+new Date(d)+ICT));
+const sdt=d=>d3.utcFormat('%d %b %H:%M')(new Date(+new Date(d)+ICT));
 const dayOnly=d=>d3.utcFormat('%a %d %b')(new Date(+new Date(d)+ICT));
 const fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
 const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'K':fN(v);
 const num=v=>v==null||v===''?null:+v;
-const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8','H200, 14B, tip 0.20':'#f472b6'};
+const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8','H200, 14B, tip 0.20':'#f472b6','Japan PRO 6000, 14B':'#a3e635'};
 const SC={active:'#34d399',standby:'#fbbf24',stopped:'#93a2c6'};
 
 dash.calc('phase_rates',{title:'Work per hour by setup',description:'Each setup\u2019s totals divided by the hours it ran, and how many times the Norway rate that is',inputs:['phases'],
@@ -294,6 +322,7 @@ function put(name,src,fn,after){dash.draw(name,el=>{const d=dash.data(src);let v
  el.textContent=v==null?'\u2014':v;if(d.status!=='loading')el.classList.remove('dash-skeleton');
  if(after){try{after(el,d.status==='ok'&&d.data&&d.data.length?d.data:null)}catch(e){}}})}
 const byId=(rows,id)=>rows.find(r=>r.id===id);
+const cur=rows=>rows.find(r=>+r.live===1)||rows[rows.length-1],before=rows=>{const i=rows.indexOf(cur(rows));return i>0?rows[i-1]:null};
 function level(el,lv){const row=el.closest('.fx-row');if(!row)return;row.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)row.classList.add('fx-'+lv)}
 
 put('s_gpu','facts',F=>F[0].gpu);put('s_place','facts',F=>F[0].place);put('s_model','facts',F=>F[0].model);
@@ -309,17 +338,16 @@ dash.onData(()=>{const d=dash.data('now');const N=d.status==='ok'&&d.data.length
  const lv=!N?null:!N.ready?'bad':(min>75||N.busy===0)?'warn':'ok';
  document.querySelectorAll('.fx-status').forEach(s=>{s.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)s.classList.add('fx-'+lv)})});
 
-put('tk_rate','phase_rates',P=>short(byId(P,'tip').gn_per_h));
-put('tk_x','phase_rates',P=>fN(byId(P,'tip').x_norway,1));
-put('tk_set','phase_rates',P=>fN(byId(P,'tip').settled));
-put('tk_fail','phase_rates',P=>fN(byId(P,'tip').settle_failed));
+put('tk_rate','phase_rates',P=>short(cur(P).gn_per_h));
+put('tk_set','phase_rates',P=>fN(cur(P).settled));
+put('tk_fail','phase_rates',P=>fN(cur(P).settle_failed));
 
 put('t_gn','now',N=>short(N[0].today_gn));
 put('t_set','now',N=>fN(N[0].today_settled));put('t_open','now',N=>fN(N[0].today_opened));
-put('t_rate','phase_rates',P=>short(byId(P,'tip').gn_per_h));put('t_rate_nor','phase_rates',P=>short(byId(P,'norway').gn_per_h));
-put('t_jobs','phase_rates',P=>fN(byId(P,'tip').settled_per_h));put('t_jobs_nor','phase_rates',P=>fN(byId(P,'norway').settled_per_h));
-put('t_fail','phase_rates',P=>fN(byId(P,'tip').settle_failed),(el,P)=>{el.classList.remove('fx-c-ok','fx-c-warn');if(P)el.classList.add(byId(P,'tip').settle_failed>0?'fx-c-warn':'fx-c-ok')});
-put('t_fail_before','phase_rates',P=>fN(byId(P,'notip').settle_failed));
+put('t_rate','phase_rates',P=>short(cur(P).gn_per_h));put('t_rate_nor','phase_rates',P=>short(before(P).gn_per_h));
+put('t_jobs','phase_rates',P=>fN(cur(P).settled_per_h));put('t_jobs_nor','phase_rates',P=>fN(before(P).settled_per_h));
+put('t_fail','phase_rates',P=>fN(cur(P).settle_failed),(el,P)=>{el.classList.remove('fx-c-ok','fx-c-warn');if(P)el.classList.add(cur(P).settle_failed>0?'fx-c-warn':'fx-c-ok')});
+put('t_fail_before','phase_rates',P=>fN(before(P).settle_failed));put('t_fail_h','phase_rates',P=>fN(before(P).hours));
 put('t_v','facts',F=>fN(F[0].vouchers));put('t_v_goal','facts',F=>fN(F[0].voucher_goal));put('t_v_t','facts',F=>dayHm(F[0].vouchers_t));
 dash.draw('b_v',el=>{const d=dash.data('facts');const F=d.status==='ok'&&d.data.length?d.data[0]:null;
  el.style.width=F?Math.max(1,Math.min(100,100*(+F.vouchers)/(+F.voucher_goal)))+'%':'0%'});
@@ -334,10 +362,10 @@ put('h_disk','now',N=>N[0].disk==null?null:fN(N[0].disk)+'%',(el,N)=>level(el,N&
 put('h_wallet','now',N=>fN(N[0].wallet),(el,N)=>level(el,N?(N[0].cushion<0?'bad':N[0].cushion<500?'warn':'ok'):null));
 put('h_cushion','now',N=>fN(N[0].cushion));
 put('h_bk','facts',F=>+F[0].backup_ok?'OK':'Failed',(el,F)=>level(el,F?(+F[0].backup_ok?'ok':'bad'):null));
-put('h_bk_t','facts',F=>hm(F[0].backup_t));put('h_bk_next','facts',F=>hm(F[0].backup_next));
+put('h_bk_t','facts',F=>sdt(F[0].backup_t));put('h_bk_next','facts',F=>sdt(F[0].backup_next));
 
 put('c_runout','now',N=>dayHm(N[0].runout),(el,N)=>{el.classList.remove('fx-c-warn','fx-c-bad');if(N){if(N[0].hours_left<12)el.classList.add('fx-c-bad');else if(N[0].hours_left<30)el.classList.add('fx-c-warn')}});
-put('c_credit','facts',F=>fN(F[0].vast_usd,2));put('c_credit_t','facts',F=>hm(F[0].vast_t));
+put('c_credit','facts',F=>fN(F[0].vast_usd,2));put('c_credit_t','facts',F=>sdt(F[0].vast_t));
 put('c_verda','facts',F=>F[0].verda_usd==null?'\u2014':fN(F[0].verda_usd,2));put('c_verda_t','facts',F=>F[0].verda_t?hm(F[0].verda_t):'\u2014');put('c_verda_h','facts',F=>F[0].verda_h==null?'\u2014':fN(F[0].verda_h,3));put('c_verda_out','facts',F=>F[0].verda_usd==null?'\u2014':hm(+new Date(F[0].verda_t)+(+F[0].verda_usd)/(+F[0].verda_h)*3600e3));
 put('c_now','now',N=>fN(N[0].credit_now,0));put('c_burn','facts',F=>fN(F[0].burn_h,2));
 
@@ -351,9 +379,9 @@ dash.draw('todo',box=>{const d=dash.data('todo');if(d.status!=='ok'){fail(box,d,
   li.append(el('span','fx-tag'+(who==='You'?' fx-you':''),who),body);return li}))});
 
 dash.draw('timeline',box=>{const d=dash.data('events');if(d.status!=='ok'){fail(box,d,'the timeline');return}
- const rows=[...d.data].sort((a,b)=>new Date(a.t)-new Date(b.t));
+ const rows=[...d.data].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,12);
  box.replaceChildren(...rows.map(r=>{const li=el('li','fx-time-item'+(r.kind==='jam'?' fx-jam':''));
-  const t=el('time',null,hm(r.t));li.append(t,el('span',null,r.label+(r.t_end?' (until '+hm(r.t_end)+')':'')));return li}))});
+  const t=el('time',null,sdt(r.t));li.append(t,el('span',null,r.label+(r.t_end?' (until '+hm(r.t_end)+')':'')));return li}))});
 
 dash.draw('sites_rows',box=>{const d=dash.data('sites');if(d.status!=='ok'){box.replaceChildren();return}
  box.replaceChildren(...d.data.map(r=>{const tr=el('tr');
@@ -363,9 +391,9 @@ dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||
  const P=d.data;const max=d3.max(P,p=>p.gn_per_h||0)||1;
  box.replaceChildren(...P.map(p=>{const w=el('div','fx-setup');
   const top=el('div','fx-setup-top');const name=el('span','fx-setup-name',p.setup);if(p.live)name.append(el('span','fx-live','now'));
-  top.append(name,el('span','fx-setup-time',hm(p.start)+' to '+hm(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
+  top.append(name,el('span','fx-setup-time',sdt(p.start)+' to '+sdt(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
   const bar=el('div','fx-bar');const fill=el('i');fill.style.width=Math.max(2,100*(p.gn_per_h||0)/max)+'%';
-  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:p.id==='h200'?COL['H200, 14B, tip 0.20']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
+  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:p.id==='h200'?COL['H200, 14B, tip 0.20']:p.id==='japan'?COL['Japan PRO 6000, 14B']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
   const nums=el('div','fx-setup-nums');
   const item=(v,label)=>{const s=el('span');s.append(el('b',null,v),' '+label);return s};
   nums.append(item(short(p.gn_per_h),'G_n per hour'),item(fN(p.settled_per_h),'jobs settled per hour'),item(fN(p.settled)+' of '+fN(p.opened),'jobs settled'),item(fN(p.settle_failed),'failed settlements'));
@@ -384,14 +412,14 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
  const fy=v=>v===0?'0':(v/1e6)+'M';
  const gy=svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(fy).tickSize(-(w-m.l-m.r)));
  gy.select('.domain').remove();gy.selectAll('line').style('stroke','rgba(124,156,245,.14)');
- const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor((w-m.l-m.r)/70))).tickFormat(d=>hm(d)).tickSizeOuter(0));
+ const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor((w-m.l-m.r)/90))).tickFormat(d=>(x.domain()[1]-x.domain()[0])>36*3600e3?sdt(d).slice(0,6)+(hm(d)==='00:00'?'':' '+hm(d).slice(0,2)+'h'):hm(d)).tickSizeOuter(0));
  gx.select('.domain').style('stroke','#3a4c7a');gx.selectAll('line').style('stroke','#3a4c7a');
  const clampX=t=>Math.max(m.l,Math.min(w-m.r,x(new Date(t))));
  EV.filter(e=>e.t_end&&(e.kind==='jam'||e.kind==='move')).forEach(e=>{const x0=clampX(e.t),x1=clampX(e.t_end);
   svg.append('rect').attr('x',x0).attr('y',m.t).attr('width',Math.max(1,x1-x0)).attr('height',h-m.b-m.t).style('fill',e.kind==='jam'?'rgba(248,113,113,.2)':'rgba(147,162,198,.16)')});
  EV.filter(e=>e.kind==='change').sort((a,b)=>new Date(a.t)-new Date(b.t)).forEach((e,i)=>{const xe=clampX(e.t);
   svg.append('line').attr('x1',xe).attr('x2',xe).attr('y1',m.t-4).attr('y2',h-m.b).style('stroke','#93a2c6').style('stroke-dasharray','3 3').style('opacity',.7);
-  const right=xe>w-90;svg.append('text').attr('x',right?xe-4:xe+4).attr('y',i%2?m.t-18:m.t-6).attr('text-anchor',right?'end':'start').style('fill','#cfd9f3').text(e.short||'')});
+  const right=xe>w-90;svg.append('text').attr('x',right?xe-4:xe+4).attr('y',i%2?m.t-18:m.t-6).attr('text-anchor',right?'end':'start').style('fill','#cfd9f3').text('')});
  for(let i=1;i<D.length;i++){const a=D[i-1],b=D[i],same=a.setup===b.setup;
   svg.append('line').attr('x1',x(a.d)).attr('y1',y(a.gn)).attr('x2',x(b.d)).attr('y2',y(b.gn))
    .style('stroke',same?(COL[b.setup]||'#38bdf8'):'#93a2c6').style('stroke-width',same?2.5:1.5).style('stroke-dasharray',same?null:'4 3').style('stroke-linecap','round')}
@@ -403,7 +431,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
  const bis=d3.bisector(r=>r.d).center;
  function show(ev){const [px]=d3.pointer(ev,box);const r=D[bis(D,x.invert(px))];if(!r)return;
   dot.style('display',null).attr('cx',x(r.d)).attr('cy',y(r.gn));
-  tip.style('display','block').text(hm(r.d)+' \u00b7 '+short(r.gn)+' G_n \u00b7 '+fN(r.settled)+' jobs settled');
+  tip.style('display','block').text(sdt(r.d)+' \u00b7 '+short(r.gn)+' G_n \u00b7 '+fN(r.settled)+' jobs settled');
   const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,x(r.d)-tw/2))+'px').style('top',Math.max(0,y(r.gn)-40)+'px')}
  function hide(){tip.style('display','none');dot.style('display','none')}
  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',w-m.l-m.r).attr('height',h-m.b-m.t).style('fill','transparent')
@@ -412,7 +440,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York mining, Finland (H200 test, shut down), Norway and Japan stopped');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: Japan mining, New York on standby');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);
@@ -618,6 +646,55 @@ dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length
  rows.push('<div class="fx-hrow fx-hsum"><span>Paid in total</span><b>'+fN(sum,2)+'</b><span>'+N.per.length+(N.per.length===1?' payout':' payouts')+'</span></div>');
  if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
  el.innerHTML=rows.join('')});
+// ---- the 4-hour watch
+const W0=Date.parse('2026-12-27T10:42:00+07:00'),W1=Date.parse('2026-12-27T14:50:00+07:00'),WB=2045889; // start, end, and the block closest to the start
+const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
+function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
+ const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
+const share=S=>{const t=S.reduce((x,q)=>x+q.b-q.a,0);return t>0?100*S.reduce((x,q)=>x+(q.ok?q.b-q.a:0),0)/t:null};
+const wr=()=>rd().filter(r=>r.d>=W0&&r.d<=W1+240e3),lastW=()=>{const R=wr();return R[R.length-1]||null};
+const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='japan'):null};
+const wh=()=>{const R=lastW();return R?(R.d-W0)/3600e3:0};
+function wd(name,fn,cls){dash.draw(name,el=>{let v=null;try{v=fn()}catch(e){console.error(e)}el.innerHTML=v==null?'\u2014':v;if(cls){el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');let c=null;try{c=v==null?null:cls()}catch(e){}if(c)el.classList.add('fx-c-'+c)}})}
+function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished at 14:50, the figures below are for the whole watch'}
+dash.draw('w_left',{mount:el=>setInterval(()=>paintLeft(el),20000),update:paintLeft});
+dash.draw('w_bar',el=>{el.style.width=Math.max(1,Math.min(100,100*(Date.now()-W0)/(W1-W0)))+'%'});
+const wShare=()=>share(segs(W0,W1));
+wd('w_ready',()=>{const v=wShare();return v==null?null:fN(v)+'%'},()=>{const v=wShare();return v>=80?'ok':v>=50?'warn':'bad'});
+wd('w_now',()=>{const R=lastW();return R?(+R.ready?'ready':'<b>not ready</b>')+' at '+hm(R.t)+' \u00b7 '+fN(R.busy||0)+' working':null});
+wd('w_serv',()=>{const p=jp(),h=wh();return p&&h>0.1?short(+p.gn/h):null});
+wd('w_jobs',()=>{const p=jp();return p?fN(+p.opened)+' / '+fN(+p.settled):null});
+wd('w_fail',()=>{const p=jp(),R=lastW();return p?fN(+p.settle_failed)+' failed settlements'+(R&&R.dafail!=null?', '+fN(R.dafail)+' failed registrations':''):null});
+wd('w_reg',()=>{const R=lastW();return R&&R.regn?fN(R.regmed)+' s':null},()=>{const v=lastW().regmed;return v<=20?'ok':v<=45?'warn':'bad'});
+wd('w_regn',()=>{const R=lastW();return R&&R.regn?'fastest tenth '+fN(R.reg10)+' s, '+fN(R.regn)+' in the last hour':null});
+const wEnds=()=>{const R=wr().filter(r=>r.nonce!=null&&r.wallet!=null);return R.length>1?[R[0],R[R.length-1],(R[R.length-1].d-R[0].d)/3600e3]:null};
+wd('w_tx',()=>{const e=wEnds();return e&&e[2]>0.1?fN((e[1].nonce-e[0].nonce)/e[2])+' transactions per hour':null});
+wd('w_cost',()=>{const e=wEnds();return e&&e[2]>0.1?fN((e[0].wallet-e[1].wallet)/e[2]):null});
+let wStart=null,wCred=null,wBusy=false,wEnd=null;
+async function readWatch(){if(wBusy||!keepPay||!keepPay.tot||!keepPay.ts)return;wBusy=true;
+ try{if(!wStart)wStart=await readAt(await tsAt(WB));
+  let e={b:keepPay.block,ts:keepPay.ts,idx:keepPay.idx,tot:keepPay.tot,mine:keepPay.mine};
+  if(e.ts>W1){if(!wEnd)wEnd=await readAt(await blockAtTime(W1,e.b,e.ts,keepPay.ms));e=wEnd}
+  wCred=await workBetween(wStart,e);dash._run()}catch(x){console.error(x)}finally{wBusy=false}}
+wd('w_cred',()=>wCred&&wCred.h>0.1?short(wCred.mine/wCred.h):null,()=>{const v=wCred.mine/wCred.h;return v>=1e8?'ok':v>=5e7?'warn':'bad'});
+wd('w_credn',()=>wCred&&wCred.tot>0?short(wCred.mine)+' in all, '+fN(100*wCred.mine/wCred.tot,4)+'% of the network \u00b7 goal 100M':'goal 100M G_n');
+dash.draw('w_strip',box=>{const R=rd();if(!R.length)return;const to=R[R.length-1].d,from=to-24*3600e3,S=segs(from,to),w=Math.max(260,box.clientWidth||300),h=42;box.replaceChildren();
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Ready and not ready times over the last 24 hours'),x=d3.scaleUtc().domain([from,to]).range([0,w]);
+ svg.append('rect').attr('width',w).attr('height',20).attr('rx',4).style('fill','#243152');
+ S.forEach(q=>svg.append('rect').attr('x',x(q.a)).attr('width',Math.max(.6,x(q.b)-x(q.a)+.3)).attr('height',20).style('fill',q.ok?'#34d399':'#f87171'));
+ if(W0>from){svg.append('line').attr('x1',x(W0)).attr('x2',x(W0)).attr('y1',-3).attr('y2',24).style('stroke','#e9eefc').style('stroke-width',2)}
+ x.ticks(w<500?4:8).forEach(t=>{const px=x(t);if(px>18&&px<w-18)svg.append('text').attr('x',px).attr('y',38).attr('text-anchor','middle').text(hm(t))});
+ const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
+ svg.append('rect').attr('width',w).attr('height',24).style('fill','transparent').on('pointermove pointerdown',ev=>{const [px]=d3.pointer(ev,box),t=+x.invert(px),q=S.find(q=>t>=q.a&&t<q.b);tip.style('display','block').text(hm(t)+' \u00b7 '+(q?(q.ok?'ready':'not ready'):'no reading'));const tw=tip.node().offsetWidth;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top','-32px')}).on('pointerleave',()=>tip.style('display','none'))});
+wd('w_r24',()=>{const R=rd();if(!R.length)return null;const to=R[R.length-1].d,v=share(segs(to-24*3600e3,to));return v==null?null:'<b>'+fN(v)+'%</b> ready \u00b7 the white line is the start of the watch'});
+dash.draw('w_regc',box=>{const D=rd().filter(r=>r.d>=W0&&r.d<=W1+240e3&&r.regn>0);box.replaceChildren();if(D.length<2){box.textContent='Filling up: needs two readings.';return}
+ const w=Math.max(260,box.clientWidth||300),h=150,m={l:30,r:10,t:8,b:22},svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Median and fastest tenth of the registration wait during the watch');
+ const x=d3.scaleUtc().domain([W0,W1]).range([m.l,w-m.r]),y=d3.scaleLinear().domain([0,Math.max(60,d3.max(D,r=>r.regmed)*1.1)]).nice(4).range([h-m.b,m.t]);
+ const g=svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r)));g.select('.domain').remove();g.selectAll('line').style('stroke','rgba(124,156,245,.14)');
+ const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(w<500?4:8).tickFormat(d=>hm(d)).tickSizeOuter(0));gx.select('.domain').style('stroke','#3a4c7a');gx.selectAll('line').style('stroke','#3a4c7a');
+ [['reg10','#fbbf24'],['regmed','#38bdf8']].forEach(([k,c])=>{svg.append('path').datum(D).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r[k]))).style('fill','none').style('stroke',c).style('stroke-width',2);const L=D[D.length-1];svg.append('circle').attr('cx',x(L.d)).attr('cy',y(L[k])).attr('r',4).style('fill',c)});
+ const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none'),bis=d3.bisector(r=>r.d).center;
+ svg.append('rect').attr('x',m.l).attr('width',w-m.l-m.r).attr('height',h-m.b).style('fill','transparent').on('pointermove pointerdown',ev=>{const [px]=d3.pointer(ev,box),r=D[bis(D,+x.invert(px))];tip.style('display','block').text(hm(r.t)+' \u00b7 median '+r.regmed+' s, fastest tenth '+r.reg10+' s, '+r.regn+' registrations');const tw=tip.node().offsetWidth;tip.style('left',Math.max(0,Math.min(w-tw,x(r.d)-tw/2))+'px').style('top','0px')}).on('pointerleave',()=>tip.style('display','none'))});
 async function refreshNet(){if(netBusy||!keepPay||!keepPay.block||!keepPay.ts)return;netBusy=true;try{keepNet=await netRead(keepPay);dash._run()}catch(e){console.error(e)}finally{netBusy=false}}
 // what if the tip changes: the cost is certain; the effect on speed was only measured for 0.03 and 0.20
 const TIPS=[0,0.03,0.1,0.2,0.5,1];let tipSel=null;
@@ -640,7 +717,7 @@ const nap=ms=>new Promise(z=>setTimeout(z,ms));
 function paintPayData(){if(keepPay&&lastD){lastD.pay=[keepPay];dash._set(lastD,'missing');dash._run()}}
 async function refreshChain(){ // the payout numbers, straight from a public chain node
  if(chainBusy)return;chainBusy=true;try{keepPay=await chainRead(keepPay);paintPayData()}catch(e){console.error(e)}finally{chainBusy=false}
- if(!keepNet||Date.now()-keepNet.at>290000)refreshNet()}
+ readWatch();if(!keepNet||Date.now()-keepNet.at>290000)refreshNet()}
 async function refreshSlow(){ // our two voucher kinds (explorer) and our lifetime settled work (offer book); one explorer read at a time
  if(slowBusy)return;slowBusy=true;
  try{await nap(1700);let vo=null,mb=null;
