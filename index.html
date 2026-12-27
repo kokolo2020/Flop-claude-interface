@@ -156,7 +156,7 @@ body{padding:10px}
 </div>
 <div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
  <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Limit, work and wallet come live from the chain; the rest from a check of both servers every 3 minutes.</p>
- <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Finland, RTX 5090, Qwen3-8B</small></th></tr></thead><tbody>
+ <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>United States, RTX PRO 6000, Qwen3-14B</small></th></tr></thead><tbody>
   <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
   <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
   <tr><th scope="row">Time ready, this run</th><td id="m1_rdy">—</td><td id="m2_rdy">—</td></tr>
@@ -414,7 +414,7 @@ dash.draw('timeline',box=>{const d=dash.data('events');if(d.status!=='ok'){fail(
 
 dash.draw('sites_rows',box=>{const d=dash.data('sites');if(d.status!=='ok'){box.replaceChildren();return}
  box.replaceChildren(...d.data.map(r=>{const tr=el('tr');
-  tr.append(el('td',null,r.name),el('td',null,r.role),el('td','fx-num',fN(+r.cost_h,3)));return tr}))});
+  tr.append(el('td',null,r.name),el('td',null,r.role),el('td','fx-num',r.cost_h==null?'not read yet':fN(+r.cost_h,3)));return tr}))});
 
 dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||!d.data||!d.data.length){fail(box,d,'the comparison');return}
  const P=d.data;const max=d3.max(P,p=>p.gn_per_h||0)||1;
@@ -469,7 +469,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Finland mining, Latvia on standby, Japan and Norway stopped');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and a second US server mining, Finland and Latvia off, Japan and Norway stopped');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);
@@ -477,7 +477,7 @@ dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
  const g=svg.selectAll('g.s').data(S.data).join('g').attr('class','s').attr('transform',d=>'translate('+p([+d.lon,+d.lat]).join(',')+')');
  g.append('circle').attr('r',d=>d.status==='active'?7:5).style('fill',d=>SC[d.status]||SC.stopped).style('stroke','#0a0f1e').style('stroke-width',2)
-  .on('pointermove',(e,d)=>{const [px,py]=d3.pointer(e,box);tip.style('display','block').text(d.name+' \u00b7 '+d.role+' \u00b7 $'+fN(+d.cost_h,3)+'/h');const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top',Math.max(0,py-36)+'px')})
+  .on('pointermove',(e,d)=>{const [px,py]=d3.pointer(e,box);tip.style('display','block').text(d.name+' \u00b7 '+d.role+(d.cost_h==null?'':' \u00b7 $'+fN(+d.cost_h,3)+'/h'));const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top',Math.max(0,py-36)+'px')})
   .on('pointerleave',()=>tip.style('display','none'));
  g.append('text').attr('x',d=>(+d.lon>100?-10:10)).attr('y',4).attr('text-anchor',d=>(+d.lon>100?'end':'start')).style('fill','#e9eefc').style('font-size','12px').style('font-weight',600).text(d=>d.name)});
 })();
@@ -695,7 +695,7 @@ function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id
  duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
  set('m1_state',S?S.text:'\u2014');
  const Q=H2(),hot=Q&&fresh(Q.t)?Q:null;set('m2_state',hot&&B.cap&&!hot.model_ok?'Model server down':hot&&B.cap&&!hot.pub?'Public address offline':hot&&B.cap&&!hot.ready?'Not ready':!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':hot&&hot.opened>0?'Ready, first jobs running':hot||m2offer?'Ready, waiting for the first job':'Calibrated');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','245,439 G_n per second on the RTX 5090, 27 Dec 16:38',!!B.cap],['Open to buyers','public address online since 27 Dec 16:58',!!B.cap&&(!!(hot&&hot.pub)||B.gn>0)],['First job','a buyer opens a session',!!(hot&&hot.opened>0)||B.gn>0],['First paid job','work credited on the chain',B.gn>0]];
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to a US RTX PRO 6000','27 Dec 19:59, same card model and AI model as miner 1; no buyer came in Finland',B.reg],['Calibration','new measurement on the new card',!!B.cap&&B.cap!==245439],['Open to buyers','ready, with a public address',!!(hot&&hot.pub&&hot.ready)||B.gn>0],['First job','a buyer opens a session',!!(hot&&hot.opened>0)||B.gn>0],['First paid job','work credited on the chain',B.gn>0]];
  const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
