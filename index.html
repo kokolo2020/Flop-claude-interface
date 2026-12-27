@@ -144,7 +144,7 @@ body{padding:10px}
  </div>
 </div>
 <div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Japan, 2-hour run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Since 27 Dec 11:51: transaction lifetime 16 blocks (was 64), watch time 300 s, deposit floor 3.92 FLOP, pause fix. No other change; the owner decides at about 13:55.</p>
+ <p class="fx-note">Since 27 Dec 12:29: transaction lifetime 16 blocks, expired transactions checked every 5 seconds (was 60), deposit floor 3.92 FLOP. Result check at 13:55.</p>
  <div class="fx-bar"><i data-draw="w_bar"></i></div>
  <div class="fx-wgrid">
   <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
@@ -647,7 +647,7 @@ dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length
  if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
  el.innerHTML=rows.join('')});
 // ---- the 4-hour watch
-const W0=Date.parse('2026-12-27T11:51:31+07:00'),W1=Date.parse('2026-12-27T13:55:00+07:00'),WB=2048077; // start, end, and the block closest to the start
+const W0=Date.parse('2026-12-27T12:29:33+07:00'),W1=Date.parse('2026-12-27T13:55:00+07:00'),WB=2049170; // start, end, and the block closest to the start
 const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
 function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
  const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
