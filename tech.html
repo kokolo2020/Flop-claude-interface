@@ -70,7 +70,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <div><dt>Job length offered</dt><dd>128 turns, 20 minutes</dd></div>
 <div><dt>Deposit floor</dt><dd class="new">3.92 FLOP (was 1)</dd></div>
 <div><dt>Transaction tip</dt><dd>0.20 FLOP</dd></div>
-<div><dt>Transaction lifetime</dt><dd>64 blocks (32 was tried from 10:01 to 11:22 on 27 Dec)</dd></div>
+<div><dt>Transaction lifetime</dt><dd class="new">16 blocks (since 27 Dec 11:51; was 64)</dd></div>
 <div><dt>Transaction watch time</dt><dd >300 s</dd></div>
 <div><dt>Calibration cap</dt><dd id="fCap">363,707 G_n/s</dd></div>
 <div><dt>Rate reserved per job</dt><dd>11,365 G_n/s</dd></div>
@@ -120,7 +120,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <ul class="limits">
 <li><strong>The engine answers one turn at a time <span class="tag open">open</span></strong>With the GPU at full load the miner serves about 10% of its cap. More slots do not add output.</li>
 <li><strong>Every unfinished job record blocks "ready" <span class="tag open">open</span></strong>After any outage or restart the worker re-publishes them one by one before it takes new jobs. A move with 63 records open cost 1 h 25 min; with 8 open it cost 9 minutes.</li>
-<li><strong>Transactions wait in the pool until about 12 blocks before they expire <span class="tag open">open</span></strong>A higher tip does not shorten the wait. Lifetime 64 means about 90 seconds a transaction; lifetime 32 about 35 seconds.</li>
+<li><strong>Transactions wait in the pool until 1 to 3 blocks before they expire <span class="tag">cause found 27 Dec</span></strong>Tips from about 0.054 FLOP up all get the same top priority, and a tie is served by the nearest expiry. So the wait is about the lifetime: 64 blocks about 105 seconds, 32 about 50, 16 about 25.</li>
 <li><strong>The worker gave up watching a transaction after 120 s <span class="tag fixed">fixed with 300 s</span></strong>It then locked its signer although the transaction had landed. The 25 December settings bring the 120 s back, so this can return during the test.</li>
 <li><strong>The public chain address falls behind <span class="tag open">open</span></strong>Four of today's nine outages started when it was 30 to 117 blocks behind the official one. A second address as fallback is the next candidate.</li>
 <li><strong>A low deposit floor fills the slots with idle sessions <span class="tag open">open</span></strong>At floor 1 the directory counted 35 of 32 slots held while about 4 jobs were running.</li>

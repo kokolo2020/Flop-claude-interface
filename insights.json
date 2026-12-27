@@ -573,5 +573,14 @@
   "https://github.com/flop-labs/network/issues/3206",
   "https://github.com/flop-labs/network/issues/4520",
   "https://github.com/flop-labs/network/issues/3086"
- ]
+ ],
+ "root_cause_27_dec": {
+  "found": "2026-12-27T11:47+07:00",
+  "what": "Registration wait equals our own transaction lifetime minus about 2 blocks",
+  "evidence": "10,537 landed transactions in 76 blocks: life left at landing 1 to 3 blocks for lifetime 16, 32, 64 and 128 alike; 150 of 150 other registrations and ours had priority u64::MAX; 0 of 4,912 landed registrations had a tip below 0.05",
+  "consequence": "A longer lifetime only waits longer; a tip above about 0.054 FLOP buys no speed",
+  "action": "Lifetime 16 since 27 Dec 11:51 ICT",
+  "first_result": "first 5 registrations 26 to 43 s, none failed; at 64 the first two took 116 and 140 s",
+  "unverified": "behaviour at lifetime 16 when finality falls more than about 14 blocks behind"
+ }
 }
