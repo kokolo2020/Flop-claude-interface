@@ -143,8 +143,8 @@ body{padding:10px}
   <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
-<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Japan, 4-hour watch</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Since 27 Dec 10:42: watch time 300 s, deposit floor 3.92 FLOP, pause fix. Transaction lifetime 32 blocks until 11:22, then 64, with one restart. No other change until the payout.</p>
+<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Japan, 2-hour run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
+ <p class="fx-note">From 27 Dec 11:32, after the 11:22 restart: transaction lifetime 64 blocks, watch time 300 s, deposit floor 3.92 FLOP, pause fix. No settings change; the owner decides at 13:32.</p>
  <div class="fx-bar"><i data-draw="w_bar"></i></div>
  <div class="fx-wgrid">
   <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
@@ -647,7 +647,7 @@ dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length
  if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
  el.innerHTML=rows.join('')});
 // ---- the 4-hour watch
-const W0=Date.parse('2026-12-27T10:42:00+07:00'),W1=Date.parse('2026-12-27T14:50:00+07:00'),WB=2045889; // start, end, and the block closest to the start
+const W0=Date.parse('2026-12-27T11:22:42+07:00'),W1=Date.parse('2026-12-27T13:32:00+07:00'),WB=2047232; // start, end, and the block closest to the start
 const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
 function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
  const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
@@ -656,15 +656,15 @@ const wr=()=>rd().filter(r=>r.d>=W0&&r.d<=W1+240e3),lastW=()=>{const R=wr();retu
 const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='japan'):null};
 const wh=()=>{const R=lastW();return R?(R.d-W0)/3600e3:0};
 function wd(name,fn,cls){dash.draw(name,el=>{let v=null;try{v=fn()}catch(e){console.error(e)}el.innerHTML=v==null?'\u2014':v;if(cls){el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');let c=null;try{c=v==null?null:cls()}catch(e){}if(c)el.classList.add('fx-c-'+c)}})}
-function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished at 14:50, the figures below are for the whole watch'}
+function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished at 13:32, the figures below are for the whole run'}
 dash.draw('w_left',{mount:el=>setInterval(()=>paintLeft(el),20000),update:paintLeft});
 dash.draw('w_bar',el=>{el.style.width=Math.max(1,Math.min(100,100*(Date.now()-W0)/(W1-W0)))+'%'});
 const wShare=()=>share(segs(W0,W1));
 wd('w_ready',()=>{const v=wShare();return v==null?null:fN(v)+'%'},()=>{const v=wShare();return v>=80?'ok':v>=50?'warn':'bad'});
 wd('w_now',()=>{const R=lastW();return R?(+R.ready?'ready':'<b>not ready</b>')+' at '+hm(R.t)+' \u00b7 '+fN(R.busy||0)+' working':null});
-wd('w_serv',()=>{const p=jp(),h=wh();return p&&h>0.1?short(+p.gn/h):null});
-wd('w_jobs',()=>{const p=jp();return p?fN(+p.opened)+' / '+fN(+p.settled):null});
-wd('w_fail',()=>{const p=jp(),R=lastW();return p?fN(+p.settle_failed)+' failed settlements'+(R&&R.dafail!=null?', '+fN(R.dafail)+' failed registrations':''):null});
+wd('w_serv',()=>{const p=lastW(),h=wh();return p&&h>0.1&&p.gnt!=null?short(+p.gnt/h):null});
+wd('w_jobs',()=>{const p=lastW();return p&&p.op24!=null?fN(+p.op24)+' / '+fN(+p.st24):null});
+wd('w_fail',()=>{const R=lastW();return R?fN(+R.sfail||0)+' failed settlements'+(R&&R.dafail!=null?', '+fN(R.dafail)+' failed registrations':''):null});
 wd('w_reg',()=>{const R=lastW();return R&&R.regn?fN(R.regmed)+' s':null},()=>{const v=lastW().regmed;return v<=20?'ok':v<=45?'warn':'bad'});
 wd('w_regn',()=>{const R=lastW();return R&&R.regn?'fastest tenth '+fN(R.reg10)+' s, '+fN(R.regn)+' in the last hour':null});
 const wEnds=()=>{const R=wr().filter(r=>r.nonce!=null&&r.wallet!=null);return R.length>1?[R[0],R[R.length-1],(R[R.length-1].d-R[0].d)/3600e3]:null};
