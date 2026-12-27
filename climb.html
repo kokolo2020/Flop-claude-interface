@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The climb to 0.035%</title><meta name="robots" content="noindex">
+<style>
+:root{--ink:#1c2b48;--soft:#4c5f82;--paper:#e6eef5;--card:#f7fafc;--line:#b9c9da;--rock:#46546f;--rock2:#59698a;--flag:#d93a26;--hat:#ffcf33;--trail:#d93a26}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 14px 40px}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:14px}nav a{color:var(--soft);text-underline-offset:3px}nav a[aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.08;margin:0 0 6px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+#say{margin:0 0 12px;font-size:17px;max-width:68ch;min-height:50px}
+#scene{position:relative;border-radius:18px;overflow:hidden;background:#8fb3d1;touch-action:pan-y;cursor:pointer}
+#scene svg{display:block;width:100%}
+#scene text{font-family:inherit;fill:var(--ink)}
+.bub{position:absolute;max-width:230px;background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.3;box-shadow:0 4px 14px rgba(28,43,72,.25);pointer-events:none;opacity:0;transition:opacity .2s}.bub.on{opacity:1}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:14px 0 6px}@media(max-width:700px){.ctl{grid-template-columns:1fr}}
+.ctl label{display:block;font-weight:700;margin-bottom:2px}.ctl p{margin:2px 0 0;font-size:14.5px;color:var(--soft)}.ctl p b{color:var(--ink)}
+input[type=range]{width:100%;height:30px;accent-color:var(--flag);margin:0}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--hat);color:var(--ink);border-radius:12px;padding:7px 16px;cursor:pointer;min-height:42px}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 26px;margin:18px 0 0;border-top:2px solid var(--line);padding-top:14px}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}dd small{display:block;font-size:13.5px;font-weight:400;color:var(--soft)}
+.how{font-size:14.5px;color:var(--soft);max-width:75ch;margin-top:18px}
+#miner .leg,#miner .arm{transform-box:fill-box}
+#miner .arm{transform-origin:0 100%}#miner .l1,#miner .l2{transform-origin:50% 0}
+@media(prefers-reduced-motion:no-preference){
+ #miner.climb .l1{animation:st .6s ease-in-out infinite alternate}#miner.climb .l2{animation:st .6s ease-in-out infinite alternate-reverse}#miner.climb .arm{animation:sw .9s ease-in-out infinite}
+ #miner.slide .all{animation:wob .35s ease-in-out infinite alternate}#miner.hold .arm{animation:wave 2.4s ease-in-out infinite}
+ .fire{animation:fl .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+ .flake{animation:snow linear infinite}#flagc{animation:fw 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+}
+@keyframes st{from{transform:rotate(26deg)}to{transform:rotate(-26deg)}}@keyframes sw{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(48deg)}}@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
+@keyframes wob{from{transform:rotate(-24deg)}to{transform:rotate(-15deg)}}@keyframes fl{from{transform:scale(1,.85)}to{transform:scale(.92,1.15)}}
+@keyframes snow{from{transform:translate(0,-20px)}to{transform:translate(-170px,640px)}}@keyframes fw{from{transform:skewY(-5deg)}to{transform:skewY(7deg) scaleX(.93)}}
+</style></head><body><div class="wrap">
+<nav aria-label="Pages"><a href="./">Live dashboard</a><a href="race.html">Race and stats</a><a href="tech.html">Technical sheet</a><a href="insights.html">What we learned</a><a href="climb.html" aria-current="page">The climb</a></nav>
+<h1 id="ttl">The climb to 0.035%</h1><p id="say" aria-live="polite">Our miner is lacing up his boots. Reading the chain…</p>
+<div id="scene"><svg id="svg" role="img" aria-label="A mountain drawn from our share of the network's work in this payout period, with our miner on it"></svg><div class="bub" id="bub"></div></div>
+<div class="ctl">
+ <div><label for="tm">Rewind the climb</label><input id="tm" type="range" min="0" max="1" value="1" step="1"><div class="row"><button id="rp" type="button">Replay this period</button><p id="tmt"></p></div></div>
+ <div><label for="pc">What if he works at this pace until the payout?</label><input id="pc" type="range" min="0" max="600" value="0" step="5"><p id="pct"></p></div>
+</div>
+<dl><div><dt>Height now</dt><dd id="d1">–</dd></div><div><dt>Last hour</dt><dd id="d2">–</dd></div><div><dt>To reach the flag he needs</dt><dd id="d3">–</dd></div><div><dt>Until the payout</dt><dd id="d4">–</dd></div></dl>
+<p class="how">The ridge is real: its height is our share of all work settled on the network since the last payout, read from the chain about 40 times over the period. The share is an average, so he only climbs while we work faster than our average so far, and he slips when others outwork us. The weather is the chain: snow means our transactions are slow to land. He goes into his tent when the miner is not taking jobs. Every payout starts a new mountain. Tap him.</p>
+</div>
+<script src="d3.min.js"></script>
+<script>
+'use strict';
+const TARGET=0.035,RPC='https://flop-testnet-rpc.publicnode.com',PERIOD=86400,POOL=6220800,OFF=5,HOUR=3600e3,REPO='kokolo2020/Flop-claude-interface';
+const BR='0xc2ad8813901dcccdf6f4b6ce11257734',K_IDX=BR+'7cc814f754cd5a1bf5c5751d3ba50cb8',K_TOT=BR+'e1d6c6f921f99896095df2b1e71bd919',K_LAST=BR+'4ccbda7d58db8c3ab115d1b83ba33d53',K_PC=BR+'dea0644c143a546848aae6bee6264424',K_TS='0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb';
+const ACCT='f923becbee4cce30b4255525b3efd5e3b6b223660065b382118e520d75fbc329fdd4a6914aad2ff80f9930bb683e9820';
+const M=(1n<<64n)-1n,X1=11400714785074694791n,X2=14029467366897019727n,X3=1609587929392839161n,X5=2870177450012600261n,rotl=(x,r)=>((x<<r)|(x>>(64n-r)))&M;
+function tw(i){const b=[i&255,(i>>>8)&255,(i>>>16)&255,(i>>>24)&255];let k=0n;for(let j=3;j>=0;j--)k=(k<<8n)|BigInt(b[j]);let h=(X5+4n)&M;h^=(k*X1)&M;h=(rotl(h,23n)*X2+X3)&M;h^=h>>33n;h=(h*X2)&M;h^=h>>29n;h=(h*X3)&M;h^=h>>32n;let s='';for(let j=0;j<8;j++)s+=Number((h>>BigInt(8*j))&255n).toString(16).padStart(2,'0');return s+b.map(x=>x.toString(16).padStart(2,'0')).join('')}
+const le=h=>{if(!h||h==='0x')return 0;let v=0n;const s=h.slice(2);for(let i=s.length-2;i>=0;i-=2)v=(v<<8n)|BigInt(parseInt(s.substr(i,2),16));return Number(v)};
+async function rpc(calls){const out=[];for(let i=0;i<calls.length;i+=15){const part=calls.slice(i,i+15);
+ const r=await fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(part.map((c,j)=>({jsonrpc:'2.0',id:j,method:c[0],params:c[1]||[]})))});if(!r.ok)throw new Error('rpc '+r.status);
+ const J=await r.json();J.forEach(x=>{if(x.error)throw new Error(x.error.message);out[i+x.id]=x.result})}return out}
+const $=i=>document.getElementById(i),f=(v,n=0)=>d3.format(',.'+n+'f')(v),mm=v=>v>=1e9?f(v/1e9,2)+'B':f(v/1e6,v<1e7?1:0)+'M',pct=v=>f(v,4)+'%';
+const bk=t=>d3.utcFormat('%a %H:%M')(new Date(t+7*HOUR)),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S=null,W=null,at=null,play=null,paceSet=false; // S = chain, W = weather and miner state from our own monitor, at = index of the point he stands on
+async function readChain(){
+ const a=await rpc([['chain_getHeader'],['state_getStorage',[K_IDX]],['state_getStorage',[K_TOT]],['state_getStorage',[K_LAST]],['state_getStorage',[K_TS]]]);
+ const block=parseInt(a[0].number,16),idx=le(a[1]),tot=le(a[2]),last=le(a[3])||(idx+OFF)*PERIOD,ts=le(a[4]),next=last+PERIOD,key=K_PC+tw(idx)+ACCT;
+ if(S&&S.idx!==idx)S=null;
+ let P=S?S.P.slice():null;
+ if(!P){const n=40,from=last+600,bl=[];for(let i=0;i<n;i++)bl.push(Math.round(from+(block-1-from)*i/n));const B=[...new Set(bl)].filter(b=>b>last&&b<block);
+  const h=await rpc(B.map(b=>['chain_getBlockHash',[b]])),q=[];h.forEach(x=>q.push(['state_getStorage',[K_TOT,x]],['state_getStorage',[key,x]],['state_getStorage',[K_TS,x]]));const v=await rpc(q);
+  P=B.map((b,i)=>({b,tot:le(v[3*i]),mine:le(v[3*i+1]),ts:le(v[3*i+2])})).filter(p=>p.tot>0)}
+ const m=le((await rpc([['state_getStorage',[key]]]))[0]);if(P.length&&P[P.length-1].live)P.pop();
+ if(S&&ts-P[P.length-1].ts>40*60e3)P.push({b:S.block,tot:S.tot,mine:S.mine,ts:S.ts});
+ P.push({b:block,tot,mine:m,ts,live:1});P.forEach(p=>p.s=100*p.mine/p.tot);
+ const p0=P[0],ms=(ts-p0.ts)/Math.max(1,block-p0.b)||1800,ago=P.reduce((o,p)=>Math.abs(p.ts-(ts-HOUR))<Math.abs(o.ts-(ts-HOUR))?p:o,P[0]),h=Math.max(.1,(ts-ago.ts)/HOUR);
+ S={block,idx,tot,mine:m,ts,last,next,P,ms,left:(next-block)*ms/HOUR,at:Date.now(),myR:(m-ago.mine)/h,netR:(tot-ago.tot)/h,h,ds:P[P.length-1].s-ago.s}}
+async function readMiner(){for(const u of ['https://api.github.com/repos/'+REPO+'/contents/status.json?ref=data','https://raw.githubusercontent.com/'+REPO+'/data/status.json?t='+Date.now()]){try{const r=await fetch(u,{cache:'no-store',headers:u.includes('api.')?{Accept:'application/vnd.github.raw+json'}:{}});if(!r.ok)continue;const R=(await r.json()).datasets.readings,L=R[R.length-1];
+ const wait=R.slice(-12).reverse().find(x=>x.regn>0);W={ready:+L.ready===1,busy:+L.busy||0,wait:wait?+wait.regmed:null,t:L.t};return}catch(e){}}}
+const end=r=>100*(S.mine+r*S.left)/(S.tot+S.netR*S.left),need=()=>Math.max(0,(TARGET/100*(S.tot+S.netR*S.left)-S.mine)/Math.max(.05,S.left));
+function mood(){const rel=S.ds/Math.max(1e-6,S.P[S.P.length-1].s);return S.P[S.P.length-1].s>=TARGET&&S.ds>-1e-5?'top':rel>.004?'climb':rel<-.004?'slide':'hold'}
+let geo=null;
+function draw(){
+ if(!S)return;const box=$('scene'),w=box.clientWidth,h=Math.round(Math.max(380,Math.min(560,w*.52))),sv=d3.select('#svg');sv.selectAll('*').remove();sv.attr('viewBox','0 0 '+w+' '+h).attr('height',h);
+ const top=Math.max(TARGET*1.18,d3.max(S.P,p=>p.s)*1.08),x=d3.scaleLinear([S.last,S.next],[0,w-(w<600?30:46)]),y=d3.scaleLinear([0,top],[h-46,34]),bad=W&&W.wait>45?2:W&&W.wait>15?1:0;geo={w,h,x,y};
+ const df=sv.append('defs'),g=df.append('linearGradient').attr('id','sky').attr('x2',0).attr('y2',1);(bad===2?['#74869c','#b7c3cf']:bad?['#6f9cc4','#dfe3e2']:['#4f93cf','#fbd9a6']).forEach((c,i)=>g.append('stop').attr('offset',i).attr('stop-color',c));
+ sv.append('rect').attr('width',w).attr('height',h).attr('fill','url(#sky)');
+ if(bad<2)sv.append('circle').attr('cx',w*.56).attr('cy',h*.1).attr('r',24).attr('fill','#fff1c2').attr('opacity',bad?.6:1);
+ // the peak with the flag stands at the payout, exactly at the target
+ const fx=x(S.next),fy=y(TARGET),bw=Math.min(w*.42,340);
+ sv.append('path').attr('d',`M${fx-bw},${h} L${fx-bw*.55},${fy+(h-fy)*.5} L${fx-bw*.42},${fy+(h-fy)*.42} L${fx-bw*.16},${fy+(h-fy)*.13} L${fx},${fy} L${w+8},${fy+34} L${w+8},${h}Z`).attr('fill','#8193b1');
+ sv.append('path').attr('d',`M${fx-bw*.16},${fy+(h-fy)*.13} L${fx},${fy} L${w+8},${fy+34} L${w+8},${fy+56} L${fx+12},${fy+36} L${fx-8},${fy+54} L${fx-bw*.1},${fy+(h-fy)*.12}Z`).attr('fill','#f3f7fb');
+ [.01,.02,.03].filter(v=>v<top).forEach(v=>{sv.append('line').attr('x2',w).attr('y1',y(v)).attr('y2',y(v)).attr('stroke','#1c2b48').attr('stroke-opacity',.16);sv.append('text').attr('x',8).attr('y',y(v)-5).attr('font-size',12).attr('opacity',.75).text(v.toFixed(2)+'%')});
+ sv.append('line').attr('x2',fx).attr('y1',fy).attr('y2',fy).attr('stroke','#d93a26').attr('stroke-width',1.5).attr('stroke-dasharray','7 6');sv.append('text').attr('x',8).attr('y',fy-7).attr('font-size',13).attr('font-weight',800).text('0.035% goal');
+ sv.append('line').attr('x1',fx).attr('x2',fx).attr('y1',fy+2).attr('y2',fy-32).attr('stroke','#1c2b48').attr('stroke-width',3);sv.append('path').attr('id','flagc').attr('d',`M${fx},${fy-32}h-28l7,8l-7,8h28z`).attr('fill','#d93a26').attr('style','transform-origin:100% 50%');
+ // the ridge: our share so far
+ const P=S.P,line=d3.line(p=>x(p.b),p=>y(p.s)).curve(d3.curveMonotoneX),L=P[P.length-1],lx=x(L.b),ly=y(L.s);
+ sv.append('path').attr('d',`M0,${h} L0,${y(P[0].s)} L${line(P).slice(1)} L${lx+22},${ly+14} L${lx+60},${h}Z`).attr('fill','#46546f');
+ sv.append('path').attr('d',`M0,${h} L0,${y(P[0].s)+22} L${d3.line(p=>x(p.b),(p,i)=>y(p.s)+20+(i%3)*7)(P).slice(1)} L${lx+34},${h}Z`).attr('fill','#59698a');
+ sv.append('path').attr('d',line(P)).attr('fill','none').attr('stroke','#f3f7fb').attr('stroke-width',5).attr('stroke-linecap','round');
+ // the route ahead at the chosen pace
+ const r=+$('pc').value*1e6,Q=d3.range(0,1.001,.05).map(k=>{const H=S.left*k;return{b:S.block+(S.next-S.block)*k,s:100*(S.mine+r*H)/(S.tot+S.netR*H)}}),e=Q[Q.length-1];
+ sv.append('path').attr('d',d3.line(p=>x(p.b),p=>y(Math.min(p.s,top)))(Q)).attr('fill','none').attr('stroke','#1c2b48').attr('stroke-width',3).attr('stroke-dasharray','1 9').attr('stroke-linecap','round');
+ sv.append('circle').attr('cx',x(e.b)).attr('cy',y(Math.min(e.s,top))).attr('r',7).attr('fill',e.s>=TARGET?'#2f9e5b':'#ffcf33').attr('stroke','#1c2b48').attr('stroke-width',2.5);
+ const ty=y(Math.min(e.s,top));sv.append('text').attr('x',x(e.b)-14).attr('y',Math.abs(ty-fy)<26?ty+30:ty-12).attr('text-anchor','end').attr('font-size',13).attr('font-weight',800).text(pct(e.s)+' at the payout');
+ // time along the foot
+ sv.append('rect').attr('y',h-22).attr('width',w).attr('height',22).attr('fill','#1c2b48').attr('opacity',.72);[[0,'last payout','start'],[lx,'now','middle'],[w,'next payout','end']].forEach(([a,t,k])=>{if(t==='now'&&(a<110||a>w-110))return;sv.append('text').attr('x',k==='start'?8:k==='end'?w-8:a).attr('y',h-7).attr('text-anchor',k).attr('font-size',12).attr('style','fill:#fff').text(t)});
+ // the miner
+ const m=sv.append('g').attr('id','miner');m.html('<g class="tent" display="none"><path d="M-46,0 L-24,-34 L-2,0Z" fill="#e07b39"/><path d="M-30,0 L-24,-22 L-17,0Z" fill="#7a3a17"/><path class="fire" d="M15,0c-7,-6 -2,-10 0,-18c3,7 9,11 3,18z" fill="#ffb52e"/><path d="M6,1h20" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/></g><g class="all"><rect class="leg l1" x="-7" y="-15" width="6" height="16" rx="3" fill="#24406e"/><rect class="leg l2" x="1" y="-15" width="6" height="16" rx="3" fill="#2d4f88"/><rect x="-11" y="-35" width="7" height="17" rx="3" fill="#8a5a2b"/><rect x="-8" y="-36" width="17" height="23" rx="6" fill="#d9572b"/><g class="arm"><path d="M5,-28 L21,-40" stroke="#f0b98d" stroke-width="5" stroke-linecap="round"/><path d="M14,-26 L26,-56" stroke="#6b4226" stroke-width="3.5" stroke-linecap="round"/><path d="M14,-55 Q27,-65 39,-51" stroke="#dfe7ef" stroke-width="5" fill="none" stroke-linecap="round"/></g><circle cx="2" cy="-44" r="9.5" fill="#f0b98d"/><circle cx="6" cy="-45" r="1.5" fill="#1c2b48"/><path class="mth" d="M3,-40q3,3 6,0" stroke="#1c2b48" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-9,-46a11,11 0 0 1 22,0z" fill="#ffcf33" stroke="#1c2b48" stroke-width="1.4"/><path d="M-10,-46h27" stroke="#1c2b48" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="-51" r="3.2" fill="#fffbe0" stroke="#1c2b48"/></g><rect x="-44" y="-70" width="88" height="76" fill="transparent"/>');
+ // snow
+ const n=calm?0:[0,26,80][bad];for(let i=0;i<n;i++)sv.append('circle').attr('class','flake').attr('cx',Math.random()*(w+170)).attr('cy',0).attr('r',1.4+Math.random()*2).attr('fill','#fff').attr('opacity',.85).attr('style',`animation-duration:${(bad===2?2.6:5)+Math.random()*3}s;animation-delay:-${Math.random()*8}s;pointer-events:none`);
+ place()}
+function place(){const P=S.P,i=at==null?P.length-1:at,p=P[i],now=i===P.length-1,m=d3.select('#miner');if(m.empty())return;let c;
+ if(now)c=mood();else{const q=P[Math.max(0,i-1)];c=p.s>q.s*1.001?'climb':p.s<q.s*.999?'slide':'hold'}
+ const camp=now&&W&&!W.ready,k=geo.w<600?1:1.25,near=geo.x(p.b);m.attr('class',camp?'hold':c==='top'?'hold':c).attr('transform',`translate(${Math.max(26,near)},${geo.y(p.s)}) scale(${k})`);
+ m.select('.tent').attr('display',camp?null:'none');m.select('.all').attr('transform',camp?'translate(4,4) scale(.92)':c==='slide'?'rotate(-14)':c==='climb'?'rotate(8)':null);m.select('.mth').attr('d',c==='slide'?'M3,-38q3,-3 6,0':'M3,-40q3,3 6,0');
+ $('tm').max=P.length-1;if(at==null)$('tm').value=P.length-1;$('tmt').innerHTML=(now?'Now':'<b>'+bk(p.ts)+'</b>')+': <b>'+pct(p.s)+'</b>'}
+function words(){const L=S.P[S.P.length-1],m=mood(),N=need(),r=S.myR;
+ const act={top:'He is at the flag!',climb:'He is climbing.',slide:'He is slipping back.',hold:'He is holding his height.'}[m];
+ $('ttl').textContent='The climb to 0.035%';
+ $('say').textContent=`Our miner stands at ${pct(L.s)}, ${f(100*L.s/TARGET)}% of the way up. ${act}`+(W&&!W.ready?' The miner is not taking new jobs right now, so he waits by his tent.':'')+(W&&W.wait>45?' There is a snowstorm on the chain.':'');
+ $('d1').innerHTML=pct(L.s)+`<small>${mm(S.mine)} of the network's ${f(S.tot/1e12,2)}T G_n</small>`;
+ $('d2').innerHTML=(S.ds>=0?'+':'−')+pct(Math.abs(S.ds))+`<small>working at ${mm(r)} G_n an hour</small>`;
+ $('d3').innerHTML=L.s>=TARGET&&N<r?'He is there':mm(N)+`<small>G_n an hour until the payout${r>0?', '+f(N/r,1)+' times the last hour':''}</small>`;
+ const H=Math.floor(S.left);$('d4').innerHTML=`${H} h ${String(Math.round((S.left-H)*60)).padStart(2,'0')} min<small>about ${bk(Date.now()+S.left*HOUR)}, Bangkok time</small>`;
+ paceText()}
+function paceText(){const v=+$('pc').value*1e6,e=end(v);$('pct').innerHTML=`<b>${mm(v)}</b> G_n an hour takes him to <b>${pct(e)}</b> and pays about <b>${f(POOL*e/100)}</b> FLOP. `+(e>=TARGET?'<b>Flag reached!</b>':`The flag needs <b>${mm(need())}</b> an hour.`)}
+function say(t){const b=$('bub');b.textContent=t;b.classList.add('on');const P=S.P,p=P[at==null?P.length-1:at],bx=geo.x(p.b);b.style.left=Math.max(6,Math.min(geo.w-b.offsetWidth-6,bx-b.offsetWidth/2))+'px';b.style.top=Math.max(6,geo.y(p.s)-(geo.w<600?82:98)-b.offsetHeight)+'px';clearTimeout(say.t);say.t=setTimeout(()=>b.classList.remove('on'),4200)}
+let nth=0;function talk(){if(!S)return;const L=S.P[S.P.length-1],m=mood(),T=[];
+ if(W&&!W.ready)T.push('Tent time. My papers are stuck in the queue.',`${W.busy} old jobs to finish, then I open the door again.`);
+ if(W&&W.wait)T.push(W.wait>45?`Each paper takes ${f(W.wait)} seconds to stamp in this storm!`:W.wait>15?`${f(W.wait)} seconds a stamp. Bit windy.`:`Only ${f(W.wait)} seconds a stamp. Lovely day!`);
+ T.push(m==='climb'?'Pickaxe in, boots up. Going well!':m==='slide'?'Whoa. The others are digging faster than me!':m==='top'?'I can see my house from here!':'Not up, not down. Nice view though.',`${pct(Math.max(0,TARGET-L.s))} more and the flag is ours.`,`${f(POOL*L.s/100*(1-S.left/(S.left+(S.ts-S.P[0].ts)/HOUR)))} FLOP in my backpack so far.`,'More compute, please. And a sandwich.');say(T[nth++%T.length])}
+$('scene').addEventListener('click',talk);
+$('tm').addEventListener('input',()=>{if(!S)return;stop();at=+$('tm').value;if(at>=S.P.length-1)at=null;place()});
+$('pc').addEventListener('input',()=>{paceSet=true;if(S){draw();paceText()}});
+function stop(){clearInterval(play);play=null;$('rp').textContent='Replay this period'}
+$('rp').addEventListener('click',()=>{if(!S)return;if(play){stop();at=null;place();return}at=0;$('rp').textContent='Stop';play=setInterval(()=>{$('tm').value=at;place();at++;if(at>=S.P.length-1){stop();at=null;setTimeout(()=>{place();talk()},150)}},170)});
+let busy=false;async function go(){if(busy)return;busy=true;try{await Promise.all([readChain(),readMiner()]);if(!paceSet){const v=S.myR/1e6;$('pc').max=Math.max(600,Math.ceil(need()/1e6*1.25/50)*50);$('pc').value=Math.round(v/5)*5}if(!play){at=null;draw()}words()}catch(e){console.error(e);if(!S)$('say').textContent='The chain did not answer just now. Trying again in a minute.'}finally{busy=false}}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>S&&draw(),150)});
+setInterval(()=>{if(document.visibilityState==='visible')go()},60000);go();
+</script></body></html>
