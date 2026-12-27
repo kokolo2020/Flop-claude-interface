@@ -683,7 +683,7 @@ function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id
  duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
  set('m1_state',S?S.text:'\u2014');
  set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, getting ready');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Calibration','82,048 G_n per second, 27 Dec 15:26',!!B.cap],['Open for jobs','a price offer is online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0],['Move to Finland','RTX 5090, needs a new calibration',false]];
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Calibration','82,048 G_n per second, 27 Dec 15:26',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0],['Move to Finland','RTX 5090, needs a new calibration',false]];
  const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
@@ -752,7 +752,7 @@ dash.draw('x_tip',{mount:el=>{el.innerHTML='<div class="fx-tipbtns" role="group"
 const btn=document.getElementById('fx-refresh'),upd=document.getElementById('fx-upd');
 const REPO='kokolo2020/Flop-claude-interface';
 let land=null,busy=false,last=0;
-const getJ=async(u,o,tries)=>{for(let i=0;;i++){try{const r=await fetch(u,Object.assign({cache:'no-store'},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return await r.json()}catch(e){if(i+1>=(tries||1))throw e;await new Promise(z=>setTimeout(z,1500))}}};
+const getJ=async(u,o,tries)=>{for(let i=0;;i++){try{const r=await fetch(u,Object.assign({cache:'no-store',signal:AbortSignal.timeout(8000)},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return await r.json()}catch(e){if(i+1>=(tries||1))throw e;await new Promise(z=>setTimeout(z,1500))}}};
 let keep={},keepEx=null,keepPay=null,lastD=null,slowBusy=false,chainBusy=false;
 const nap=ms=>new Promise(z=>setTimeout(z,ms));
 function paintPayData(){if(keepPay&&lastD){lastD.pay=[keepPay];dash._set(lastD,'missing');dash._run()}}
