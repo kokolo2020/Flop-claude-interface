@@ -41,7 +41,7 @@
    "setup": "One restart, floor 3.92, 32 slots",
    "evidence": "On slow hours the fastest tenth took 27 to 45 s in most hours at lifetime 32, against 44 to 164 s at 64. The 300 s watch removed the false locks. The two were never run together.",
    "verdict": "Recommended",
-   "status": "Running since 27 Dec 10:01 ICT, result not measured yet"
+   "status": "Lifetime 32 ran 27 Dec 10:01 to 11:22 ICT and failed in a slow hour: 38 registrations done, 15 failed, at least 8 transactions expired. Back to lifetime 64; watch 300 s, floor 3.92 and the repair-pause fix stay"
   },
   {
    "name": "C. New York as a second, separate miner",
