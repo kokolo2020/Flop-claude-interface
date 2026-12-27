@@ -156,7 +156,7 @@ body{padding:10px}
 </div>
 <div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
  <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Read live from the chain.</p>
- <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Latvia, RTX 3090, Qwen3-8B</small></th></tr></thead><tbody>
+ <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Finland, RTX 5090, Qwen3-8B</small></th></tr></thead><tbody>
   <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
   <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
   <tr><th scope="row">Work credited this payout period</th><td id="m1_gn">—</td><td id="m2_gn">—</td></tr>
@@ -463,7 +463,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Latvia mining, Japan on standby');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Finland mining, Japan and Latvia on standby');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);
@@ -682,8 +682,8 @@ async function readDuo(){if(duoBusy)return;duoBusy=true;try{
 function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id).textContent=t},B=duo.m[1],S=liveState();
  duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
  set('m1_state',S?S.text:'\u2014');
- set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, getting ready');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Calibration','82,048 G_n per second, 27 Dec 15:26',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0],['Move to Finland','RTX 5090, needs a new calibration',false]];
+ set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, no price offer online yet');
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','measured again on the new GPU',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0]];
  const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
