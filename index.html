@@ -155,19 +155,25 @@ body{padding:10px}
  </div>
 </div>
 <div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
- <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Read live from the chain.</p>
+ <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Limit, work and wallet come live from the chain; the rest from a check of both servers every 3 minutes.</p>
  <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Finland, RTX 5090, Qwen3-8B</small></th></tr></thead><tbody>
   <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
   <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
+  <tr><th scope="row">Time ready, this run</th><td id="m1_rdy">—</td><td id="m2_rdy">—</td></tr>
+  <tr><th scope="row">Jobs opened / settled, this run</th><td id="m1_jobs">—</td><td id="m2_jobs">—</td></tr>
+  <tr><th scope="row">Work served, this run</th><td id="m1_srv">—</td><td id="m2_srv">—</td></tr>
   <tr><th scope="row">Work credited this payout period</th><td id="m1_gn">—</td><td id="m2_gn">—</td></tr>
   <tr><th scope="row">Share of the network</th><td id="m1_sh">—</td><td id="m2_sh">—</td></tr>
   <tr><th scope="row">Wallet, free FLOP</th><td id="m1_free">—</td><td id="m2_free">—</td></tr>
+  <tr><th scope="row">GPU load, heat, memory</th><td id="m1_gpu">—</td><td id="m2_gpu">—</td></tr>
+  <tr><th scope="row">Disk used</th><td id="m1_disk">—</td><td id="m2_disk">—</td></tr>
+  <tr><th scope="row">Server checked at</th><td id="m1_chk">—</td><td id="m2_chk">—</td></tr>
  </tbody></table>
  <div class="fx-strip-lab"><span>Miner 2, step by step</span></div>
  <ol class="fx-steps" id="m2_steps"></ol>
 </div>
 <div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Miner 1 in New York, current run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Moved back from Japan on 27 Dec: Japan stopped at 15:53, New York started at 15:56. New here: each transaction now lives longer when the network confirms late, so it no longer expires before it can land. Deposit floor 3.92 FLOP, 32 slots. Measured until the payout.</p>
+ <p class="fx-note">Moved back from Japan on 27 Dec: Japan stopped at 15:53, New York started at 15:56. New here: each transaction now lives longer when the network confirms late, so fewer should expire before they land; some still do. Deposit floor 3.92 FLOP, 32 slots. Measured until the payout.</p>
  <div class="fx-bar"><i data-draw="w_bar"></i></div>
  <div class="fx-wgrid">
   <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
@@ -463,7 +469,7 @@ dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
 dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
  if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
  box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Finland mining, Japan and Latvia on standby');
+ const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Finland mining, Latvia on standby, Japan and Norway stopped');
  const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
  svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
  const r=Math.max(1,w/440);
@@ -679,11 +685,17 @@ async function readDuo(){if(duoBusy)return;duoBusy=true;try{
  try{const o=await getJ('https://mailbox.testnet.flop.network/api/session-offers?miner='+M2),l=o&&(o.offers||o.items||o.data||o);m2offer=Array.isArray(l)&&l.length>0}catch(e){m2offer=null}
  duo={at:Date.now(),tot:leNum(a[1]),m:[0,1].map(i=>({free:a[2+3*i]?leNum('0x'+a[2+3*i].slice(34,66))/1e18:0,cap:a[3+3*i]?leNum('0x'+a[3+3*i].slice(2,18)):null,reg:!!a[4+3*i],gn:leNum(c[i])}))};paintDuo()}
  catch(e){console.error(e);if(!duo)document.getElementById('m_at').textContent='chain did not answer, trying again'}finally{duoBusy=false}}
+const H2=()=>{const d=dash.data('miner2');return d.status==='ok'&&d.data&&d.data[0]?d.data[0]:null},fresh=t=>Date.now()-Date.parse(t)<15*60e3;
+function paintHosts(){const set=(id,t)=>{document.getElementById(id).textContent=t},gpu=(u,c,m,mt)=>fN(u)+'%, '+fN(c)+' \u00b0C, '+fN(m/1024)+' of '+fN(mt/1024)+' GB',old=t=>hm(t)+(fresh(t)?'':', no newer reading');
+ const a=lastW(),b=H2();
+ if(a){const v=wShare(),g=String(a.gpu||'').split(',').map(Number);set('m1_rdy',v==null?'\u2014':fN(v)+'%');set('m1_jobs',fN(+a.op24||0)+' / '+fN(+a.st24||0));set('m1_srv',a.gnt?gnBig(+a.gnt)+' G_n':'none yet');if(g.length>4)set('m1_gpu',gpu(g[0],g[2],g[3],g[4]));set('m1_disk',fN(+a.disk)+'%');set('m1_chk',old(a.t))}
+ if(b){const h=(b.hist||[]).filter(x=>x[0]>='2026-12-27T16:40'),v=h.length?100*h.filter(x=>+x[1]===1).length/h.length:null;set('m2_rdy',v==null?'\u2014':fN(v)+'%');set('m2_jobs',fN(b.opened)+' / '+fN(b.settled));set('m2_srv',b.gn?gnBig(b.gn)+' G_n':'none yet');set('m2_gpu',gpu(b.util,b.temp,b.mem,b.mem_total));set('m2_disk',fN(b.disk)+'%');set('m2_chk',old(b.t))}}
+dash.onData(()=>paintHosts());
 function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id).textContent=t},B=duo.m[1],S=liveState();
  duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
  set('m1_state',S?S.text:'\u2014');
- set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, no price offer online yet');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','245,439 G_n per second on the RTX 5090, 27 Dec 16:38',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0]];
+ const Q=H2(),hot=Q&&fresh(Q.t)?Q:null;set('m2_state',hot&&B.cap&&!hot.model_ok?'Model server down':hot&&B.cap&&!hot.pub?'Public address offline':hot&&B.cap&&!hot.ready?'Not ready':!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':hot&&hot.opened>0?'Ready, first jobs running':hot||m2offer?'Ready, waiting for the first job':'Calibrated');
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','245,439 G_n per second on the RTX 5090, 27 Dec 16:38',!!B.cap],['Open to buyers','public address online since 27 Dec 16:58',!!B.cap&&(!!(hot&&hot.pub)||B.gn>0)],['First job','a buyer opens a session',!!(hot&&hot.opened>0)||B.gn>0],['First paid job','work credited on the chain',B.gn>0]];
  const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
