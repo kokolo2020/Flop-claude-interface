@@ -127,12 +127,23 @@ body{padding:10px}
 .fx .fx-strip{min-height:42px;width:100%} .fx .fx-reg{min-height:150px;width:100%}
 .fx .fx-legend i.fx-b2{height:10px;width:10px;border-radius:2px}
 .fx .fx-time-item time{width:88px}
+.fx .fx-duo{border-color:#2f5d86}
+.fx .fx-duo table{width:100%;border-collapse:collapse;margin:10px 0 4px;table-layout:fixed}
+.fx .fx-duo th,.fx .fx-duo td{padding:8px 6px;border-top:1px solid var(--fx-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fx .fx-duo thead th{border-top:0;font-size:15px}
+.fx .fx-duo thead small{display:block;font-weight:400;font-size:12px;color:var(--fx-mut)}
+.fx .fx-duo tbody th{font-weight:400;color:var(--fx-mut);font-size:13px;width:30%}
+.fx .fx-duo tbody td{font-weight:600}
+.fx .fx-steps{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fx .fx-steps li{border:1px solid var(--fx-line);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--fx-mut)}
+.fx .fx-steps b{display:block;color:var(--fx-fg);font-size:14px}
+.fx .fx-steps li.done{border-color:#34d399}.fx .fx-steps li.now{border-color:#fbbf24}
 </style></head><body>
 <div id="dash-root">
 <div class="fx">
 <nav class="fx-tabs" aria-label="Pages" style="display:flex;gap:6px;margin:0 0 10px"><a href="./" aria-current="page" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;background:var(--fx-panel);color:var(--fx-fg);text-decoration:none;font-weight:600">Live dashboard</a><a href="race.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">FLOP RACE &amp; STATS</a><a href="tech.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">Technical sheet</a><a href="insights.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">What we learned</a><a href="climb.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">The climb</a></nav><div class="fx-top"><div><div class="fx-eyebrow">FLOP TESTNET · READ ONLY</div><h1 id="title">FLOP miner</h1></div>
 <div class="fx-actions"><span class="fx-upd" id="fx-upd">loading…</span><button class="fx-btn" id="fx-refresh" type="button">Refresh now</button></div></div>
-<p class="fx-sub" id="subtitle">Miner 1534 · <span data-draw="s_gpu" data-source="facts" data-field="gpu" data-row="0">—</span> · <span data-draw="s_place" data-source="facts" data-field="place" data-row="0">—</span> · <span data-draw="s_model" data-source="facts" data-field="model" data-row="0">—</span></p>
+<p class="fx-sub" id="subtitle">Miner 1 (1534) · <span data-draw="s_gpu" data-source="facts" data-field="gpu" data-row="0">—</span> · <span data-draw="s_place" data-source="facts" data-field="place" data-row="0">—</span> · <span data-draw="s_model" data-source="facts" data-field="model" data-row="0">—</span></p>
 
 <div class="fx-status" id="status" data-embeddable>
  <div class="fx-lamp"></div>
@@ -143,8 +154,20 @@ body{padding:10px}
   <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
  </div>
 </div>
-<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Japan, 2-hour run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Since 27 Dec 12:29: transaction lifetime 16 blocks, expired transactions checked every 5 seconds (was 60), deposit floor 3.92 FLOP. Result check at 13:55.</p>
+<div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
+ <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Read live from the chain.</p>
+ <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>Japan, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Latvia, RTX 3090, Qwen3-8B</small></th></tr></thead><tbody>
+  <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
+  <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
+  <tr><th scope="row">Work credited this payout period</th><td id="m1_gn">—</td><td id="m2_gn">—</td></tr>
+  <tr><th scope="row">Share of the network</th><td id="m1_sh">—</td><td id="m2_sh">—</td></tr>
+  <tr><th scope="row">Wallet, free FLOP</th><td id="m1_free">—</td><td id="m2_free">—</td></tr>
+ </tbody></table>
+ <div class="fx-strip-lab"><span>Miner 2, step by step</span></div>
+ <ol class="fx-steps" id="m2_steps"></ol>
+</div>
+<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Miner 1 in Japan, current run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
+ <p class="fx-note">Since 27 Dec 12:29: transaction lifetime 16 blocks, expired transactions checked every 5 seconds (was 60), deposit floor 3.92 FLOP. Reviewed at 15:00: Japan stays, ready 68% of the hour with 4 paid jobs. Two causes of the stops were found: a chain server that fell behind (a guard now reconnects by itself) and the whole network confirming late (a fix is ready). The run is measured until the payout.</p>
  <div class="fx-bar"><i data-draw="w_bar"></i></div>
  <div class="fx-wgrid">
   <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
@@ -646,8 +669,26 @@ dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length
  rows.push('<div class="fx-hrow fx-hsum"><span>Paid in total</span><b>'+fN(sum,2)+'</b><span>'+N.per.length+(N.per.length===1?' payout':' payouts')+'</span></div>');
  if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
  el.innerHTML=rows.join('')});
-// ---- the 4-hour watch
-const W0=Date.parse('2026-12-27T12:29:33+07:00'),W1=Date.parse('2026-12-27T13:55:00+07:00'),WB=2049170; // start, end, and the block closest to the start
+// ---- both miners side by side, straight from the chain
+const MK=[ACCT_KEY,'118c84895e83ecb41275087200f10a2ccc1cec46fc116f57af6ec59ca94f664d736e381d1045de598a1faf0887f2294e'],M2='5GgLDa6vepdYv7hePYdMhpyZtXoHC6Jb8uTdM9zGm88HzMM8';
+const K_ACC='0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9',K_CAP='0x539f98b909cfe8e8302962f85ef79ea25bb3ebca2f8052bb57cc401c9814665f',K_MIN='0xdf6dc59751a8ca58ebdcde156d51fc383c8312b14d47df66cbccdda7f2601ff7';
+let duo=null,duoBusy=false,m2offer=null;
+async function readDuo(){if(duoBusy)return;duoBusy=true;try{
+ const g=k=>['state_getStorage',[k]],a=await rpcMany([g(K_IDX),g(K_TOT),...MK.flatMap(k=>[g(K_ACC+k),g(K_CAP+k),g(K_MIN+k)])]),ix=leNum(a[0]);
+ const c=await rpcMany(MK.map(k=>g(K_PC+tw64c(ix)+k)));
+ try{const o=await getJ('https://mailbox.testnet.flop.network/api/session-offers?miner='+M2),l=o&&(o.offers||o.items||o.data||o);m2offer=Array.isArray(l)&&l.length>0}catch(e){m2offer=null}
+ duo={at:Date.now(),tot:leNum(a[1]),m:[0,1].map(i=>({free:a[2+3*i]?leNum('0x'+a[2+3*i].slice(34,66))/1e18:0,cap:a[3+3*i]?leNum('0x'+a[3+3*i].slice(2,18)):null,reg:!!a[4+3*i],gn:leNum(c[i])}))};paintDuo()}
+ catch(e){console.error(e);if(!duo)document.getElementById('m_at').textContent='chain did not answer, trying again'}finally{duoBusy=false}}
+function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id).textContent=t},B=duo.m[1],S=liveState();
+ duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
+ set('m1_state',S?S.text:'\u2014');
+ set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, getting ready');
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Calibration','sets how much it may serve',!!B.cap],['Open for jobs','a price offer is online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0],['Move to Finland','RTX 5090, needs a new calibration',false]];
+ const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=el('li',x[2]?'done':i===now?'now':'');li.append(el('b',null,x[0]),el('span',null,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]));return li}));
+ set('m_at','live, '+hms(duo.at))}
+dash.onData(()=>paintDuo());
+// ---- the current run
+const W0=Date.parse('2026-12-27T12:29:33+07:00'),W1=Date.parse('2026-12-28T00:50:00+07:00'),WB=2049170; // start, end, and the block closest to the start
 const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
 function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
  const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
@@ -656,7 +697,7 @@ const wr=()=>rd().filter(r=>r.d>=W0&&r.d<=W1+240e3),lastW=()=>{const R=wr();retu
 const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='japan'):null};
 const wh=()=>{const R=lastW();return R?(R.d-W0)/3600e3:0};
 function wd(name,fn,cls){dash.draw(name,el=>{let v=null;try{v=fn()}catch(e){console.error(e)}el.innerHTML=v==null?'\u2014':v;if(cls){el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');let c=null;try{c=v==null?null:cls()}catch(e){}if(c)el.classList.add('fx-c-'+c)}})}
-function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished at 13:55, the figures below are for the whole run'}
+function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished, the figures below are for the whole run'}
 dash.draw('w_left',{mount:el=>setInterval(()=>paintLeft(el),20000),update:paintLeft});
 dash.draw('w_bar',el=>{el.style.width=Math.max(1,Math.min(100,100*(Date.now()-W0)/(W1-W0)))+'%'});
 const wShare=()=>share(segs(W0,W1));
@@ -762,9 +803,9 @@ async function refresh(){
 btn.addEventListener('click',refresh);
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash._run(),150)});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
-setInterval(()=>{if(document.visibilityState==='visible')refreshChain()},30000);
+setInterval(()=>{if(document.visibilityState==='visible'){refreshChain();readDuo()}},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000)refresh()});
-dash._run();refresh();refreshChain();
+dash._run();refresh();refreshChain();readDuo();
 })();
 </script>
 </body></html>
