@@ -683,7 +683,7 @@ function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id
  duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
  set('m1_state',S?S.text:'\u2014');
  set('m2_state',!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':m2offer?'Ready, waiting for the first paid job':'Calibrated, no price offer online yet');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','measured again on the new GPU',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0]];
+ const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Moved to Finland','RTX 5090, 27 Dec 16:29; the RTX 3090 in Latvia was too small',B.reg],['Calibration','245,439 G_n per second on the RTX 5090, 27 Dec 16:38',!!B.cap],['Open for jobs','price offer online',!!B.cap&&(!!m2offer||B.gn>0)],['First paid job','work credited on the chain',B.gn>0]];
  const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
  set('m_at','live, '+hms(duo.at))}
 dash.onData(()=>paintDuo());
