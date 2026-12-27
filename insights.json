@@ -1,0 +1,576 @@
+{
+ "purpose": "Machine-readable findings for Claude and ChatGPT. Read before proposing any change to the FLOP miner.",
+ "written": "2026-12-27T09:55:00+07:00",
+ "live_status": "https://api.github.com/repos/kokolo2020/flop-claude-interface/contents/status.json?ref=data (Accept: application/vnd.github.raw); last item of datasets.readings; fields reg10 and regmed = fastest tenth and median seconds of answer registrations in the last 60 minutes, regn = count, ready, busy, nonce, dafail",
+ "causes_ranked": [
+  {
+   "cause": "The chain itself slows down for hours",
+   "evidence": "On good hours one answer registers in 6 to 10 seconds. On bad hours the fastest tenth needs 40 to 164 seconds, even with a short queue. Another miner reported slow registrations in some of the same hours (GitHub #4532), so this is not only us.",
+   "status": "Measured"
+  },
+  {
+   "cause": "Our own restarts",
+   "evidence": "35 worker starts since 23 December. Jobs open in the 20 minutes before a start were paid 17% of the time, all others 58%. The worker keeps open jobs only in memory (GitHub #3208).",
+   "status": "Measured"
+  },
+  {
+   "cause": "Too many jobs for the signing queue",
+   "evidence": "Every answer and every closing step is a transaction, 12 to 16 per paid job. On slow hours the queue grows until \"ready\" switches off.",
+   "status": "Measured"
+  },
+  {
+   "cause": "Finished locks nobody released",
+   "evidence": "They blocked calibration on 23 December and again on 27 December. The Mac job must point at the live box before the worker starts.",
+   "status": "Measured"
+  },
+  {
+   "cause": "Buyers who leave",
+   "evidence": "37% of recent unpaid jobs: 16% never sent a question, 21% left after getting answers. Nothing in the settings filters them.",
+   "status": "Measured"
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "A. Leave Japan as it is",
+   "setup": "Lifetime 64, watch 300 s, floor 1, 32 slots",
+   "evidence": "No new downtime. On slow hours each transaction still waits about 90 seconds or more.",
+   "verdict": "Safe, but likely the same stop and go"
+  },
+  {
+   "name": "B. Japan with lifetime 32 and watch 300 s",
+   "setup": "One restart, floor 3.92, 32 slots",
+   "evidence": "On slow hours the fastest tenth took 27 to 45 s in most hours at lifetime 32, against 44 to 164 s at 64. The 300 s watch removed the false locks. The two were never run together.",
+   "verdict": "Recommended"
+  },
+  {
+   "name": "C. New York as a second, separate miner",
+   "setup": "Second account, its own key and sponsor grant",
+   "evidence": "A second signing queue is the only real way past the one-queue limit. The model already loads on engine 0.1.716.",
+   "verdict": "Recommended if FLOP grants the sponsor"
+  },
+  {
+   "name": "D. Move the main miner to worker 0.1.885 or 0.1.886",
+   "setup": "Same key, new version",
+   "evidence": "Same one-at-a-time code in 0.1.885. FLOP's guide says to ask the operator first for a cap like ours.",
+   "verdict": "Not now"
+  }
+ ],
+ "rules": {
+  "dont": [
+   "Do not restart to clear a backlog. It loads the whole list again and drops open jobs.",
+   "Do not run two workers on one key.",
+   "Do not buy a private chain address: 95 samples showed no speed gain over the public one.",
+   "Do not raise turns to 256: credited 16.1M an hour against 73.2M in a reference window at 128.",
+   "Do not accept only quick jobs: under 10 minutes they earn 0.115M per slot-minute, over 45 minutes 0.256M."
+  ],
+  "check_first": [
+   "Is the chain slow this hour? Look at the live wait above.",
+   "Is a lock finished but not released?",
+   "How many registrations are unfinished? Wait about 2 to 3 minutes for each on slow hours.",
+   "Did anything restart in the last 30 minutes?"
+  ]
+ },
+ "jobs_by_deposit_while_ready": [
+  {
+   "deposit_flop": "0-1.2",
+   "paid_pct": 67,
+   "median_min": 17.2,
+   "M_per_opened_job": 1.85
+  },
+  {
+   "deposit_flop": "1.2-3",
+   "paid_pct": 40,
+   "median_min": 17.8,
+   "M_per_opened_job": 2.01
+  },
+  {
+   "deposit_flop": "3-3.9",
+   "paid_pct": 45,
+   "median_min": 18.3,
+   "M_per_opened_job": 1.48
+  },
+  {
+   "deposit_flop": "3.9-4.1",
+   "paid_pct": 57,
+   "median_min": 18.7,
+   "M_per_opened_job": 1.7
+  },
+  {
+   "deposit_flop": "4.1-5",
+   "paid_pct": 48,
+   "median_min": 13.4,
+   "M_per_opened_job": 1.14
+  },
+  {
+   "deposit_flop": "5-8",
+   "paid_pct": 73,
+   "median_min": 21.6,
+   "M_per_opened_job": 3.5
+  },
+  {
+   "deposit_flop": "10",
+   "paid_pct": 86,
+   "median_min": 5.8,
+   "M_per_opened_job": 0.61
+  },
+  {
+   "deposit_flop": ">24",
+   "paid_pct": 58,
+   "median_min": 51.5,
+   "M_per_opened_job": 6.64
+  }
+ ],
+ "registration_wait_by_hour": [
+  {
+   "bangkok_hour": "2026-12-23T21:00+07:00",
+   "fastest_tenth_s": 5,
+   "median_s": 6,
+   "registrations": 110
+  },
+  {
+   "bangkok_hour": "2026-12-23T22:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 163
+  },
+  {
+   "bangkok_hour": "2026-12-23T23:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 7,
+   "registrations": 209
+  },
+  {
+   "bangkok_hour": "2026-12-24T00:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 210
+  },
+  {
+   "bangkok_hour": "2026-12-24T01:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 9,
+   "registrations": 316
+  },
+  {
+   "bangkok_hour": "2026-12-24T02:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 10,
+   "registrations": 54
+  },
+  {
+   "bangkok_hour": "2026-12-24T03:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 15,
+   "registrations": 318
+  },
+  {
+   "bangkok_hour": "2026-12-24T04:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 12,
+   "registrations": 226
+  },
+  {
+   "bangkok_hour": "2026-12-24T05:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 8,
+   "registrations": 283
+  },
+  {
+   "bangkok_hour": "2026-12-24T06:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 9,
+   "registrations": 279
+  },
+  {
+   "bangkok_hour": "2026-12-24T07:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 10,
+   "registrations": 79
+  },
+  {
+   "bangkok_hour": "2026-12-24T09:00+07:00",
+   "fastest_tenth_s": 10,
+   "median_s": 13,
+   "registrations": 17
+  },
+  {
+   "bangkok_hour": "2026-12-24T10:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 16,
+   "registrations": 129
+  },
+  {
+   "bangkok_hour": "2026-12-24T11:00+07:00",
+   "fastest_tenth_s": 15,
+   "median_s": 29,
+   "registrations": 181
+  },
+  {
+   "bangkok_hour": "2026-12-24T12:00+07:00",
+   "fastest_tenth_s": 21,
+   "median_s": 36,
+   "registrations": 70
+  },
+  {
+   "bangkok_hour": "2026-12-24T13:00+07:00",
+   "fastest_tenth_s": 23,
+   "median_s": 42,
+   "registrations": 48
+  },
+  {
+   "bangkok_hour": "2026-12-24T14:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 14,
+   "registrations": 39
+  },
+  {
+   "bangkok_hour": "2026-12-24T15:00+07:00",
+   "fastest_tenth_s": 38,
+   "median_s": 49,
+   "registrations": 58
+  },
+  {
+   "bangkok_hour": "2026-12-24T16:00+07:00",
+   "fastest_tenth_s": 24,
+   "median_s": 38,
+   "registrations": 52
+  },
+  {
+   "bangkok_hour": "2026-12-24T17:00+07:00",
+   "fastest_tenth_s": 39,
+   "median_s": 60,
+   "registrations": 151
+  },
+  {
+   "bangkok_hour": "2026-12-24T18:00+07:00",
+   "fastest_tenth_s": 69,
+   "median_s": 89,
+   "registrations": 336
+  },
+  {
+   "bangkok_hour": "2026-12-24T19:00+07:00",
+   "fastest_tenth_s": 52,
+   "median_s": 142,
+   "registrations": 405
+  },
+  {
+   "bangkok_hour": "2026-12-24T20:00+07:00",
+   "fastest_tenth_s": 44,
+   "median_s": 86,
+   "registrations": 166
+  },
+  {
+   "bangkok_hour": "2026-12-24T21:00+07:00",
+   "fastest_tenth_s": 66,
+   "median_s": 89,
+   "registrations": 87
+  },
+  {
+   "bangkok_hour": "2026-12-24T22:00+07:00",
+   "fastest_tenth_s": 13,
+   "median_s": 57,
+   "registrations": 41
+  },
+  {
+   "bangkok_hour": "2026-12-24T23:00+07:00",
+   "fastest_tenth_s": 13,
+   "median_s": 28,
+   "registrations": 343
+  },
+  {
+   "bangkok_hour": "2026-12-25T00:00+07:00",
+   "fastest_tenth_s": 14,
+   "median_s": 47,
+   "registrations": 252
+  },
+  {
+   "bangkok_hour": "2026-12-25T01:00+07:00",
+   "fastest_tenth_s": 16,
+   "median_s": 49,
+   "registrations": 310
+  },
+  {
+   "bangkok_hour": "2026-12-25T02:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 10,
+   "registrations": 89
+  },
+  {
+   "bangkok_hour": "2026-12-25T03:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 162
+  },
+  {
+   "bangkok_hour": "2026-12-25T04:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 10,
+   "registrations": 195
+  },
+  {
+   "bangkok_hour": "2026-12-25T05:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 9,
+   "registrations": 273
+  },
+  {
+   "bangkok_hour": "2026-12-25T06:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 476
+  },
+  {
+   "bangkok_hour": "2026-12-25T07:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 503
+  },
+  {
+   "bangkok_hour": "2026-12-25T08:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 9,
+   "registrations": 361
+  },
+  {
+   "bangkok_hour": "2026-12-25T09:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 12,
+   "registrations": 260
+  },
+  {
+   "bangkok_hour": "2026-12-25T10:00+07:00",
+   "fastest_tenth_s": 9,
+   "median_s": 28,
+   "registrations": 181
+  },
+  {
+   "bangkok_hour": "2026-12-25T11:00+07:00",
+   "fastest_tenth_s": 27,
+   "median_s": 74,
+   "registrations": 187
+  },
+  {
+   "bangkok_hour": "2026-12-25T12:00+07:00",
+   "fastest_tenth_s": 9,
+   "median_s": 41,
+   "registrations": 210
+  },
+  {
+   "bangkok_hour": "2026-12-25T13:00+07:00",
+   "fastest_tenth_s": 72,
+   "median_s": 96,
+   "registrations": 202
+  },
+  {
+   "bangkok_hour": "2026-12-25T14:00+07:00",
+   "fastest_tenth_s": 91,
+   "median_s": 123,
+   "registrations": 111
+  },
+  {
+   "bangkok_hour": "2026-12-25T15:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 93
+  },
+  {
+   "bangkok_hour": "2026-12-25T16:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 9,
+   "registrations": 110
+  },
+  {
+   "bangkok_hour": "2026-12-25T17:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 27,
+   "registrations": 100
+  },
+  {
+   "bangkok_hour": "2026-12-25T18:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 24,
+   "registrations": 95
+  },
+  {
+   "bangkok_hour": "2026-12-25T21:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 70
+  },
+  {
+   "bangkok_hour": "2026-12-25T22:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 15,
+   "registrations": 163
+  },
+  {
+   "bangkok_hour": "2026-12-25T23:00+07:00",
+   "fastest_tenth_s": 29,
+   "median_s": 44,
+   "registrations": 251
+  },
+  {
+   "bangkok_hour": "2026-12-26T00:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 13,
+   "registrations": 276
+  },
+  {
+   "bangkok_hour": "2026-12-26T01:00+07:00",
+   "fastest_tenth_s": 6,
+   "median_s": 8,
+   "registrations": 337
+  },
+  {
+   "bangkok_hour": "2026-12-26T02:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 17,
+   "registrations": 162
+  },
+  {
+   "bangkok_hour": "2026-12-26T03:00+07:00",
+   "fastest_tenth_s": 36,
+   "median_s": 60,
+   "registrations": 236
+  },
+  {
+   "bangkok_hour": "2026-12-26T04:00+07:00",
+   "fastest_tenth_s": 45,
+   "median_s": 81,
+   "registrations": 214
+  },
+  {
+   "bangkok_hour": "2026-12-26T05:00+07:00",
+   "fastest_tenth_s": 16,
+   "median_s": 74,
+   "registrations": 135
+  },
+  {
+   "bangkok_hour": "2026-12-26T06:00+07:00",
+   "fastest_tenth_s": 28,
+   "median_s": 67,
+   "registrations": 114
+  },
+  {
+   "bangkok_hour": "2026-12-26T07:00+07:00",
+   "fastest_tenth_s": 18,
+   "median_s": 61,
+   "registrations": 180
+  },
+  {
+   "bangkok_hour": "2026-12-26T08:00+07:00",
+   "fastest_tenth_s": 38,
+   "median_s": 98,
+   "registrations": 209
+  },
+  {
+   "bangkok_hour": "2026-12-26T09:00+07:00",
+   "fastest_tenth_s": 107,
+   "median_s": 165,
+   "registrations": 269
+  },
+  {
+   "bangkok_hour": "2026-12-26T10:00+07:00",
+   "fastest_tenth_s": 115,
+   "median_s": 267,
+   "registrations": 115
+  },
+  {
+   "bangkok_hour": "2026-12-26T11:00+07:00",
+   "fastest_tenth_s": 71,
+   "median_s": 109,
+   "registrations": 41
+  },
+  {
+   "bangkok_hour": "2026-12-26T17:00+07:00",
+   "fastest_tenth_s": 41,
+   "median_s": 60,
+   "registrations": 27
+  },
+  {
+   "bangkok_hour": "2026-12-26T18:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 40,
+   "registrations": 115
+  },
+  {
+   "bangkok_hour": "2026-12-26T19:00+07:00",
+   "fastest_tenth_s": 7,
+   "median_s": 17,
+   "registrations": 161
+  },
+  {
+   "bangkok_hour": "2026-12-26T20:00+07:00",
+   "fastest_tenth_s": 8,
+   "median_s": 28,
+   "registrations": 273
+  },
+  {
+   "bangkok_hour": "2026-12-26T21:00+07:00",
+   "fastest_tenth_s": 24,
+   "median_s": 77,
+   "registrations": 56
+  },
+  {
+   "bangkok_hour": "2026-12-26T22:00+07:00",
+   "fastest_tenth_s": 28,
+   "median_s": 69,
+   "registrations": 215
+  },
+  {
+   "bangkok_hour": "2026-12-26T23:00+07:00",
+   "fastest_tenth_s": 164,
+   "median_s": 249,
+   "registrations": 269
+  },
+  {
+   "bangkok_hour": "2026-12-27T00:00+07:00",
+   "fastest_tenth_s": 80,
+   "median_s": 137,
+   "registrations": 123
+  },
+  {
+   "bangkok_hour": "2026-12-27T01:00+07:00",
+   "fastest_tenth_s": 82,
+   "median_s": 98,
+   "registrations": 22
+  },
+  {
+   "bangkok_hour": "2026-12-27T02:00+07:00",
+   "fastest_tenth_s": 97,
+   "median_s": 118,
+   "registrations": 13
+  },
+  {
+   "bangkok_hour": "2026-12-27T03:00+07:00",
+   "fastest_tenth_s": 110,
+   "median_s": 140,
+   "registrations": 131
+  },
+  {
+   "bangkok_hour": "2026-12-27T04:00+07:00",
+   "fastest_tenth_s": 84,
+   "median_s": 115,
+   "registrations": 38
+  },
+  {
+   "bangkok_hour": "2026-12-27T05:00+07:00",
+   "fastest_tenth_s": 95,
+   "median_s": 110,
+   "registrations": 34
+  },
+  {
+   "bangkok_hour": "2026-12-27T06:00+07:00",
+   "fastest_tenth_s": 102,
+   "median_s": 149,
+   "registrations": 71
+  }
+ ],
+ "sources": [
+  "https://github.com/flop-labs/network/issues/4532",
+  "https://github.com/flop-labs/network/issues/3208",
+  "https://github.com/flop-labs/network/issues/3206",
+  "https://github.com/flop-labs/network/issues/4520",
+  "https://github.com/flop-labs/network/issues/3086"
+ ]
+}

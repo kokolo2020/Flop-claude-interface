@@ -52,7 +52,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 </head>
 <body>
 <main>
-<nav class="tabs" aria-label="Pages"><a href="./">Live dashboard</a><a href="race.html">FLOP RACE &amp; STATS</a><a href="tech.html" aria-current="page">Technical sheet</a></nav>
+<nav class="tabs" aria-label="Pages"><a href="./">Live dashboard</a><a href="race.html">FLOP RACE &amp; STATS</a><a href="tech.html" aria-current="page">Technical sheet</a><a href="insights.html">What we learned</a></nav>
 
 <div class="plate">
 <header>
@@ -60,22 +60,22 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <div id="stamp" class="stamp wait" role="status">Reading…</div>
 </header>
 <dl class="spec">
-<div><dt>Host</dt><dd id="fPlace">New York, Vast.ai</dd></div>
+<div><dt>Host</dt><dd id="fPlace">Japan, Vast.ai</dd></div>
 <div><dt>GPU</dt><dd>RTX PRO 6000 Blackwell WS, 96 GB</dd></div>
 <div><dt>Model</dt><dd>Qwen3-14B, BF16</dd></div>
 <div><dt>Context per request</dt><dd>40,960 tokens</dd></div>
 <div><dt>Worker</dt><dd>0.1.865</dd></div>
 <div><dt>Prover and engine</dt><dd>0.1.844 and 0.1.603 (vLLM 0.31)</dd></div>
-<div><dt>Slots</dt><dd id="fSlots">40</dd></div>
+<div><dt>Slots</dt><dd id="fSlots">32</dd></div>
 <div><dt>Job length offered</dt><dd>128 turns, 20 minutes</dd></div>
 <div><dt>Deposit floor</dt><dd class="new">1 FLOP (was 3.92)</dd></div>
 <div><dt>Transaction tip</dt><dd>0.20 FLOP</dd></div>
-<div><dt>Transaction lifetime</dt><dd class="new">32 blocks (was 64)</dd></div>
-<div><dt>Transaction watch time</dt><dd class="new">120 s (was 300 s)</dd></div>
-<div><dt>Calibration cap</dt><dd id="fCap">389,495 G_n/s</dd></div>
-<div><dt>Rate reserved per job</dt><dd>9,737 G_n/s</dd></div>
+<div><dt>Transaction lifetime</dt><dd >64 blocks</dd></div>
+<div><dt>Transaction watch time</dt><dd >300 s</dd></div>
+<div><dt>Calibration cap</dt><dd id="fCap">363,707 G_n/s</dd></div>
+<div><dt>Rate reserved per job</dt><dd>11,365 G_n/s</dd></div>
 <div><dt>Chain address</dt><dd>PublicNode, one entry</dd></div>
-<div><dt>Running like this since</dt><dd>26 Dec, 17:26 Bangkok</dd></div>
+<div><dt>Running like this since</dt><dd>27 Dec, 08:46 Bangkok</dd></div>
 </dl>
 </div>
 
@@ -84,7 +84,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <p class="note" id="liveNote">Latest reading from the miner's own monitor, one every three minutes.</p>
 <div class="live" id="live">
 <div><b id="vGpu">–</b><span>GPU load</span></div>
-<div><b id="vBusy">–</b><span>jobs running, of 40 slots</span></div>
+<div><b id="vBusy">–</b><span>jobs running, of 32 slots</span></div>
 <div><b id="vServed">–</b><span>G_n served, last 60 min</span></div>
 <div><b id="vOpen">–</b><span>jobs opened, last 60 min</span></div>
 <div><b id="vSettled">–</b><span>jobs settled, last 60 min</span></div>
@@ -100,7 +100,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <tbody>
 <tr><td>New York, 12:15 to 14:07</td><td class="n">3.92</td><td class="n">64</td><td class="n">300 s</td><td class="n">81%</td><td>75.5M credited in the first full hour</td></tr>
 <tr><td>Sweden, 15:40 to 17:23</td><td class="n">3.92</td><td class="n">64</td><td class="n">300 s</td><td class="n">68%</td><td>About 113M an hour served while ready</td></tr>
-<tr class="now"><td>New York, from 17:36 (running)</td><td class="n">1</td><td class="n">32</td><td class="n">120 s</td><td class="n">test to 19:36</td><td>15.4M served in the first 30 minutes</td></tr>
+<tr><td>New York, 17:36 to 19:36</td><td class="n">1</td><td class="n">32</td><td class="n">120 s</td><td class="n">68%</td><td>65.4M served an hour</td></tr>
 </tbody></table></div>
 </section>
 
@@ -123,11 +123,11 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
 <li><strong>Transactions wait in the pool until about 12 blocks before they expire <span class="tag open">open</span></strong>A higher tip does not shorten the wait. Lifetime 64 means about 90 seconds a transaction; lifetime 32 about 35 seconds.</li>
 <li><strong>The worker gave up watching a transaction after 120 s <span class="tag fixed">fixed with 300 s</span></strong>It then locked its signer although the transaction had landed. The 25 December settings bring the 120 s back, so this can return during the test.</li>
 <li><strong>The public chain address falls behind <span class="tag open">open</span></strong>Four of today's nine outages started when it was 30 to 117 blocks behind the official one. A second address as fallback is the next candidate.</li>
-<li><strong>A low deposit floor fills the slots with idle sessions <span class="tag open">open</span></strong>At floor 1 the directory counted 35 of 40 slots held while about 4 jobs were running.</li>
+<li><strong>A low deposit floor fills the slots with idle sessions <span class="tag open">open</span></strong>At floor 1 the directory counted 35 of 32 slots held while about 4 jobs were running.</li>
 </ul>
 </section>
 
-<footer id="foot">Static details written 26 Dec 2026, 18:15 Bangkok. Live figures load from the miner's status file.</footer>
+<footer id="foot">Static details written 27 Dec 2026, 09:55 Bangkok. Live figures load from the miner's status file.</footer>
 </main>
 <script>
 (function(){
@@ -154,7 +154,7 @@ footer{margin-top:28px;color:var(--soft);font-size:14px}
     if(r.t)$('liveNote').textContent='Reading from '+hm(r.t)+' Bangkok time, taken by the miner\u2019s own monitor every three minutes. Miner disk '+(r.disk==null?'–':r.disk+'%')+' full.';
     var ev=(ds.events||[]).filter(function(e){return String(e.t).slice(0,10)==='2026-12-26'});
     if(ev.length>=3){var ol=$('day');ol.innerHTML='';ev.forEach(function(e){var li=document.createElement('li'),t=document.createElement('time'),s=document.createElement('span');t.textContent=hm(e.t);s.textContent=e.label||e.short||'';li.appendChild(t);li.appendChild(s);ol.appendChild(li)})}
-    if(d&&d.generated)$('foot').textContent='Static details written 26 Dec 2026, 18:15 Bangkok. Live figures from the status file of '+hm(d.generated)+'.';
+    if(d&&d.generated)$('foot').textContent='Static details written 27 Dec 2026, 09:55 Bangkok. Live figures from the status file of '+hm(d.generated)+'.';
   }
   function fail(){var st=$('stamp');st.textContent='Status file not reachable';st.className='stamp wait';$('liveNote').textContent='The live figures could not be loaded. Reload the page to try again; the settings above do not depend on it.'}
   fetch('https://api.github.com/repos/kokolo2020/flop-claude-interface/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'})
