@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T13:10:00+07:00",
+ "updated": "2026-12-28T13:20:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -514,7 +514,7 @@
    "hours": 1.7,
    "ready": null,
    "opened": 8,
-   "paid": 4,
+   "paid": 6,
    "served": null,
    "flop": null,
    "reg": null
