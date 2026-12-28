@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T15:44:00+07:00",
+ "updated": "2026-12-28T17:10:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -590,11 +590,11 @@
    "deposit": 1,
    "turns": 128,
    "window": 3600,
-   "change": "New York's terms; 3 of 4 registrations missed; more payments may still follow",
+   "change": "New York's terms: 1 FLOP, 128 turns really published; 3 of 4 registrations missed",
    "hours": 0.8,
    "ready": null,
    "opened": 15,
-   "paid": 2,
+   "paid": 6,
    "served": 84,
    "flop": null,
    "reg": null
