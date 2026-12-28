@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T13:20:00+07:00",
+ "updated": "2026-12-28T14:00:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -21,17 +21,17 @@
   },
   {
    "miner": 2,
-   "start": "2026-12-28T13:00:37+07:00",
+   "start": "2026-12-28T13:49:50+07:00",
    "end": null,
-   "wstart": "2026-12-28T06:00:37Z",
+   "wstart": "2026-12-28T06:49:50Z",
    "place": "Texas",
    "card": "RTX 4090 48 GB",
    "model": "Qwen3-8B",
-   "slots": 4,
+   "slots": 16,
    "deposit": 1,
    "turns": 128,
    "window": 3600,
-   "change": "Official manual setup: 8B, 4 slots",
+   "change": "8B, slots 4 to 16",
    "worker": "0.1.885, unmodified",
    "cap": 165271,
    "price": 0.633,
@@ -516,6 +516,26 @@
    "opened": 8,
    "paid": 6,
    "served": null,
+   "flop": null,
+   "reg": null
+  },
+  {
+   "miner": 2,
+   "start": "2026-12-28T13:00:37+07:00",
+   "end": "2026-12-28T13:49:49+07:00",
+   "place": "Texas",
+   "card": "RTX 4090 48 GB",
+   "model": "Qwen3-8B",
+   "slots": 4,
+   "deposit": 1,
+   "turns": 128,
+   "window": 3600,
+   "change": "Manual setup, 4 slots: too few, 72 of 80 buyer requests refused",
+   "hours": 0.8,
+   "ready": null,
+   "opened": 1,
+   "paid": 1,
+   "served": 1.8,
    "flop": null,
    "reg": null
   }
