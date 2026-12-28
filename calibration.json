@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T14:48:00+07:00",
+ "updated": "2026-12-28T15:44:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -21,9 +21,9 @@
   },
   {
    "miner": 2,
-   "start": "2026-12-28T14:43:57+07:00",
+   "start": "2026-12-28T15:34:17+07:00",
    "end": null,
-   "wstart": "2026-12-28T07:43:57Z",
+   "wstart": "2026-12-28T08:34:17Z",
    "place": "Texas",
    "card": "RTX 4090 48 GB",
    "model": "Qwen3-14B",
@@ -31,8 +31,8 @@
    "deposit": 1,
    "turns": 128,
    "window": 3600,
-   "change": "New York's terms: 1 FLOP, 128 turns really published",
-   "worker": "0.1.885 + New York fixes and fee rule, stops at 1,000 FLOP",
+   "change": "Registrations sent in batches of up to 8",
+   "worker": "0.1.885 + New York fixes and fee rule + batching, stops at 1,000 FLOP",
    "cap": 165271,
    "price": 0.633,
    "address": "5GgLDa6vepdYv7hePYdMhpyZtXoHC6Jb8uTdM9zGm88HzMM8"
@@ -576,6 +576,26 @@
    "opened": 0,
    "paid": 0,
    "served": 0,
+   "flop": null,
+   "reg": null
+  },
+  {
+   "miner": 2,
+   "start": "2026-12-28T14:43:57+07:00",
+   "end": "2026-12-28T15:34:16+07:00",
+   "place": "Texas",
+   "card": "RTX 4090 48 GB",
+   "model": "Qwen3-14B",
+   "slots": 16,
+   "deposit": 1,
+   "turns": 128,
+   "window": 3600,
+   "change": "New York's terms; 3 of 4 registrations missed; more payments may still follow",
+   "hours": 0.8,
+   "ready": null,
+   "opened": 15,
+   "paid": 2,
+   "served": 84,
    "flop": null,
    "reg": null
   }
