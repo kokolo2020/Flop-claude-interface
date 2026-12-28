@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T12:40:00+07:00",
+ "updated": "2026-12-28T13:10:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -21,18 +21,18 @@
   },
   {
    "miner": 2,
-   "start": "2026-12-28T11:17:47+07:00",
+   "start": "2026-12-28T13:00:37+07:00",
    "end": null,
-   "wstart": "2026-12-28T05:11:04Z",
+   "wstart": "2026-12-28T06:00:37Z",
    "place": "Texas",
    "card": "RTX 4090 48 GB",
-   "model": "Qwen3-14B",
-   "slots": 16,
+   "model": "Qwen3-8B",
+   "slots": 4,
    "deposit": 1,
    "turns": 128,
    "window": 3600,
-   "change": "New card, payment window 3,600 blocks",
-   "worker": "0.1.891, unchanged",
+   "change": "Official manual setup: 8B, 4 slots",
+   "worker": "0.1.885, unmodified",
    "cap": 165271,
    "price": 0.633,
    "address": "5GgLDa6vepdYv7hePYdMhpyZtXoHC6Jb8uTdM9zGm88HzMM8"
@@ -498,6 +498,26 @@
    "served": 73.6,
    "flop": null,
    "reg": 34
+  },
+  {
+   "miner": 2,
+   "start": "2026-12-28T11:17:47+07:00",
+   "end": "2026-12-28T12:59:02+07:00",
+   "place": "Texas",
+   "card": "RTX 4090 48 GB",
+   "model": "Qwen3-14B",
+   "slots": 16,
+   "deposit": 1,
+   "turns": 128,
+   "window": 3600,
+   "change": "New card, payment window 3,600 blocks",
+   "hours": 1.7,
+   "ready": null,
+   "opened": 8,
+   "paid": 4,
+   "served": null,
+   "flop": null,
+   "reg": null
   }
  ],
  "cards": [
