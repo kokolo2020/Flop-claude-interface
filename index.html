@@ -1,823 +1,91 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FLOP miner live</title><meta name="description" content="Read-only live status of a FLOP testnet miner"><meta name="robots" content="noindex">
+<title>FLOP calibration record</title>
 <style>
-#dash-root{--dash-gutter:0}
-.fx{--fx-bg:#0a0f1e;--fx-panel:#121a2f;--fx-panel2:#0e1527;--fx-line:#243152;--fx-fg:#e9eefc;--fx-mut:#93a2c6;--fx-acc:#38bdf8;--fx-ok:#34d399;--fx-warn:#fbbf24;--fx-bad:#f87171;--fx-nor:#7c9cf5;
- font-family:var(--font-anthropic-sans);color:var(--fx-fg);background:var(--fx-bg);max-width:1120px;margin:0 auto;padding:18px;border-radius:16px;font-size:var(--cds-font-size-body);line-height:1.4}
-.fx *{box-sizing:border-box}
-.fx h1{font-size:22px;font-weight:700;margin:0;letter-spacing:.01em;color:var(--fx-fg)}
-.fx .fx-sub{margin:2px 0 14px;color:var(--fx-mut);font-size:13px}
-.fx h2{font-size:15px;font-weight:650;margin:0 0 2px;color:var(--fx-fg)}
-.fx .fx-note{color:var(--fx-mut);font-size:12.5px;margin:0 0 10px}
-.fx .fx-card{background:var(--fx-panel);border:1px solid var(--fx-line);border-radius:14px;padding:16px;min-width:0;margin-bottom:12px}
-.fx .fx-status{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid var(--fx-line);background:var(--fx-panel)}
-.fx .fx-status.fx-ok{border-color:rgba(52,211,153,.55);background:linear-gradient(120deg,rgba(52,211,153,.16),rgba(18,26,47,.9) 60%)}
-.fx .fx-status.fx-warn{border-color:rgba(251,191,36,.6);background:linear-gradient(120deg,rgba(251,191,36,.16),rgba(18,26,47,.9) 60%)}
-.fx .fx-status.fx-bad{border-color:rgba(248,113,113,.65);background:linear-gradient(120deg,rgba(248,113,113,.2),rgba(18,26,47,.9) 60%)}
-.fx .fx-lamp{flex:none;width:16px;height:16px;border-radius:50%;background:var(--fx-mut)}
-.fx .fx-ok .fx-lamp{background:var(--fx-ok);box-shadow:0 0 0 5px rgba(52,211,153,.18)}
-.fx .fx-warn .fx-lamp{background:var(--fx-warn);box-shadow:0 0 0 5px rgba(251,191,36,.18)}
-.fx .fx-bad .fx-lamp{background:var(--fx-bad);box-shadow:0 0 0 5px rgba(248,113,113,.2)}
-.fx .fx-state{font-size:26px;font-weight:750;line-height:1.15;min-height:30px;min-width:120px}
-.fx .fx-statline{margin:3px 0 0;color:var(--fx-mut);font-size:13px}
-.fx .fx-statline b{color:var(--fx-fg);font-weight:650}
-.fx .fx-old{color:var(--fx-warn)}
-.fx .fx-take{margin:0 0 14px;font-size:14.5px;color:#cfd9f3}
-.fx .fx-take b{color:var(--fx-fg);font-weight:700}
-.fx .fx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
-.fx .fx-tile{background:var(--fx-panel);border:1px solid var(--fx-line);border-radius:14px;padding:13px 14px;min-width:0}
-.fx .fx-lab{color:var(--fx-mut);font-size:12px}
-.fx .fx-big{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 2px;white-space:nowrap;min-height:34px;color:var(--fx-fg)}
-.fx .fx-big.fx-c-ok{color:var(--fx-ok)} .fx .fx-big.fx-c-warn{color:var(--fx-warn)} .fx .fx-big.fx-c-bad{color:var(--fx-bad)} .fx .fx-big.fx-c-acc{color:var(--fx-acc)}
-.fx .fx-small{color:var(--fx-mut);font-size:12px}
-.fx .fx-small b{color:#cfd9f3;font-weight:600}
-.fx .fx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
-.fx .fx-rel{position:relative}
-.fx .fx-chart{min-height:240px;width:100%}
-.fx .fx-map{min-height:150px;width:100%;margin-top:10px}
-.fx svg{display:block;overflow:visible}
-.fx svg text{font-family:var(--font-anthropic-sans);font-size:11px;fill:var(--fx-mut)}
-.fx .fx-tip{position:absolute;pointer-events:none;background:#0b1326;border:1px solid #3a4c7a;color:var(--fx-fg);padding:5px 9px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.fx .fx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--fx-mut)}
-.fx .fx-legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.fx .fx-legend i.fx-band{height:10px;border-radius:2px}
-.fx .fx-setup{padding:10px 0;border-top:1px solid var(--fx-line)}
-.fx .fx-setup:first-child{border-top:0;padding-top:2px}
-.fx .fx-setup-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:13px}
-.fx .fx-setup-name{font-weight:650}
-.fx .fx-setup-time{color:var(--fx-mut);font-size:12px}
-.fx .fx-bar{height:10px;border-radius:6px;background:rgba(124,156,245,.14);overflow:hidden;margin:7px 0 6px}
-.fx .fx-bar>i{display:block;height:100%;width:0;border-radius:6px;background:var(--fx-acc)}
-.fx .fx-setup-nums{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--fx-mut)}
-.fx .fx-setup-nums b{color:var(--fx-fg);font-weight:700;font-variant-numeric:tabular-nums}
-.fx .fx-live{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:650;color:#06281d;background:var(--fx-ok)}
-.fx ul.fx-list,.fx ol.fx-list{list-style:none;margin:0;padding:0}
-.fx .fx-todo-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--fx-line)}
-.fx .fx-todo-item:first-child{border-top:0;padding-top:2px}
-.fx .fx-tag{flex:none;align-self:flex-start;min-width:46px;text-align:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(147,162,198,.18);color:var(--fx-mut)}
-.fx .fx-tag.fx-you{background:var(--fx-warn);color:#2b1d00}
-.fx .fx-todo-item b{display:block;font-weight:650}
-.fx .fx-todo-item span.fx-d{display:block;color:var(--fx-mut);font-size:12.5px;margin-top:1px}
-.fx .fx-row{display:flex;align-items:baseline;gap:9px;padding:8px 0;border-top:1px solid var(--fx-line);font-size:13.5px}
-.fx .fx-row:first-child{border-top:0;padding-top:2px}
-.fx .fx-led{flex:none;width:9px;height:9px;border-radius:50%;background:var(--fx-mut);align-self:center}
-.fx .fx-row.fx-ok .fx-led{background:var(--fx-ok)} .fx .fx-row.fx-warn .fx-led{background:var(--fx-warn)} .fx .fx-row.fx-bad .fx-led{background:var(--fx-bad)}
-.fx .fx-k{flex:1 1 auto;color:#cfd9f3;min-width:0}
-.fx .fx-k small{display:block;color:var(--fx-mut);font-size:12px}
-.fx .fx-v{flex:none;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
-.fx .fx-row.fx-warn .fx-v{color:var(--fx-warn)} .fx .fx-row.fx-bad .fx-v{color:var(--fx-bad)}
-.fx .fx-scroll{overflow-x:auto}
-.fx table.fx-table{width:100%;border-collapse:collapse;font-size:13px}
-.fx .fx-table th{text-align:left;color:var(--fx-mut);font-weight:500;font-size:12px;padding:4px 8px 6px 0;border-bottom:1px solid var(--fx-line)}
-.fx .fx-table td{padding:7px 8px 7px 0;border-bottom:1px solid var(--fx-line);vertical-align:top}
-.fx .fx-table td.fx-num,.fx .fx-table th.fx-num{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fx .fx-table td small{display:block;color:var(--fx-mut);font-size:12px}
-.fx .fx-time-item{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--fx-line);font-size:13.5px}
-.fx .fx-time-item:first-child{border-top:0;padding-top:2px}
-.fx .fx-time-item time{flex:none;width:44px;color:var(--fx-acc);font-weight:650;font-variant-numeric:tabular-nums}
-.fx .fx-time-item.fx-jam time{color:var(--fx-bad)}
-.fx .fx-foot{color:var(--fx-mut);font-size:12px;margin:4px 2px 0}
-.fx .fx-err{color:var(--fx-bad);font-size:13px}
+:root{--bg:#f3f5f7;--card:#fff;--ink:#16202b;--mut:#566473;--line:#d5dce3;--bar:#1f6f8b;--track:#e4eaef;--ok:#1b7a3d;--warn:#94600a;--bad:#b3261e;--live:#e6f1f5}
+@media(prefers-color-scheme:dark){:root{--bg:#11181f;--card:#1a232c;--ink:#e8edf2;--mut:#a3b0bd;--line:#33404c;--bar:#5fb0cc;--track:#2a3641;--ok:#6fcf8e;--warn:#e6b35a;--bad:#ff9189;--live:#1d303a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:18px}nav a{color:var(--bar)}nav a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px}h2{font-size:20px;margin:36px 0 4px}p{margin:0 0 12px;max-width:75ch}.mut{color:var(--mut)}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}tr:last-child>*{border-bottom:0}
+thead th{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap}td.n,th.n{text-align:right;white-space:nowrap}
+#now th[scope=row]{color:var(--mut);font-weight:500;width:34%}#tests{min-width:1080px}#tests td{font-size:15px;padding:8px}#tests th{padding:8px}#tests td:nth-child(2){white-space:nowrap}#cards td:first-child,#cards td:nth-child(3){white-space:nowrap}#cards{min-width:860px}
+tr.live{background:var(--live)}.sub{display:block;color:var(--mut);font-size:14px}
+.bar{display:block;height:8px;width:96px;background:var(--track);border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bar)}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+ol{padding-left:22px;margin:8px 0 0;max-width:82ch}li{margin-bottom:10px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+</style></head><body><main>
+<nav><a href="./" aria-current="page">Calibration record</a><a href="race.html">Race</a><a href="insights.html">What we learned</a></nav>
+<h1>Calibration record</h1>
+<p class="mut" id="upd">Loading…</p>
 
-:root{--font-anthropic-sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--cds-font-size-body:14px}
-html,body{margin:0;background:#05080f}
-body{padding:10px}
-.dash-skeleton{color:transparent!important;background:rgba(147,162,198,.14);border-radius:6px}
-.fx .fx-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px;margin-bottom:2px}
-.fx .fx-eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--fx-acc);margin-bottom:2px}
-.fx .fx-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.fx .fx-upd{font-size:12px;color:var(--fx-mut)}
-.fx .fx-upd.fx-bad{color:var(--fx-bad)}
-.fx .fx-btn{font:inherit;font-size:13.5px;font-weight:650;color:var(--fx-fg);background:#18223d;border:1px solid #3a4c7a;border-radius:10px;padding:8px 14px;cursor:pointer}
-.fx .fx-btn:hover{background:#1f2c4f}
-.fx .fx-btn:disabled{opacity:.6;cursor:default}
-.fx .fx-btn:focus-visible{outline:2px solid var(--fx-acc);outline-offset:2px}
-.fx .fx-livetag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:10px;font-weight:700;color:#06281d;background:var(--fx-ok)}
-.fx .fx-livetag:empty{display:none}
-.fx .fx-statline.fx-inside{font-size:12px;opacity:.85}
-.fx .fx-statline.fx-pay{font-size:14.5px}
-.fx .fx-count{color:var(--fx-acc);font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fx .fx-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
-@media (min-width:760px){.fx .fx-three{grid-template-columns:1fr 1fr}}
-.fx .fx-three .fx-row:first-of-type{border-top:1px solid var(--fx-line);padding-top:8px}
-.fx .fx-three .fx-big{margin-bottom:6px}
-.fx .fx-three .fx-v{color:var(--fx-fg)}
-.fx .fx-oldrow .fx-v{color:var(--fx-mut)}
-.fx .fx-tipbtns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
-.fx .fx-chip{font:inherit;font-size:13px;font-weight:650;color:var(--fx-fg);background:#18223d;border:1px solid #3a4c7a;border-radius:999px;padding:6px 12px;cursor:pointer;min-height:34px}
-.fx .fx-chip.fx-on{background:var(--fx-acc);color:#04202e;border-color:var(--fx-acc)}
-.fx .fx-chip:focus-visible{outline:2px solid var(--fx-acc);outline-offset:2px}
-@media (min-width:900px){.fx .fx-tiles{grid-template-columns:repeat(4,1fr)}}
-.fx .fx-per{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;font-weight:400;text-align:right}
-.fx .fx-per b{font-weight:700}
-.fx .fx-hist{margin:2px 0 8px;font-size:13px}
-.fx .fx-hrow{display:grid;grid-template-columns:1.25fr .8fr 1.35fr;gap:8px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--fx-line)}
-.fx .fx-hrow b{text-align:right;font-variant-numeric:tabular-nums;color:var(--fx-fg)}
-.fx .fx-hrow span:last-child{text-align:right;color:var(--fx-mut);font-size:12px}
-.fx .fx-hsum b{color:var(--fx-ok)}
-.fx .fx-hnext span:first-child,.fx .fx-hnext b{color:var(--fx-acc)}
-.fx .fx-watch{border-color:#2f5d86}
-.fx .fx-whead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px}
-.fx .fx-whead h2{font-size:18px}
-.fx .fx-wleft{font-size:13px;color:var(--fx-mut)} .fx .fx-wleft b{color:var(--fx-fg)}
-.fx .fx-wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px;margin:12px 0 14px}
-.fx .fx-wgrid .fx-big{font-size:24px;min-height:30px;margin:1px 0}
-.fx .fx-strip-lab{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--fx-mut);margin:12px 0 4px}
-.fx .fx-strip{min-height:42px;width:100%} .fx .fx-reg{min-height:150px;width:100%}
-.fx .fx-legend i.fx-b2{height:10px;width:10px;border-radius:2px}
-.fx .fx-time-item time{width:88px}
-.fx .fx-duo{border-color:#2f5d86}
-.fx .fx-duo table{width:100%;border-collapse:collapse;margin:10px 0 4px;table-layout:fixed}
-.fx .fx-duo th,.fx .fx-duo td{padding:8px 6px;border-top:1px solid var(--fx-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.fx .fx-duo thead th{border-top:0;font-size:15px}
-.fx .fx-duo thead small{display:block;font-weight:400;font-size:12px;color:var(--fx-mut)}
-.fx .fx-duo tbody th{font-weight:400;color:var(--fx-mut);font-size:13px;width:30%}
-.fx .fx-duo tbody td{font-weight:600}
-.fx .fx-steps{list-style:none;margin:6px 0 2px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.fx .fx-steps li{border:1px solid var(--fx-line);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--fx-mut)}
-.fx .fx-steps b{display:block;color:var(--fx-fg);font-size:14px}
-.fx .fx-steps li.done{border-color:#34d399}.fx .fx-steps li.now{border-color:#fbbf24}
-</style></head><body>
-<div id="dash-root">
-<div class="fx">
-<nav class="fx-tabs" aria-label="Pages" style="display:flex;gap:6px;margin:0 0 10px"><a href="./" aria-current="page" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;background:var(--fx-panel);color:var(--fx-fg);text-decoration:none;font-weight:600">Live dashboard</a><a href="race.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">FLOP RACE &amp; STATS</a><a href="tech.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">Technical sheet</a><a href="insights.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">What we learned</a><a href="climb.html" style="padding:6px 12px;border:1px solid var(--fx-line);border-radius:6px;color:var(--fx-acc);text-decoration:none;font-weight:600">The climb</a></nav><div class="fx-top"><div><div class="fx-eyebrow">FLOP TESTNET · READ ONLY</div><h1 id="title">FLOP miner</h1></div>
-<div class="fx-actions"><span class="fx-upd" id="fx-upd">loading…</span><button class="fx-btn" id="fx-refresh" type="button">Refresh now</button></div></div>
-<p class="fx-sub" id="subtitle">Miner 1 (1534) · <span data-draw="s_gpu" data-source="facts" data-field="gpu" data-row="0">—</span> · <span data-draw="s_place" data-source="facts" data-field="place" data-row="0">—</span> · <span data-draw="s_model" data-source="facts" data-field="model" data-row="0">—</span></p>
+<h2>Running now</h2>
+<div class="wrap"><table id="now"><thead><tr><th></th><th id="h1c">Miner 1</th><th id="h2c">Miner 2</th></tr></thead><tbody id="nowb"></tbody></table></div>
 
-<div class="fx-status" id="status" data-embeddable>
- <div class="fx-lamp"></div>
- <div>
-  <div class="fx-state dash-skeleton" data-draw="x_state"></div>
-  <p class="fx-statline" data-draw="x_live">—</p>
-  <p class="fx-statline fx-pay" data-draw="x_pay">—</p>
-  <p class="fx-statline fx-inside">On the machine: <b data-draw="st_busy" data-source="now" data-field="busy" data-row="0">—</b> of <b data-draw="st_slots" data-source="now" data-field="slots" data-row="0">—</b> job slots busy · checked <b data-draw="st_time" data-source="now" data-field="t" data-row="0">—</b> <span data-draw="st_age">—</span></p>
- </div>
-</div>
-<div class="fx-card fx-duo" id="two"><div class="fx-whead"><h2>Our two miners</h2><span class="fx-wleft" id="m_at">loading…</span></div>
- <p class="fx-note">Two separate wallets, each with its own stake, limit and payout. Limit, work and wallet come live from the chain; the rest from a check of both servers every 3 minutes.</p>
- <table><thead><tr><th scope="col"></th><th scope="col">Miner 1<small>New York, RTX PRO 6000, Qwen3-14B</small></th><th scope="col">Miner 2<small>Finland, RTX 5090, Qwen3-8B</small></th></tr></thead><tbody>
-  <tr><th scope="row">State</th><td id="m1_state">—</td><td id="m2_state">—</td></tr>
-  <tr><th scope="row">Calibrated limit, G_n per second</th><td id="m1_cap">—</td><td id="m2_cap">—</td></tr>
-  <tr><th scope="row">Time ready, this run</th><td id="m1_rdy">—</td><td id="m2_rdy">—</td></tr>
-  <tr><th scope="row">Jobs opened / settled, this run</th><td id="m1_jobs">—</td><td id="m2_jobs">—</td></tr>
-  <tr><th scope="row">Work served, this run</th><td id="m1_srv">—</td><td id="m2_srv">—</td></tr>
-  <tr><th scope="row">Work credited this payout period</th><td id="m1_gn">—</td><td id="m2_gn">—</td></tr>
-  <tr><th scope="row">Share of the network</th><td id="m1_sh">—</td><td id="m2_sh">—</td></tr>
-  <tr><th scope="row">Wallet, free FLOP</th><td id="m1_free">—</td><td id="m2_free">—</td></tr>
-  <tr><th scope="row">GPU load, heat, memory</th><td id="m1_gpu">—</td><td id="m2_gpu">—</td></tr>
-  <tr><th scope="row">Disk used</th><td id="m1_disk">—</td><td id="m2_disk">—</td></tr>
-  <tr><th scope="row">Server checked at</th><td id="m1_chk">—</td><td id="m2_chk">—</td></tr>
- </tbody></table>
- <div class="fx-strip-lab"><span>Miner 2, step by step</span></div>
- <ol class="fx-steps" id="m2_steps"></ol>
-</div>
-<div class="fx-card fx-watch" id="watch"><div class="fx-whead"><h2>Miner 1 in New York, current run</h2><span class="fx-wleft" data-draw="w_left">—</span></div>
- <p class="fx-note">Moved back from Japan on 27 Dec: Japan stopped at 15:53, New York started at 15:56. New here: each transaction now lives longer when the network confirms late, so fewer should expire before they land; some still do. Since 28 Dec 03:06: deposit 1 FLOP (before 3.92) and up to 12 retries for a missed registration, 32 slots. No changes for two days.</p>
- <div class="fx-bar"><i data-draw="w_bar"></i></div>
- <div class="fx-wgrid">
-  <div><div class="fx-lab">Time ready</div><div class="fx-big" data-draw="w_ready">—</div><div class="fx-small" data-draw="w_now">—</div></div>
-  <div><div class="fx-lab">Credited per hour, on chain</div><div class="fx-big" data-draw="w_cred">—</div><div class="fx-small" data-draw="w_credn">goal 100M G_n</div></div>
-  <div><div class="fx-lab">Served per hour (not all paid)</div><div class="fx-big" data-draw="w_serv">—</div><div class="fx-small">G_n, from the worker's own counter</div></div>
-  <div><div class="fx-lab">Jobs opened / settled</div><div class="fx-big" data-draw="w_jobs">—</div><div class="fx-small" data-draw="w_fail">—</div></div>
-  <div><div class="fx-lab">Registration wait, median</div><div class="fx-big" data-draw="w_reg">—</div><div class="fx-small" data-draw="w_regn">—</div></div>
-  <div><div class="fx-lab">Wallet use, FLOP per hour</div><div class="fx-big" data-draw="w_cost">—</div><div class="fx-small" data-draw="w_tx">—</div></div>
- </div>
- <div class="fx-strip-lab"><span>Ready or not, last 24 hours</span><span data-draw="w_r24">—</span></div>
- <div class="fx-strip fx-rel" data-draw="w_strip"></div>
- <div class="fx-legend"><span><i class="fx-b2" style="background:#34d399"></i>ready</span><span><i class="fx-b2" style="background:#f87171"></i>not ready</span><span><i class="fx-b2" style="background:#243152"></i>no reading (over 20 min)</span></div>
- <div class="fx-strip-lab"><span>Registration wait in seconds, rolling last hour. Under 10 is a good hour on the chain, over 40 is a slow one.</span></div>
- <div class="fx-reg fx-rel" data-draw="w_regc"></div>
- <div class="fx-legend"><span><i style="background:#38bdf8"></i>median</span><span><i style="background:#fbbf24"></i>fastest tenth</span></div>
-</div>
-<p class="fx-take" id="takeaway">In its current setup the miner is serving <b data-draw="tk_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1">—</b> G_n an hour, with <b data-draw="tk_set" data-source="phase_rates" data-field="settled" data-where="live=1">—</b> jobs settled and <b data-draw="tk_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1">—</b> failed settlements.</p>
+<h2>What to do next time</h2>
+<ol>
+<li><b>Try a 3.92 FLOP deposit again.</b> On the PRO 6000 with 128 turns, the middle run paid <span id="r392"></span> of its jobs at 3.92 FLOP and <span id="r1"></span> at 1 FLOP. The ranges overlap and other settings changed too, so test it before relying on it.</li>
+<li><b>Keep 128 turns.</b> Both 256-turn runs paid under 20% of jobs, and the miner was open only about a tenth of the time.</li>
+<li><b>Do not add slots to earn more.</b> 64 slots credited 48M G_n an hour, against 208M at 40.</li>
+<li><b>Check the payment window first when jobs are not paid.</b> Jobs took 30 to 40 minutes and our 1,200 blocks allowed about 38. The 3,600-block test is running now.</li>
+<li><b>Expect the same limit from the same card.</b> Seven PRO 6000 measurements gave 363,707 to 397,376 G_n a second. A move for a better limit is not worth the closed time.</li>
+<li><b>Before any move:</b> install the lock clearer on the new server, set aside the old measurement markers, copy the payment window setting, and update the buyer directories. Missing the lock clearer alone kept the 4090 closed for over 2 hours.</li>
+<li><b>Change one thing at a time</b> and let it run at least 4 hours. Several results below cannot be separated because two settings changed together.</li>
+</ol>
 
-<div class="fx-tiles" id="tiles">
- <div class="fx-tile" id="tile-gn" data-embeddable><div class="fx-lab">Work served since 23 Dec</div><div class="fx-big fx-c-acc dash-skeleton" data-draw="t_gn" data-source="now" data-field="today_gn" data-row="0"></div><div class="fx-small">G_n, all GPUs, paid or not</div></div>
- <div class="fx-tile" id="tile-settled" data-embeddable><div class="fx-lab">Jobs settled since 23 Dec</div><div class="fx-big dash-skeleton" data-draw="t_set" data-source="now" data-field="today_settled" data-row="0"></div><div class="fx-small">of <b data-draw="t_open" data-source="now" data-field="today_opened" data-row="0">—</b> opened · signed by both sides</div></div>
- <div class="fx-tile" id="tile-rate" data-embeddable><div class="fx-lab">G_n per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_rate" data-source="phase_rates" data-field="gn_per_h" data-where="live=1"></div><div class="fx-small">served; Japan did <b data-draw="t_rate_nor">—</b></div></div>
- <div class="fx-tile" id="tile-jobs" data-embeddable><div class="fx-lab">Jobs settled per hour now</div><div class="fx-big fx-c-ok dash-skeleton" data-draw="t_jobs" data-source="phase_rates" data-field="settled_per_h" data-where="live=1"></div><div class="fx-small">Japan did <b data-draw="t_jobs_nor">—</b></div></div>
- <div class="fx-tile" id="tile-fail" data-embeddable><div class="fx-lab">Failed settlements, current setup</div><div class="fx-big dash-skeleton" data-draw="t_fail" data-source="phase_rates" data-field="settle_failed" data-where="live=1"></div><div class="fx-small">Japan: <b data-draw="t_fail_before">—</b> in <b data-draw="t_fail_h">—</b> h</div></div>
- <div class="fx-tile" id="tile-vouchers"><div class="fx-lab">Vouchers, real count <span class="fx-livetag" data-draw="pv_tag"></span></div><div class="fx-big dash-skeleton" data-draw="pw_real"></div><div class="fx-bar"><i data-draw="b_v"></i></div><div class="fx-small">of <b data-draw="t_v_goal">—</b> · on the chain today <b data-draw="pw_old">—</b> (old count)</div></div>
- <div class="fx-tile" id="tile-wallet"><div class="fx-lab">Wallet, free FLOP <span class="fx-livetag" data-draw="lv_tag2"></span></div><div class="fx-big dash-skeleton" data-draw="lv_free"></div><div class="fx-small">block <b data-draw="lv_block">—</b> at <b data-draw="lv_at">—</b></div></div>
- <div class="fx-tile" id="tile-paid"><div class="fx-lab">Paid jobs on FLOPScan <span class="fx-livetag" data-draw="lv_tag3"></span></div><div class="fx-big dash-skeleton" data-draw="lv_paid"></div><div class="fx-small">of <b data-draw="lv_in">—</b> incoming since <b data-draw="lv_since">—</b> · <b data-draw="lv_open">—</b> open, <b data-draw="lv_disc">—</b> discarded</div></div>
-</div>
+<h2>Every test and its result</h2>
+<p class="mut">Newest first. Paid counts for finished runs include a few jobs left over from the run before. Buyer demand changes by the hour, so compare large differences only.</p>
+<div class="tools"><label>Sort by <select id="sort"><option value="start">Newest</option><option value="share">Share of jobs paid</option><option value="rate">Paid jobs per hour</option><option value="served">Work served per hour</option></select></label><button id="csv" type="button">Download CSV</button></div>
+<div class="wrap"><table id="tests"><thead><tr><th>What was tested</th><th>Jobs paid</th><th>Card and place</th><th class="n">Slots</th><th class="n">Deposit</th><th class="n">Turns</th><th class="n">Window</th><th class="n">Hours</th><th class="n">Open</th><th class="n">Paid / hour</th><th class="n">Served / hour</th><th class="n">Reg. landed</th><th class="n">Wallet / hour</th></tr></thead><tbody id="testb"></tbody></table></div>
+<p class="mut" style="margin-top:8px">Window is in blocks. Served is work answered, in million G_n, paid or not. Wallet is FLOP gained or lost per hour. Reg. landed is the share of registrations that reached the chain. A dash means it was not recorded.</p>
 
-<div class="fx-three">
- <div class="fx-card" id="vwallet"><h2>Voucher wallet</h2><p class="fx-note">What counts under the rules Flop has announced, next to what the chain shows today.</p>
-  <div class="fx-lab">Real vouchers, by the announced rules (estimate)</div>
-  <div class="fx-big fx-c-ok dash-skeleton" data-draw="pw_real"></div>
-  <div class="fx-row"><span class="fx-k">Block-reward vouchers, paid<small data-draw="pw_brn">—</small></span><span class="fx-v" data-draw="pw_br">—</span></div>
-  <div class="fx-row"><span class="fx-k">Earned so far this period<small>our share now (<span data-draw="pw_share">—</span>) × the part of the period that has passed · paid at the close</small></span><span class="fx-v" data-draw="pw_acc">—</span></div>
-  <div class="fx-row"><span class="fx-k">Inference vouchers, recounted<small><span data-draw="pw_gn">—</span> G_n settled × 0.000000017 (Flop's 9 Dec rule)</small></span><span class="fx-v" data-draw="pw_inf">—</span></div>
-  <div class="fx-row fx-oldrow"><span class="fx-k">On the chain today, old count<small>inference vouchers still at the old count (<span data-draw="pw_oldinf">—</span>); the recount is announced but not applied yet</small></span><span class="fx-v" data-draw="pw_old">—</span></div>
- </div>
- <div class="fx-card" id="payout"><h2>Next block-reward payout</h2><p class="fx-note">Every 86,400 blocks the miners split 6,220,800 FLOP, and the same number of vouchers, by settled work. Read from the chain every 30 seconds.</p>
-  <div class="fx-big fx-c-acc dash-skeleton" data-draw="pp_count"></div>
-  <div class="fx-small">about <b data-draw="pp_eta">—</b> · block <b data-draw="pp_next">—</b></div>
-  <div class="fx-row"><span class="fx-k">Earned so far this period<small>FLOP, and the same number of vouchers · <span data-draw="pp_frac">—</span> of the period has passed</small></span><span class="fx-v" data-draw="pp_now">—</span></div>
-  <div class="fx-row"><span class="fx-k">If our share stays as it is now<small>what the close would pay</small></span><span class="fx-v" data-draw="pp_ifnow">—</span></div>
-  <div class="fx-row"><span class="fx-k">By the close, at the recent pace<small>our pace and the network's over the last <span data-draw="pp_hmin">—</span> min</small></span><span class="fx-v" data-draw="pp_close">—</span></div>
-  <div class="fx-row"><span class="fx-k">Our settled work this period<small>of <span data-draw="pp_tot">—</span> G_n on the whole network</small></span><span class="fx-v" data-draw="pp_mine">—</span></div>
-  <div class="fx-row"><span class="fx-k">Recent pace<small>network +<span data-draw="pp_htot">—</span>; our share of it <span data-draw="pp_hshare">—</span></small></span><span class="fx-v">+<span data-draw="pp_hmine">—</span></span></div>
-  <div class="fx-row"><span class="fx-k">All payouts so far<small>date of the close, Bangkok time · FLOP and the same number of vouchers · our share of the network's work</small></span><span class="fx-v"></span></div>
-  <div class="fx-hist" data-draw="pp_hist">—</div>
-  <div class="fx-row"><span class="fx-k">One million G_n is worth<small>FLOP and vouchers, at the projected network total</small></span><span class="fx-v" data-draw="pp_perm">—</span></div>
- </div>
- <div class="fx-card" id="netpower"><h2>Network power</h2><p class="fx-note">Settled work per hour on the whole network, and whether we keep up. The payout is our part of it. Read from the chain every 5 minutes.</p>
-  <div class="fx-big fx-c-acc dash-skeleton" data-draw="nw_big"></div>
-  <div class="fx-small" data-draw="nw_verdict">—</div>
-  <div class="fx-row"><span class="fx-k">Network now<small>G_n per hour, last 3 hours</small></span><span class="fx-v" data-draw="nw_now">—</span></div>
-  <div class="fx-row"><span class="fx-k">Same 3 hours yesterday<small>G_n per hour</small></span><span class="fx-v" data-draw="nw_yday">—</span></div>
-  <div class="fx-row"><span class="fx-k">Our work now<small>G_n per hour, last 3 hours · our share <span data-draw="nw_share">—</span></small></span><span class="fx-v" data-draw="nw_mine">—</span></div>
-  <div class="fx-row"><span class="fx-k">Needed for the <span data-draw="nw_target">0.025%</span> target<small>G_n per hour at today's network speed · we are at <b data-draw="nw_keep">—</b> · the last payout's share was <span data-draw="nw_lastshare">—</span></small></span><span class="fx-v" data-draw="nw_need">—</span></div>
-  <div class="fx-row"><span class="fx-k">Network by payout period<small>G_n per hour</small></span><span class="fx-v fx-per" data-draw="nw_per">—</span></div>
-  <p class="fx-small">The owner's target is at least 0.025% of the network's settled work at all times (raised from 0.02% on 24 Dec). His rule: if the network doubles within a day, we act. The figure at the top turns amber at 1.5 times and red at 2 times.</p>
- </div>
- <div class="fx-card" id="airdrop"><h2>Airdrop estimate at the end of the testnet</h2><p class="fx-note">Our part of the 1.2 billion FLOP miner pool if the testnet runs its full 90 days, to 28 Feb 2027. An estimate, not a promise.</p>
-  <div class="fx-big fx-c-acc dash-skeleton" data-draw="ad_range"></div>
-  <div class="fx-small">FLOP at genesis · about <b data-draw="ad_after">—</b> more payouts to come</div>
-  <div class="fx-row"><span class="fx-k">If our share stays at this period's<small><span data-draw="ad_snow">—</span> of the network's work</small></span><span class="fx-v" data-draw="ad_low">—</span></div>
-  <div class="fx-row"><span class="fx-k">If it goes back to the first period's<small>0.0194% of the network's work</small></span><span class="fx-v" data-draw="ad_first">—</span></div>
-  <div class="fx-row"><span class="fx-k">If the recent pace holds<small><span data-draw="ad_space">—</span> of the network's recent work</small></span><span class="fx-v" data-draw="ad_pace">—</span></div>
-  <div class="fx-row"><span class="fx-k">Banked so far<small><span data-draw="ad_bankedv">—</span> vouchers × <span data-draw="ad_per">—</span> FLOP each</small></span><span class="fx-v" data-draw="ad_banked">—</span></div>
-  <p class="fx-small">Assumes the pool is split by block-reward vouchers and that every payout until 28 Feb mints 6,220,800 of them. Not counted: the backfill Flop plans for work before 21 Dec, and the recounted inference vouchers. Flop's rules are still draft. By the draft, 25% is liquid at genesis and the rest unlocks as the miner earns on mainnet. The price of FLOP is not known.</p>
- </div>
- <div class="fx-card" id="whatif"><h2>What if the tip changes?</h2><p class="fx-note">Pick a tip per transaction to see what it costs.</p>
-  <div data-draw="x_tip"></div>
-  <p class="fx-small">Measured on 23 and 24 Dec: at 0.03, 14% of our transactions waited more than 20 seconds; at 0.20, 5%. Compute per hour and lost jobs were the same at both. Above 0.20 has not been tried.</p>
-  <p class="fx-small">A tip does not change the payout: that depends only on settled work.</p>
- </div>
-</div>
-
-<div class="fx-card" id="todo" data-embeddable><h2>Open points</h2><p class="fx-note">What needs the owner or is waiting on others, most urgent first.</p>
- <ul class="fx-list" data-draw="todo" data-source="todo" data-field="item"></ul></div>
-
-<div class="fx-two">
- <div class="fx-card" id="work" data-embeddable><h2>Work served since 23 Dec</h2><p class="fx-note">Running total of G_n served since 23 Dec 15:00, from the worker logs. A steeper line is faster work; a flat line is no work.</p>
-  <div class="fx-chart fx-rel" data-draw="c_work" data-source="work events" data-field="gn"></div>
-  <div class="fx-legend"><span><i style="background:#7c9cf5"></i>Norway 5090, 8B</span><span><i style="background:#fbbf24"></i>PRO 6000, 14B, no tip</span><span><i style="background:#34d399"></i>PRO 6000, 14B, tip 0.03</span><span><i style="background:#38bdf8"></i>PRO 6000, 14B, tip 0.20</span><span><i style="background:#f472b6"></i>H200, 14B, tip 0.20</span><span><i style="background:#a3e635"></i>Japan PRO 6000, 14B</span><span><i style="background:#22d3ee"></i>New York again, 14B</span><span><i class="fx-band" style="background:rgba(248,113,113,.35)"></i>transaction jam</span><span><i class="fx-band" style="background:rgba(147,162,198,.3)"></i>move</span></div></div>
- <div class="fx-card" id="setups" data-embeddable><h2>Did the changes help?</h2><p class="fx-note">The same miner in each setup since 23 Dec, counted per hour while that setup ran, with all stops. Bars compare G_n served per hour.</p>
-  <div data-draw="c_setups" data-source="phase_rates" data-field="gn_per_h"></div></div>
-</div>
-
-<div class="fx-two">
- <div class="fx-card" id="health" data-embeddable><h2>Health</h2><p class="fx-note">Green is fine, amber needs a look, red needs action.</p>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Miner ready for jobs</span><span class="fx-v" data-draw="h_ready" data-source="now" data-field="ready" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Tip on our transactions<small><span data-draw="h_tip_amt" data-source="facts" data-field="tip_flop" data-row="0">—</span> FLOP each, so they land in full blocks</small></span><span class="fx-v" data-draw="h_tip" data-source="now" data-field="tip" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Signer fences waiting<small>blocked signatures; cleared automatically from the Mac</small></span><span class="fx-v" data-draw="h_pend" data-source="now" data-field="pend" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Speed cap, G_n per second<small>lease ends about <span data-draw="h_lease" data-source="now" data-field="lease_end" data-row="0">—</span>, worked out from block speed</small></span><span class="fx-v" data-draw="h_cap" data-source="now" data-field="cap" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Disk used on the miner</span><span class="fx-v" data-draw="h_disk" data-source="now" data-field="disk" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Wallet, free FLOP</span><span class="fx-v" data-draw="h_wallet" data-source="now" data-field="wallet" data-row="0">—</span></div>
-  <div class="fx-row"><span class="fx-led"></span><span class="fx-k">Last backup to the Mac<small>finished run of <span data-draw="h_bk_t" data-source="facts" data-field="backup_t" data-row="0">—</span>, next one <span data-draw="h_bk_next" data-source="facts" data-field="backup_next" data-row="0">—</span></small></span><span class="fx-v" data-draw="h_bk" data-source="facts" data-field="backup_ok" data-row="0">—</span></div>
- </div>
- <div class="fx-card" id="cost" data-embeddable><h2>Cost</h2><p class="fx-note">Vast credit lasts until about (an estimate, see Open points)</p>
-  <div class="fx-big dash-skeleton" data-draw="c_runout" data-source="now" data-field="runout" data-row="0"></div>
-  <p class="fx-small">$<b data-draw="c_credit" data-source="facts" data-field="vast_usd" data-row="0">—</b> read on Vast at <b data-draw="c_credit_t" data-source="facts" data-field="vast_t" data-row="0">—</b>; about $<b data-draw="c_now" data-source="now" data-field="credit_now" data-row="0">—</b> left now at $<b data-draw="c_burn" data-source="facts" data-field="burn_h" data-row="0">—</b> an hour for all Vast rentals.</p>
-  <div class="fx-scroll"><table class="fx-table" data-source="sites" data-row-key="name"><thead><tr><th data-field="name">GPU</th><th data-field="role">Doing</th><th class="fx-num" data-field="cost_h">$ per hour</th></tr></thead><tbody data-draw="sites_rows"></tbody></table></div>
-  <div class="fx-map fx-rel" data-draw="c_map" data-source="land sites" data-field="lat"></div>
- </div>
-</div>
-
-<div class="fx-card" id="today" data-embeddable><h2>What happened</h2><p class="fx-note">Newest first, Bangkok time.</p>
- <ol class="fx-list" data-draw="timeline" data-source="events" data-field="label"></ol></div>
-
-<p class="fx-foot" id="foot">The status line, last job and the last hour's settled work are read live from the FLOPScan explorer each time the page refreshes, and so are wallet, vouchers and job counts. Slots, disk, stuck signatures and the history charts exist only on the miner machine; the owner's Mac reads them and sends them here every 3 minutes. Vast credit is typed in by hand. All times are Bangkok.</p>
-</div>
-</div>
-<script src="d3.min.js"></script>
-<script>// Small stand-in for the dashboard runtime: datasets, worked-out values and drawings.
-window.dash=(function(){
- let DATA={},state='loading';const calcs={},draws={},ond=[],made=new WeakMap();
- function get(id){
-  if(calcs[id]){const c=calcs[id];const ins=c.inputs.map(get);const bad=ins.find(i=>i.status!=='ok');
-   if(bad)return{status:bad.status,data:null};
-   try{return{status:'ok',data:c.fn(...ins.map(i=>i.data))}}catch(e){console.error('calc '+id,e);return{status:'error',data:null}}}
-  if(DATA[id])return{status:'ok',data:DATA[id]};
-  return{status:state,data:[]}}
- function run(){
-  ond.forEach(f=>{try{f()}catch(e){console.error(e)}});
-  document.querySelectorAll('[data-draw]').forEach(el=>{const f=draws[el.getAttribute('data-draw')];if(!f)return;
-   try{if(typeof f==='function')f(el);else{if(!made.has(el))made.set(el,f.mount?f.mount(el):undefined);if(f.update)f.update(el,made.get(el))}}
-   catch(e){console.error('draw '+el.getAttribute('data-draw'),e)}})}
- return{colors:['#38bdf8','#34d399','#fbbf24','#7c9cf5'],data:get,calc(id,o){calcs[id]=o},draw(n,f){if(f)draws[n]=f;else run()},onData(f){ond.push(f)},
-  params(){return{}},setParams(){},resetParams(){},setLink(){},refresh(){},_set(d,s){DATA=d;state=s||'missing'},_run:run}})();
-</script>
+<h2>Card measurements</h2>
+<p class="mut">The limit is what the chain accepted. Closed is the time from stopping the old server to taking jobs on the new one.</p>
+<div class="wrap"><table id="cards"><thead><tr><th>Date</th><th>Card and place</th><th>Model</th><th class="n">Limit, G_n/s</th><th class="n">Price / hour</th><th class="n">Limit per $1</th><th class="n">Closed, min</th><th>Note</th></tr></thead><tbody id="cardb"></tbody></table></div>
+</main>
 <script>
-(function(){
-const ICT=7*3600e3;
-const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT));
-const dayHm=d=>d3.utcFormat('%a %d %b %H:%M')(new Date(+new Date(d)+ICT));
-const sdt=d=>d3.utcFormat('%d %b %H:%M')(new Date(+new Date(d)+ICT));
-const dayOnly=d=>d3.utcFormat('%a %d %b')(new Date(+new Date(d)+ICT));
-const fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
-const short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?(v/1e3).toFixed(0)+'K':fN(v);
-const num=v=>v==null||v===''?null:+v;
-const COL={'Norway 5090, 8B':'#7c9cf5','PRO 6000, 14B, no tip':'#fbbf24','PRO 6000, 14B, tip':'#34d399','PRO 6000, 14B, tip 0.20':'#38bdf8','H200, 14B, tip 0.20':'#f472b6','Japan PRO 6000, 14B':'#a3e635','New York PRO 6000, 14B':'#22d3ee'};
-const SC={active:'#34d399',standby:'#fbbf24',stopped:'#93a2c6'};
-
-dash.calc('phase_rates',{title:'Work per hour by setup',description:'Each setup\u2019s totals divided by the hours it ran, and how many times the Norway rate that is',inputs:['phases'],
- fn:(phases)=>{
-  const P=phases.map(p=>{const h=+p.hours;return {id:p.id,setup:p.setup,start:p.start,end:p.end,live:+p.live,hours:h,opened:+p.opened,settled:+p.settled,gn:+p.gn,settle_failed:+p.settle_failed,
-   gn_per_h:h>0?+p.gn/h:null,settled_per_h:h>0?+p.settled/h:null,settle_pct:+p.opened?100*(+p.settled)/(+p.opened):null}});
-  const base=P.find(p=>p.id==='norway');
-  return P.map(p=>({...p,x_norway:base&&base.gn_per_h&&p.gn_per_h!=null?p.gn_per_h/base.gn_per_h:null}));
- }});
-
-dash.calc('now',{title:'Miner status now',description:'The latest check, today\u2019s totals over all setups, the cap lease end from block speed and the Vast credit estimate',inputs:['readings','facts','phases'],
- fn:(readings,facts,phases)=>{
-  const R=readings.map(r=>({...r,d:new Date(r.t)})).sort((a,b)=>a.d-b.d);
-  if(!R.length||!facts.length)return [];
-  const L=R[R.length-1],F=facts[0];
-  const ready=+L.ready?1:0,busy=num(L.busy)||0;
-  const state=!ready?'Not ready':busy>0?'Working':'Ready, waiting for jobs';
-  const total=k=>d3.sum(phases,p=>+p[k]||0);
-  const withBlock=R.filter(r=>r.block!=null);const B=withBlock[withBlock.length-1];
-  const blk=B?+B.block:+F.block,blkT=B?B.d:new Date(F.block_t);
-  const secPerBlock=(blkT-new Date(F.cap_t))/1000/(blk-(+F.cap_block));
-  const capExp=num(L.cap_exp)||+F.cap_exp;
-  const leaseEnd=new Date(+blkT+(capExp-blk)*secPerBlock*1000);
-  const hoursSince=(L.d-new Date(F.vast_t))/3600e3;
-  const runout=new Date(+new Date(F.vast_t)+(+F.vast_usd)/(+F.burn_h)*3600e3);
-  return [{t:L.t,state,ready,busy,slots:+F.slots,wallet:+L.wallet,cushion:+L.wallet-(+F.floor),disk:num(L.disk),tip:num(L.tip),pend:num(L.pend),
-   cap:num(L.cap)||+F.cap,lease_end:leaseEnd.toISOString(),lease_days:(leaseEnd-L.d)/864e5,
-   today_gn:total('gn'),today_settled:total('settled'),today_opened:total('opened'),
-   credit_now:Math.max(0,+F.vast_usd-(+F.burn_h)*hoursSince),runout:runout.toISOString(),hours_left:(runout-L.d)/3600e3}];
- }});
-
-// one printed value: text from a source's rows, a dash until they are there
-function put(name,src,fn,after){dash.draw(name,el=>{const d=dash.data(src);let v=null;
- if(d.status==='ok'&&d.data&&d.data.length){try{v=fn(d.data)}catch(e){v=null}}
- el.textContent=v==null?'\u2014':v;if(d.status!=='loading')el.classList.remove('dash-skeleton');
- if(after){try{after(el,d.status==='ok'&&d.data&&d.data.length?d.data:null)}catch(e){}}})}
-const byId=(rows,id)=>rows.find(r=>r.id===id);
-const cur=rows=>rows.find(r=>+r.live===1)||rows[rows.length-1],before=rows=>{const i=rows.indexOf(cur(rows));return i>0?rows[i-1]:null};
-function level(el,lv){const row=el.closest('.fx-row');if(!row)return;row.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)row.classList.add('fx-'+lv)}
-
-put('s_gpu','facts',F=>F[0].gpu);put('s_place','facts',F=>F[0].place);put('s_model','facts',F=>F[0].model);
-put('state','now',N=>N[0].state);
-put('st_busy','now',N=>fN(N[0].busy));put('st_slots','now',N=>fN(N[0].slots));put('st_time','now',N=>hm(N[0].t));
-function paintAge(el){const d=dash.data('now');if(d.status!=='ok'||!d.data.length){el.textContent='\u2014';return}
- const min=Math.max(0,Math.round((Date.now()-new Date(d.data[0].t))/60000));const old=min>75;
- el.textContent=min<60?'('+min+' min ago'+(old?', may be out of date)':')'):'('+fN(min/60,1)+' hours ago, out of date)';
- el.classList.toggle('fx-old',old)}
-dash.draw('st_age',{mount:el=>setInterval(()=>paintAge(el),60000),update:el=>paintAge(el),unmount:(el,id)=>clearInterval(id)});
-dash.onData(()=>{const d=dash.data('now');const N=d.status==='ok'&&d.data.length?d.data[0]:null;
- const min=N?(Date.now()-new Date(N.t))/60000:0;
- const lv=!N?null:!N.ready?'bad':(min>75||N.busy===0)?'warn':'ok';
- document.querySelectorAll('.fx-status').forEach(s=>{s.classList.remove('fx-ok','fx-warn','fx-bad');if(lv)s.classList.add('fx-'+lv)})});
-
-put('tk_rate','phase_rates',P=>short(cur(P).gn_per_h));
-put('tk_set','phase_rates',P=>fN(cur(P).settled));
-put('tk_fail','phase_rates',P=>fN(cur(P).settle_failed));
-
-put('t_gn','now',N=>short(N[0].today_gn));
-put('t_set','now',N=>fN(N[0].today_settled));put('t_open','now',N=>fN(N[0].today_opened));
-put('t_rate','phase_rates',P=>short(cur(P).gn_per_h));put('t_rate_nor','phase_rates',P=>short(before(P).gn_per_h));
-put('t_jobs','phase_rates',P=>fN(cur(P).settled_per_h));put('t_jobs_nor','phase_rates',P=>fN(before(P).settled_per_h));
-put('t_fail','phase_rates',P=>fN(cur(P).settle_failed),(el,P)=>{el.classList.remove('fx-c-ok','fx-c-warn');if(P)el.classList.add(cur(P).settle_failed>0?'fx-c-warn':'fx-c-ok')});
-put('t_fail_before','phase_rates',P=>fN(before(P).settle_failed));put('t_fail_h','phase_rates',P=>fN(before(P).hours));
-put('t_v','facts',F=>fN(F[0].vouchers));put('t_v_goal','facts',F=>fN(F[0].voucher_goal));put('t_v_t','facts',F=>dayHm(F[0].vouchers_t));
-dash.draw('b_v',el=>{const d=dash.data('facts');const F=d.status==='ok'&&d.data.length?d.data[0]:null;
- el.style.width=F?Math.max(1,Math.min(100,100*(+F.vouchers)/(+F.voucher_goal)))+'%':'0%'});
-
-put('h_ready','now',N=>N[0].ready?'Yes':'No',(el,N)=>level(el,N?(N[0].ready?'ok':'bad'):null));
-put('h_tip','now',N=>N[0].tip==null?null:(N[0].tip?'On':'Off'),(el,N)=>level(el,N&&N[0].tip!=null?(N[0].tip?'ok':'bad'):null));
-put('h_tip_amt','facts',F=>String(+F[0].tip_flop));
-put('h_pend','now',N=>N[0].pend==null?null:fN(N[0].pend),(el,N)=>level(el,N&&N[0].pend!=null?(N[0].pend>0?'warn':'ok'):null));
-put('h_cap','now',N=>fN(N[0].cap),(el,N)=>level(el,N?(N[0].lease_days<2?'bad':N[0].lease_days<4?'warn':'ok'):null));
-put('h_lease','now',N=>dayOnly(N[0].lease_end));
-put('h_disk','now',N=>N[0].disk==null?null:fN(N[0].disk)+'%',(el,N)=>level(el,N&&N[0].disk!=null?(N[0].disk>90?'bad':N[0].disk>80?'warn':'ok'):null));
-put('h_wallet','now',N=>fN(N[0].wallet),(el,N)=>level(el,N?(N[0].cushion<0?'bad':N[0].cushion<500?'warn':'ok'):null));
-put('h_cushion','now',N=>fN(N[0].cushion));
-put('h_bk','facts',F=>+F[0].backup_ok?'OK':'Failed',(el,F)=>level(el,F?(+F[0].backup_ok?'ok':'bad'):null));
-put('h_bk_t','facts',F=>sdt(F[0].backup_t));put('h_bk_next','facts',F=>sdt(F[0].backup_next));
-
-put('c_runout','now',N=>dayHm(N[0].runout),(el,N)=>{el.classList.remove('fx-c-warn','fx-c-bad');if(N){if(N[0].hours_left<12)el.classList.add('fx-c-bad');else if(N[0].hours_left<30)el.classList.add('fx-c-warn')}});
-put('c_credit','facts',F=>fN(F[0].vast_usd,2));put('c_credit_t','facts',F=>sdt(F[0].vast_t));
-put('c_verda','facts',F=>F[0].verda_usd==null?'\u2014':fN(F[0].verda_usd,2));put('c_verda_t','facts',F=>F[0].verda_t?hm(F[0].verda_t):'\u2014');put('c_verda_h','facts',F=>F[0].verda_h==null?'\u2014':fN(F[0].verda_h,3));put('c_verda_out','facts',F=>F[0].verda_usd==null?'\u2014':hm(+new Date(F[0].verda_t)+(+F[0].verda_usd)/(+F[0].verda_h)*3600e3));
-put('c_now','now',N=>fN(N[0].credit_now,0));put('c_burn','facts',F=>fN(F[0].burn_h,2));
-
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function fail(box,d,what){box.replaceChildren();if(d.status==='error')box.append(el('p','fx-err','Could not load '+what+'.'));else box.textContent='\u2014'}
-
-dash.draw('todo',box=>{const d=dash.data('todo');if(d.status!=='ok'){fail(box,d,'the open points');return}
- const rows=[...d.data].sort((a,b)=>(+a.n)-(+b.n));
- box.replaceChildren(...rows.map(r=>{const li=el('li','fx-todo-item');const who=String(r.who||'');
-  const body=el('div');body.append(el('b',null,r.item),el('span','fx-d',r.detail));
-  li.append(el('span','fx-tag'+(who==='You'?' fx-you':''),who),body);return li}))});
-
-dash.draw('timeline',box=>{const d=dash.data('events');if(d.status!=='ok'){fail(box,d,'the timeline');return}
- const rows=[...d.data].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,12);
- box.replaceChildren(...rows.map(r=>{const li=el('li','fx-time-item'+(r.kind==='jam'?' fx-jam':''));
-  const t=el('time',null,sdt(r.t));li.append(t,el('span',null,r.label+(r.t_end?' (until '+hm(r.t_end)+')':'')));return li}))});
-
-dash.draw('sites_rows',box=>{const d=dash.data('sites');if(d.status!=='ok'){box.replaceChildren();return}
- box.replaceChildren(...d.data.map(r=>{const tr=el('tr');
-  tr.append(el('td',null,r.name),el('td',null,r.role),el('td','fx-num',r.cost_h==null?'not read yet':fN(+r.cost_h,3)));return tr}))});
-
-dash.draw('c_setups',box=>{const d=dash.data('phase_rates');if(d.status!=='ok'||!d.data||!d.data.length){fail(box,d,'the comparison');return}
- const P=d.data;const max=d3.max(P,p=>p.gn_per_h||0)||1;
- box.replaceChildren(...P.map(p=>{const w=el('div','fx-setup');
-  const top=el('div','fx-setup-top');const name=el('span','fx-setup-name',p.setup);if(p.live)name.append(el('span','fx-live','now'));
-  top.append(name,el('span','fx-setup-time',sdt(p.start)+' to '+sdt(p.end)+' \u00b7 '+fN(p.hours,1)+' h'));
-  const bar=el('div','fx-bar');const fill=el('i');fill.style.width=Math.max(2,100*(p.gn_per_h||0)/max)+'%';
-  fill.style.background=p.id==='norway'?COL['Norway 5090, 8B']:p.id==='notip'?COL['PRO 6000, 14B, no tip']:p.id==='tip003'?COL['PRO 6000, 14B, tip']:p.id==='h200'?COL['H200, 14B, tip 0.20']:p.id==='japan'?COL['Japan PRO 6000, 14B']:p.id==='ny3'?COL['New York PRO 6000, 14B']:COL['PRO 6000, 14B, tip 0.20'];bar.append(fill);
-  const nums=el('div','fx-setup-nums');
-  const item=(v,label)=>{const s=el('span');s.append(el('b',null,v),' '+label);return s};
-  nums.append(item(short(p.gn_per_h),'G_n per hour'),item(fN(p.settled_per_h),'jobs settled per hour'),item(fN(p.settled)+' of '+fN(p.opened),'jobs settled'),item(fN(p.settle_failed),'failed settlements'));
-  w.append(top,bar,nums);return w}))});
-
-dash.draw('c_work',box=>{const W=dash.data('work'),E=dash.data('events');
- if(W.status!=='ok'||!W.data.length){fail(box,W,'the work data');return}
- const D=W.data.map(r=>({d:new Date(r.t),gn:+r.gn,settled:+r.settled,opened:+r.opened,setup:r.setup})).sort((a,b)=>a.d-b.d);
- const EV=E.status==='ok'?E.data:[];
- box.replaceChildren();
- const w=Math.max(260,box.clientWidth||300),h=w<420?240:280,m={l:40,r:14,t:32,b:24};
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img')
-  .attr('aria-label','Running total of G_n served today, by setup, with the move, the transaction jams and the tip marked');
- const x=d3.scaleUtc().domain(d3.extent(D,r=>r.d)).range([m.l,w-m.r]);
- const y=d3.scaleLinear().domain([0,(d3.max(D,r=>r.gn)||1)*1.08]).nice(4).range([h-m.b,m.t]);
- const fy=v=>v===0?'0':(v/1e6)+'M';
- const gy=svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickFormat(fy).tickSize(-(w-m.l-m.r)));
- gy.select('.domain').remove();gy.selectAll('line').style('stroke','rgba(124,156,245,.14)');
- const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(Math.max(2,Math.floor((w-m.l-m.r)/90))).tickFormat(d=>(x.domain()[1]-x.domain()[0])>36*3600e3?sdt(d).slice(0,6)+(hm(d)==='00:00'?'':' '+hm(d).slice(0,2)+'h'):hm(d)).tickSizeOuter(0));
- gx.select('.domain').style('stroke','#3a4c7a');gx.selectAll('line').style('stroke','#3a4c7a');
- const clampX=t=>Math.max(m.l,Math.min(w-m.r,x(new Date(t))));
- EV.filter(e=>e.t_end&&(e.kind==='jam'||e.kind==='move')).forEach(e=>{const x0=clampX(e.t),x1=clampX(e.t_end);
-  svg.append('rect').attr('x',x0).attr('y',m.t).attr('width',Math.max(1,x1-x0)).attr('height',h-m.b-m.t).style('fill',e.kind==='jam'?'rgba(248,113,113,.2)':'rgba(147,162,198,.16)')});
- EV.filter(e=>e.kind==='change').sort((a,b)=>new Date(a.t)-new Date(b.t)).forEach((e,i)=>{const xe=clampX(e.t);
-  svg.append('line').attr('x1',xe).attr('x2',xe).attr('y1',m.t-4).attr('y2',h-m.b).style('stroke','#93a2c6').style('stroke-dasharray','3 3').style('opacity',.7);
-  const right=xe>w-90;svg.append('text').attr('x',right?xe-4:xe+4).attr('y',i%2?m.t-18:m.t-6).attr('text-anchor',right?'end':'start').style('fill','#cfd9f3').text('')});
- for(let i=1;i<D.length;i++){const a=D[i-1],b=D[i],same=a.setup===b.setup;
-  svg.append('line').attr('x1',x(a.d)).attr('y1',y(a.gn)).attr('x2',x(b.d)).attr('y2',y(b.gn))
-   .style('stroke',same?(COL[b.setup]||'#38bdf8'):'#93a2c6').style('stroke-width',same?2.5:1.5).style('stroke-dasharray',same?null:'4 3').style('stroke-linecap','round')}
- svg.selectAll('circle.p').data(D).join('circle').attr('class','p').attr('cx',r=>x(r.d)).attr('cy',r=>y(r.gn)).attr('r',2.2).style('fill',r=>COL[r.setup]||'#38bdf8');
- const last=D[D.length-1];
- svg.append('text').attr('x',x(last.d)).attr('y',y(last.gn)-8).attr('text-anchor','end').style('fill','#e9eefc').style('font-weight',700).style('font-size','12px').text(short(last.gn));
- const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
- const dot=svg.append('circle').attr('r',4.5).style('fill','none').style('stroke','#e9eefc').style('stroke-width',1.5).style('display','none');
- const bis=d3.bisector(r=>r.d).center;
- function show(ev){const [px]=d3.pointer(ev,box);const r=D[bis(D,x.invert(px))];if(!r)return;
-  dot.style('display',null).attr('cx',x(r.d)).attr('cy',y(r.gn));
-  tip.style('display','block').text(sdt(r.d)+' \u00b7 '+short(r.gn)+' G_n \u00b7 '+fN(r.settled)+' jobs settled');
-  const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,x(r.d)-tw/2))+'px').style('top',Math.max(0,y(r.gn)-40)+'px')}
- function hide(){tip.style('display','none');dot.style('display','none')}
- svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',w-m.l-m.r).attr('height',h-m.b-m.t).style('fill','transparent')
-  .on('pointermove',show).on('pointerdown',show).on('pointerleave',hide)});
-
-dash.draw('c_map',box=>{const L=dash.data('land'),S=dash.data('sites');
- if(L.status!=='ok'||S.status!=='ok'){fail(box,L.status==='error'?L:S,'the map');return}
- box.replaceChildren();const w=Math.max(260,box.clientWidth||300),h=Math.round(w*0.46);
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox','0 0 '+w+' '+h).attr('role','img').attr('aria-label','World map of the rented GPU servers: New York and Finland mining, a second US server and Latvia off, Japan and Norway stopped');
- const p=d3.geoNaturalEarth1().fitExtent([[4,4],[w-4,h-4]],{type:'Sphere'});
- svg.append('path').attr('d',d3.geoPath(p)({type:'Sphere'})).style('fill','rgba(124,156,245,.06)').style('stroke','rgba(124,156,245,.25)');
- const r=Math.max(1,w/440);
- svg.selectAll('circle.l').data(L.data).join('circle').attr('class','l').attr('cx',d=>p([+d.lon,+d.lat])[0]).attr('cy',d=>p([+d.lon,+d.lat])[1]).attr('r',r).style('fill','#42629c').style('opacity',.75);
- const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
- const g=svg.selectAll('g.s').data(S.data).join('g').attr('class','s').attr('transform',d=>'translate('+p([+d.lon,+d.lat]).join(',')+')');
- g.append('circle').attr('r',d=>d.status==='active'?7:5).style('fill',d=>SC[d.status]||SC.stopped).style('stroke','#0a0f1e').style('stroke-width',2)
-  .on('pointermove',(e,d)=>{const [px,py]=d3.pointer(e,box);tip.style('display','block').text(d.name+' \u00b7 '+d.role+(d.cost_h==null?'':' \u00b7 $'+fN(+d.cost_h,3)+'/h'));const tw=tip.node().offsetWidth||0;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top',Math.max(0,py-36)+'px')})
-  .on('pointerleave',()=>tip.style('display','none'));
- g.append('text').attr('x',d=>(+d.lon>100?-10:10)).attr('y',4).attr('text-anchor',d=>(+d.lon>100?'end':'start')).style('fill','#e9eefc').style('font-size','12px').style('font-weight',600).text(d=>d.name)});
-})();
-</script>
-<script>// Public page extras: live miner status from the FLOPScan explorer, live wallet, vouchers and job counts, the Refresh button and loading the machine data.
-(function(){
-const ICT=7*3600e3,fN=(v,n=0)=>d3.format(',.'+n+'f')(v);
-const hm=d=>d3.utcFormat('%H:%M')(new Date(+new Date(d)+ICT)),hms=d=>d3.utcFormat('%H:%M:%S')(new Date(+new Date(d)+ICT));
-const row=id=>{const d=dash.data(id);return d.status==='ok'&&d.data&&d.data.length?d.data[0]:null};
-const loading=()=>dash.data('facts').status==='loading';
-function val(name,fn){dash.draw(name,el=>{let v=null;try{v=fn(row('live'),row('facts'))}catch(e){}
- el.textContent=v==null?'\u2014':v;if(!loading())el.classList.remove('dash-skeleton')})}
-const sign=(v,n)=>(v>=0?'+':'')+fN(v,n);
-val('lv_h1',L=>L&&L.v1h!=null?sign(L.v1h,2):null);
-val('lv_h24',L=>L&&L.v24h!=null?sign(L.v24h,2):null);
-val('lv_tag',L=>L&&L.vouchers!=null?'live':'');
-val('lv_tag2',L=>L&&L.free!=null?'live':'');
-val('lv_tag3',L=>L&&L.paid!=null?'live':'');
-val('lv_free',L=>{const N=row('now');const v=L&&L.free!=null?L.free:(N?N.wallet:null);return v==null?null:fN(v,2)});
-val('lv_block',L=>L&&L.block!=null?fN(L.block):null);
-val('lv_at',L=>L&&L.at?hms(L.at):null);
-val('lv_paid',L=>L&&L.paid!=null?fN(L.paid):null);
-val('lv_in',L=>L&&L.incoming!=null?fN(L.incoming):null);
-val('lv_since',L=>L&&L.since?hm(L.since):null);
-val('lv_open',L=>L&&L.open!=null?fN(L.open):null);
-val('lv_disc',L=>L&&L.discarded!=null?fN(L.discarded):null);
-
-// --- live miner status from the FLOPScan explorer (no Mac needed for this part)
-const MINER='5GCFVPcdhZEnwikDG43idau8tE8zDZUz7RD61Re6AqWUPczb';
-const short=v=>v>=1e6?fN(v/1e6,1)+'M':v>=1e3?fN(v/1e3,0)+'K':fN(v);
-const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<90?Math.round(s)+' s ago':s<5400?Math.round(s/60)+' min ago':fN(s/3600,1)+' h ago'};
-function exRow(j){ // one FLOPScan miner record -> one row
- const now=Date.now(),rs=(j.work&&Array.isArray(j.work.recentSessions))?j.work.recentSessions:[];
- const setAt=s=>+((s.settlement&&s.settlement.timestamp)||s.updatedAt)||0;
- const oldest=rs.reduce((m,s)=>Math.min(m,+s.openedAt||now),now);
- let win=60;if(rs.length>=50&&now-oldest<70*60000)win=Math.max(10,Math.floor((now-oldest)/60000)-10); // the explorer lists only the newest 50 jobs
- const from=now-win*60000,done=rs.filter(s=>s.status==='settled'&&setAt(s)>=from);
- const act=Math.max(j.lastJob&&j.lastJob.at?+j.lastJob.at:0,rs.reduce((m,s)=>Math.max(m,+s.openedAt||0,s.status==='settled'?setAt(s):0),0));
- return{flag:j.availability||'unknown',inactive:j.isActive===false||j.blacklisted===true,act:act||null,win,settled:done.length,gn:done.reduce((a,s)=>a+(+s.aggregateGn||0),0),
-  opened:rs.filter(s=>+s.openedAt>=from).length,open:rs.filter(s=>s.status==='open').length,total:j.work&&j.work.settled!=null?+j.work.settled:null,at:now}}
-function liveState(){
- const E=row('ex'),d=dash.data('now'),N=d.status==='ok'&&d.data&&d.data.length?d.data[0]:null;
- const macMin=N?(Date.now()-new Date(N.t))/60000:1e9;
- if(N&&macMin<=10&&!N.ready)return{text:N.state||'Not ready for jobs',lv:'bad'};
- if(E){const idle=E.act?(Date.now()-E.act)/60000:1e9;
-  // Jobs are the proof. The explorer's own flag changes between reads ("online", "available", "unknown" all seen within a minute on 23 Dec,
-  // while jobs were being paid), so it never decides alone: no job for 15 min is amber, 30 min is red, and the flag only adds wording.
-  const gap=idle<120?Math.round(idle)+' min':fN(idle/60,1)+' h';
-  const good=E.flag==='online'||E.flag==='available',off=E.inactive||(!good&&E.flag!=='unknown');
-  if(idle<=15)return{text:'Working',lv:'ok'};
-  if(idle>30||off)return{text:(off?'Offline on the explorer, no job for ':'No job for ')+gap,lv:'bad'};
-  return{text:(good?'Online, no job for ':'No job for ')+gap,lv:'warn'}}
- if(N)return{text:N.state,lv:!N.ready?'bad':(macMin>75||N.busy===0)?'warn':'ok'};
- return null}
-dash.draw('x_state',el=>{const S=liveState();el.textContent=S?S.text:'\u2014';if(!loading())el.classList.remove('dash-skeleton')});
-dash.onData(()=>{const S=liveState();if(S)document.querySelectorAll('.fx-status').forEach(s=>{s.classList.remove('fx-ok','fx-warn','fx-bad');s.classList.add('fx-'+S.lv)})});
-function paintLive(el){const E=row('ex');
- if(!E){el.textContent=loading()?'\u2014':'The explorer did not answer just now; the line below is the last check on the machine.';return}
- el.innerHTML='Last job <b>'+(E.act?ago(E.act):'none listed')+'</b> \u00b7 <b>'+fN(E.settled)+'</b> settled, <b>'+short(E.gn)+'</b> G_n in the last '+(E.win===60?'hour':E.win+' min')+' \u00b7 explorer <b>'+hms(E.at)+'</b> <span class="fx-livetag">live</span>'}
-dash.draw('x_live',{mount:el=>setInterval(()=>paintLive(el),15000),update:el=>paintLive(el)});
-
-// --- block rewards read straight from the chain, the voucher wallet and the tip what-if
-const RPC='https://flop-testnet-rpc.publicnode.com',PERIOD=86400,POOL=6220800; // the miners' 75% of one period's block rewards: 72 FLOP x 86,400 blocks (matches the 22 Dec payout to four decimals)
-const RATE=1.7e-8; // inference voucher per G_n for the miner: 85% of the fixed price of 0.00000002 FLOP (Flop's 9 Dec rule)
-const BR='0xc2ad8813901dcccdf6f4b6ce11257734',K_IDX=BR+'7cc814f754cd5a1bf5c5751d3ba50cb8',K_TOT=BR+'e1d6c6f921f99896095df2b1e71bd919',K_LAST=BR+'4ccbda7d58db8c3ab115d1b83ba33d53',K_PC=BR+'dea0644c143a546848aae6bee6264424';
-const K_TS='0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb';
-const ACCT_KEY='f923becbee4cce30b4255525b3efd5e3b6b223660065b382118e520d75fbc329fdd4a6914aad2ff80f9930bb683e9820'; // blake2_128(miner account) + account
-const M64=(1n<<64n)-1n,X1=11400714785074694791n,X2=14029467366897019727n,X3=1609587929392839161n,X5=2870177450012600261n;
-const rotl=(x,r)=>((x<<r)|(x>>(64n-r)))&M64;
-function tw64c(i){ // Twox64Concat of a u32: the period number inside the storage key
- const b=[i&255,(i>>>8)&255,(i>>>16)&255,(i>>>24)&255];let k=0n;for(let j=3;j>=0;j--)k=(k<<8n)|BigInt(b[j]);
- let h=(X5+4n)&M64;h^=(k*X1)&M64;h=(rotl(h,23n)*X2+X3)&M64;h^=h>>33n;h=(h*X2)&M64;h^=h>>29n;h=(h*X3)&M64;h^=h>>32n;
- let s='';for(let j=0;j<8;j++)s+=Number((h>>BigInt(8*j))&255n).toString(16).padStart(2,'0');
- return s+b.map(x=>x.toString(16).padStart(2,'0')).join('')}
-const leNum=h=>{if(!h||h==='0x')return 0;let v=0n;const s=h.slice(2);for(let i=s.length-2;i>=0;i-=2)v=(v<<8n)|BigInt(parseInt(s.substr(i,2),16));return Number(v)};
-async function rpcMany(calls){
- const r=await fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:'2.0',id:i,method:c[0],params:c[1]||[]})))});
- if(!r.ok)throw new Error('rpc '+r.status);const j=await r.json();if(!Array.isArray(j))throw new Error('rpc answer');
- const out=[];j.forEach(x=>{if(x.error)throw new Error('rpc '+x.error.message);out[x.id]=x.result});return out}
-async function chainRead(prev){
- const a=await rpcMany([['chain_getHeader'],['state_getStorage',[K_IDX]],['state_getStorage',[K_TOT]],['state_getStorage',[K_LAST]],['state_getStorage',[K_TS]]]);
- const block=parseInt(a[0].number,16),idx=leNum(a[1]),tot=leNum(a[2]),last=leNum(a[3]),ts=leNum(a[4]);
- const back=Math.max(1,Math.min(2000,block-last-1)),key=K_PC+tw64c(idx)+ACCT_KEY;
- const b=await rpcMany([['state_getStorage',[key]],['chain_getBlockHash',[block-back]]]);
- const c=await rpcMany([['state_getStorage',[K_TOT,b[1]]],['state_getStorage',[key,b[1]]],['state_getStorage',[K_TS,b[1]]]]);
- const ts1=leNum(c[2]),ms=ts>ts1?(ts-ts1)/back:0;
- return Object.assign(prev?Object.assign({},prev):{},{block,ts,at:Date.now(),ms:(ms>300&&ms<30000)?ms:((prev&&prev.ms)||1800),idx,last,
-  next:last>0?last+PERIOD:(Math.floor(block/PERIOD)+1)*PERIOD,tot,mine:leNum(b[0]),tot1:leNum(c[0]),mine1:leNum(c[1]),back})}
-function payCalc(P){ // everything the payout card shows, worked out from one chain reading
- if(!P||!P.block)return null;
- const est=P.block+Math.floor((Date.now()-P.at)/P.ms),left=P.next-est,L=Math.max(0,P.next-P.block);
- const dM=Math.max(0,P.mine-P.mine1),dT=Math.max(0,P.tot-P.tot1),mC=P.mine+dM/P.back*L,tC=P.tot+dT/P.back*L;
- const frac=P.last>0?Math.max(0,Math.min(1,(P.block-P.last)/PERIOD)):0,now=P.tot>0?POOL*P.mine/P.tot:0;
- return{left,ms:left*P.ms,now,frac,acc:now*frac,close:tC>0?POOL*mC/tC:0,share:P.tot>0?100*P.mine/P.tot:0,
-  hMine:dM,hTot:dT,hMin:P.back*P.ms/60000,hShare:dT>0?100*dM/dT:0,perM:tC>0?POOL/tC*1e6:0}}
-const PAY=()=>row('pay');
-const gnLife=(P,F)=>P&&P.gnLife!=null?P.gnLife:(F&&+F.gn_life>0?+F.gn_life:null);
-function real(P,F){ // vouchers that count under the announced rules: paid block rewards + this period's share so far + inference recounted by compute
- const g=gnLife(P,F);if(!P||P.br==null||g==null)return null;const c=payCalc(P);return P.br+(c?c.acc:0)+g*RATE}
-const gnBig=v=>v>=1e12?fN(v/1e12,3)+'T':v>=1e9?fN(v/1e9,2)+'B':v>=1e6?fN(v/1e6,1)+'M':fN(v);
-const dur=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h>0?h+' h '+String(m).padStart(2,'0')+' min':m>0?m+' min '+String(t%60).padStart(2,'0')+' s':t+' s'};
-function pv(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY();v=P?fn(P,payCalc(P),row('facts')):null}catch(e){}
- el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
-pv('pv_tag',P=>P.block?'live':'');
-pv('pw_real',(P,c,F)=>{const v=real(P,F);return v==null?null:fN(v,2)});
-dash.draw('b_v',el=>{const F=row('facts'),v=real(PAY(),F);el.style.width=v!=null&&F?Math.max(1,Math.min(100,100*v/(+F.voucher_goal)))+'%':'0%'});
-pv('pw_br',P=>P.br!=null?fN(P.br,2):null);
-pv('pw_brn',P=>P.brN!=null?P.brN+(P.brN===1?' payout':' payouts')+(P.brLast?', the last at block '+fN(P.brLast):''):null);
-pv('pw_acc',(P,c)=>c&&P.tot?fN(c.acc,2):null);
-pv('pw_share',(P,c)=>c&&P.tot?fN(c.share,4)+'%':null);
-pv('pw_inf',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:fN(g*RATE,2)});
-pv('pw_gn',(P,c,F)=>{const g=gnLife(P,F);return g==null?null:gnBig(g)});
-pv('pw_old',P=>P.inf!=null&&P.br!=null?fN(P.inf+P.br,2):null);
-pv('pw_oldinf',P=>P.inf!=null?fN(P.inf,2):null);
-pv('pp_now',(P,c)=>c&&P.tot?fN(c.acc,2):null);
-pv('pp_ifnow',(P,c)=>c&&P.tot?fN(c.now,0):null);
-pv('pp_frac',(P,c)=>c?fN(100*c.frac,1)+'%':null);
-pv('pp_close',(P,c)=>c&&P.tot?fN(c.close,0):null);
-pv('pp_mine',P=>P.tot?gnBig(P.mine):null);
-pv('pp_tot',P=>P.tot?gnBig(P.tot):null);
-pv('pp_hmine',(P,c)=>c?gnBig(c.hMine):null);
-pv('pp_htot',(P,c)=>c?gnBig(c.hTot):null);
-pv('pp_hshare',(P,c)=>c?fN(c.hShare,4)+'%':null);
-pv('pp_hmin',(P,c)=>c?fN(c.hMin,0):null);
-pv('pp_perm',(P,c)=>c&&c.perM?fN(c.perM,2):null);
-pv('pp_next',P=>P.next?fN(P.next):null);
-function paintCount(el){const c=payCalc(PAY());if(!c){el.textContent='\u2014';return}el.textContent=c.left<=0?'paying now':dur(c.ms);el.classList.remove('dash-skeleton')}
-dash.draw('pp_count',{mount:el=>setInterval(()=>paintCount(el),1000),update:el=>paintCount(el)});
-const whenTxt=ms=>ms>20*3600e3?dayHM(Date.now()+ms):hm(Date.now()+ms); // far away: say the day too
-function paintEta(el){const c=payCalc(PAY());el.textContent=c&&c.left>0?whenTxt(c.ms)+' \u00b7 '+fN(c.left)+' blocks to go':'\u2014'}
-dash.draw('pp_eta',{mount:el=>setInterval(()=>paintEta(el),5000),update:el=>paintEta(el)});
-function paintPay(el){const P=PAY(),c=payCalc(P);if(!c){el.textContent=loading()?'\u2014':'';return}
- el.innerHTML='Next block-reward payout in <b class="fx-count">'+(c.left<=0?'now':dur(c.ms))+'</b>'+(c.left>0?' \u00b7 about <b>'+whenTxt(c.ms)+'</b>':'')+(P.tot?' \u00b7 at our share now it pays <b>'+fN(c.now,0)+'</b> FLOP and vouchers':'')}
-dash.draw('x_pay',{mount:el=>setInterval(()=>paintPay(el),1000),update:el=>paintPay(el)});
-// --- airdrop estimate at the end of the testnet (the assumptions are written on the card)
-const AIRDROP=1.2e9,END_MS=Date.UTC(2027,1,28,8,0,0),FIRST_IDX=15,S_FIRST=1204.5176/POOL; // miner pool; 90 days from 30 Nov 2026; the first paid period was number 15 and our share of it
-function adCalc(P){const c=payCalc(P);if(!c||!P.tot||P.br==null)return null;
- const toEnd=Math.max(0,(END_MS-Date.now())/P.ms),after=Math.max(0,(toEnd-Math.max(0,P.next-P.block))/PERIOD); // payout periods after the current one
- const total=(P.idx-FIRST_IDX)+1+after,per=AIRDROP/(total*POOL),est=sh=>per*(P.br+c.close+POOL*sh*after);
- return{after,total,per,banked:P.br+c.acc,low:est(c.share/100),first:est(S_FIRST),pace:est(c.hShare/100),sNow:c.share,sPace:c.hShare}}
-function ad(name,fn){dash.draw(name,el=>{let v=null;try{const P=PAY(),a=P?adCalc(P):null;v=a?fn(a,P):null}catch(e){}
- el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
-const kf=v=>v>=1e6?fN(v/1e6,2)+'M':v>=1e4?fN(v/1e3,0)+'K':fN(v,0);
-ad('ad_range',a=>{const lo=Math.min(a.low,a.first,a.pace),hi=Math.max(a.low,a.first,a.pace);return kf(lo)+' to '+kf(hi)});
-ad('ad_low',a=>fN(a.low,0));ad('ad_first',a=>fN(a.first,0));ad('ad_pace',a=>fN(a.pace,0));
-ad('ad_snow',a=>fN(a.sNow,4)+'%');ad('ad_space',a=>fN(a.sPace,4)+'%');
-ad('ad_per',a=>fN(a.per,2));ad('ad_banked',a=>fN(a.banked*a.per,0));ad('ad_bankedv',a=>fN(a.banked,0));ad('ad_after',a=>fN(a.after,0));
-// --- network power: settled work per hour on the whole network, now against the same hours yesterday
-const WIN_H=3,IDX_OFF=5,HOUR=3600e3; // payout period number = floor(block / 86,400) - 5
-const idxAt=b=>Math.floor(b/PERIOD)-IDX_OFF;
-async function tsAt(b){const h=(await rpcMany([['chain_getBlockHash',[b]]]))[0],r=await rpcMany([['state_getStorage',[K_TS,h]]]);return{b,h,ts:leNum(r[0])}}
-async function blockAtTime(target,b0,ts0,ms){ // the block closest to a moment in time
- let b=Math.round(b0-(ts0-target)/ms),x=await tsAt(b);
- for(let i=0;i<3;i++){const err=x.ts-target;if(Math.abs(err)<30000)break;const ms2=(ts0-x.ts)/Math.max(1,b0-b)||ms;b=Math.min(b0,Math.round(b-err/ms2));x=await tsAt(b)}
- return x}
-async function readAt(pt){ // network total and our credit at one block, both counted from the start of that block's period
- const idx=idxAt(pt.b),r=await rpcMany([['state_getStorage',[K_TOT,pt.h]],['state_getStorage',[K_PC+tw64c(idx)+ACCT_KEY,pt.h]]]);
- return{b:pt.b,ts:pt.ts,idx,tot:leNum(r[0]),mine:leNum(r[1])}}
-const periodEnd={}; // final figures of finished periods, read once
-async function endOf(idx){if(periodEnd[idx])return periodEnd[idx];const B=(idx+IDX_OFF+1)*PERIOD,e=await tsAt(B-1),s0=await tsAt(B-PERIOD+1),r=await readAt(e);
- return periodEnd[idx]={idx,tot:r.tot,mine:r.mine,ts0:s0.ts,ts:e.ts,hours:(e.ts-s0.ts)/HOUR}}
-async function workBetween(a,b){ // work done between two readings, also across a payout
- let tot,mine;if(a.idx===b.idx){tot=b.tot-a.tot;mine=b.mine-a.mine}
- else{const ea=await endOf(a.idx);tot=ea.tot-a.tot+b.tot;mine=ea.mine-a.mine+b.mine;for(let k=a.idx+1;k<b.idx;k++){const e=await endOf(k);tot+=e.tot;mine+=e.mine}}
- return{tot:Math.max(0,tot),mine:Math.max(0,mine),h:(b.ts-a.ts)/HOUR}}
-async function netRead(P){
- const now={b:P.block,ts:P.ts,idx:P.idx,tot:P.tot,mine:P.mine},pts=[];
- for(const back of [WIN_H,24,24+WIN_H])pts.push(await readAt(await blockAtTime(P.ts-back*HOUR,P.block,P.ts,P.ms)));
- const wN=await workBetween(pts[0],now),wY=await workBetween(pts[2],pts[1]),per=[];
- for(let k=Math.max(15,P.idx-12);k<P.idx;k++){const e=await endOf(k);if(e.hours>0&&e.tot>0)per.push({idx:k,ts0:e.ts0,ts:e.ts,rate:e.tot/e.hours,share:100*e.mine/e.tot,tot:e.tot,mine:e.mine,pay:POOL*e.mine/e.tot})}
- const st=await tsAt(P.last+1),hCur=(P.ts-st.ts)/HOUR;
- return{at:Date.now(),now:wN.h>0?wN.tot/wN.h:null,yday:wY.h>0?wY.tot/wY.h:null,mine:wN.h>0?wN.mine/wN.h:null,share:wN.tot>0?100*wN.mine/wN.tot:null,per,cur:hCur>0.25?P.tot/hCur:null}}
-let keepNet=null,netBusy=false;
-const NET=()=>keepNet,gB=v=>fN(v/1e9,1)+'B',gM=v=>v>=1e9?fN(v/1e9,2)+'B':fN(v/1e6,1)+'M';
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],dayM=t=>{const d=new Date(t+7*HOUR);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
-const netRatio=N=>N&&N.now&&N.yday?N.now/N.yday:null,lastPer=N=>N&&N.per.length?N.per[N.per.length-1]:null;
-function nw(name,fn){dash.draw(name,el=>{let v=null;try{const N=NET();v=N?fn(N):null}catch(e){}
- el.textContent=v==null?'\u2014':v;if(v!=null||!loading())el.classList.remove('dash-skeleton')})}
-dash.draw('nw_big',el=>{const r=netRatio(NET());el.textContent=r==null?'\u2014':fN(r,2)+'\u00d7 yesterday';
- el.classList.remove('fx-c-acc','fx-c-warn','fx-c-bad');el.classList.add(r==null||r<1.5?'fx-c-acc':r<2?'fx-c-warn':'fx-c-bad');if(r!=null||!loading())el.classList.remove('dash-skeleton')});
-nw('nw_verdict',N=>{const r=netRatio(N);if(r==null)return null;return r>=2?'The network has doubled within a day: time to act.':r>=1.5?'Growing fast: '+fN(100*(r-1),0)+'% more than the same hours yesterday.':r>=1?fN(100*(r-1),0)+'% more than the same hours yesterday. Under 2 times: no action.':fN(100*(1-r),0)+'% less than the same hours yesterday.'});
-nw('nw_now',N=>N.now!=null?gB(N.now):null);nw('nw_yday',N=>N.yday!=null?gB(N.yday):null);
-nw('nw_mine',N=>N.mine!=null?gM(N.mine):null);nw('nw_share',N=>N.share!=null?fN(N.share,4)+'%':null);
-nw('nw_lastshare',N=>{const L=lastPer(N);return L?fN(L.share,4)+'%':null});
-const TARGET=0.025; // the owner's target (raised from 0.02 on 24 Dec 13:45): our share of the network's settled work, in percent
-nw('nw_need',N=>N.now?gM(N.now*TARGET/100):null);
-nw('nw_target',()=>TARGET+'%');
-dash.draw('nw_keep',el=>{const N=NET();let v=null;if(N&&N.now&&N.mine!=null){const need=N.now*TARGET/100;v=need>0?100*N.mine/need:null}
- el.textContent=v==null?'\u2014':fN(v,0)+'% of it';el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');if(v!=null)el.classList.add(v>=100?'fx-c-ok':v>=60?'fx-c-warn':'fx-c-bad')});
-dash.draw('nw_per',el=>{const N=NET();if(!N){el.textContent='\u2014';return}
- const rows=N.per.map(p=>'<span>'+dayM(p.ts0)+' to '+dayM(p.ts)+': <b>'+gB(p.rate)+'</b></span>');if(N.cur)rows.push('<span>this period: <b>'+gB(N.cur)+'</b></span>');el.innerHTML=rows.join('')});
-const dayHM=t=>{const d=new Date(t+7*HOUR);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
-dash.draw('pp_hist',el=>{const N=NET(),P=PAY(),c=payCalc(P);if(!N||!N.per.length){el.textContent=loading()?'\u2014':'';return}
- let sum=0;const rows=N.per.map((p,i)=>{sum+=p.pay;return '<div class="fx-hrow"><span>'+(i+1)+'. '+dayHM(p.ts)+'</span><b>'+fN(p.pay,2)+'</b><span>'+fN(p.share,4)+'% of '+gB(p.tot)+'</span></div>'});
- rows.push('<div class="fx-hrow fx-hsum"><span>Paid in total</span><b>'+fN(sum,2)+'</b><span>'+N.per.length+(N.per.length===1?' payout':' payouts')+'</span></div>');
- if(c&&c.left>0)rows.push('<div class="fx-hrow fx-hnext"><span>Next: about '+dayHM(Date.now()+c.ms)+'</span><b>'+(P.tot?fN(c.close,0):'\u2014')+'</b><span>forecast at the recent pace</span></div>');
- el.innerHTML=rows.join('')});
-// ---- both miners side by side, straight from the chain
-const MK=[ACCT_KEY,'118c84895e83ecb41275087200f10a2ccc1cec46fc116f57af6ec59ca94f664d736e381d1045de598a1faf0887f2294e'],M2='5GgLDa6vepdYv7hePYdMhpyZtXoHC6Jb8uTdM9zGm88HzMM8';
-const K_ACC='0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9',K_CAP='0x539f98b909cfe8e8302962f85ef79ea25bb3ebca2f8052bb57cc401c9814665f',K_MIN='0xdf6dc59751a8ca58ebdcde156d51fc383c8312b14d47df66cbccdda7f2601ff7';
-let duo=null,duoBusy=false,m2offer=null;
-async function readDuo(){if(duoBusy)return;duoBusy=true;try{
- const g=k=>['state_getStorage',[k]],a=await rpcMany([g(K_IDX),g(K_TOT),...MK.flatMap(k=>[g(K_ACC+k),g(K_CAP+k),g(K_MIN+k)])]),ix=leNum(a[0]);
- const c=await rpcMany(MK.map(k=>g(K_PC+tw64c(ix)+k)));
- try{const o=await getJ('https://mailbox.testnet.flop.network/api/session-offers?miner='+M2),l=o&&(o.offers||o.items||o.data||o);m2offer=Array.isArray(l)&&l.length>0}catch(e){m2offer=null}
- duo={at:Date.now(),tot:leNum(a[1]),m:[0,1].map(i=>({free:a[2+3*i]?leNum('0x'+a[2+3*i].slice(34,66))/1e18:0,cap:a[3+3*i]?leNum('0x'+a[3+3*i].slice(2,18)):null,reg:!!a[4+3*i],gn:leNum(c[i])}))};paintDuo()}
- catch(e){console.error(e);if(!duo)document.getElementById('m_at').textContent='chain did not answer, trying again'}finally{duoBusy=false}}
-const H2=()=>{const d=dash.data('miner2');return d.status==='ok'&&d.data&&d.data[0]?d.data[0]:null},fresh=t=>Date.now()-Date.parse(t)<15*60e3;
-function paintHosts(){const set=(id,t)=>{document.getElementById(id).textContent=t},gpu=(u,c,m,mt)=>fN(u)+'%, '+fN(c)+' \u00b0C, '+fN(m/1024)+' of '+fN(mt/1024)+' GB',old=t=>hm(t)+(fresh(t)?'':', no newer reading');
- const a=lastW(),b=H2();
- if(a){const v=wShare(),g=String(a.gpu||'').split(',').map(Number);set('m1_rdy',v==null?'\u2014':fN(v)+'%');set('m1_jobs',fN(+a.op24||0)+' / '+fN(+a.st24||0));set('m1_srv',a.gnt?gnBig(+a.gnt)+' G_n':'none yet');if(g.length>4)set('m1_gpu',gpu(g[0],g[2],g[3],g[4]));set('m1_disk',fN(+a.disk)+'%');set('m1_chk',old(a.t))}
- if(b){const h=(b.hist||[]).filter(x=>x[0]>='2026-12-27T16:40'),v=h.length?100*h.filter(x=>+x[1]===1).length/h.length:null;set('m2_rdy',v==null?'\u2014':fN(v)+'%');set('m2_jobs',fN(b.opened)+' / '+fN(b.settled));set('m2_srv',b.gn?gnBig(b.gn)+' G_n':'none yet');set('m2_gpu',gpu(b.util,b.temp,b.mem,b.mem_total));set('m2_disk',fN(b.disk)+'%');set('m2_chk',old(b.t))}}
-dash.onData(()=>paintHosts());
-function paintDuo(){if(!duo)return;const set=(id,t)=>{document.getElementById(id).textContent=t},B=duo.m[1],S=liveState();
- duo.m.forEach((q,i)=>{const n='m'+(i+1);set(n+'_free',fN(q.free,q.free<1000?1:0));set(n+'_cap',q.cap?fN(q.cap):'not calibrated yet');set(n+'_gn',q.gn?gnBig(q.gn)+' G_n':'none yet');set(n+'_sh',q.gn&&duo.tot?fN(100*q.gn/duo.tot,4)+'%':'0%')});
- set('m1_state',S?S.text:'\u2014');
- const Q=H2(),hot=Q&&fresh(Q.t)?Q:null;set('m2_state',hot&&B.cap&&!hot.model_ok?'Model server down':hot&&B.cap&&!hot.pub?'Public address offline':hot&&B.cap&&!hot.ready?'Not ready':!B.reg?'Not registered':!(B.free>0)&&!B.cap?'Waiting for fee money':!B.cap?'Calibrating':B.gn>0?'Earning':hot&&hot.opened>0?'Ready, first jobs running':hot||m2offer?'Ready, waiting for the first job':'Calibrated');
- const st=[['Sponsored','35,000 FLOP stake, 27 Dec 14:29',B.reg],['Fee money','250 FLOP, 27 Dec 15:16',B.free>0||!!B.cap],['Back in Finland','28 Dec 02:57, RTX 5090 with Qwen3-8B; before that a US RTX PRO 6000 from 27 Dec 19:59 with 16 paid jobs',B.reg],['Calibration','new measurement on the new card',!!B.cap&&B.cap!==383955],['Open to buyers','ready, with a public address',!!(hot&&hot.pub&&hot.ready)||B.gn>0],['First job','a buyer opens a session',!!(hot&&hot.opened>0)||B.gn>0],['First paid job','work credited on the chain',B.gn>0]];
- const now=st.findIndex(x=>!x[2]),ol=document.getElementById('m2_steps');ol.replaceChildren(...st.map((x,i)=>{const li=document.createElement('li'),b=document.createElement('b');li.className=x[2]?'done':i===now?'now':'';b.textContent=x[0];li.append(b,(x[2]?'Done. ':i===now?'Now. ':'Later. ')+x[1]);return li}));
- set('m_at','live, '+hms(duo.at))}
-dash.onData(()=>paintDuo());
-// ---- the current run
-const W0=Date.parse('2026-12-27T15:56:19+07:00'),W1=Date.parse('2026-12-28T01:55:00+07:00'),WB=2055550; // start, end, and the block closest to the start
-const rd=()=>{const d=dash.data('readings');return d.status==='ok'&&d.data?d.data.map(r=>Object.assign({},r,{d:+new Date(r.t)})).sort((a,b)=>a.d-b.d):[]};
-function segs(from,to){ // each reading stands for the time until the next one, at most 20 minutes
- const R=rd(),o=[];for(let i=0;i<R.length;i++){const a=Math.max(R[i].d,from),b=Math.min(i+1<R.length?R[i+1].d:R[i].d,R[i].d+20*60e3,to);if(b>a)o.push({a,b,ok:+R[i].ready===1})}return o}
-const share=S=>{const t=S.reduce((x,q)=>x+q.b-q.a,0);return t>0?100*S.reduce((x,q)=>x+(q.ok?q.b-q.a:0),0)/t:null};
-const wr=()=>rd().filter(r=>r.d>=W0&&r.d<=W1+240e3),lastW=()=>{const R=wr();return R[R.length-1]||null};
-const jp=()=>{const d=dash.data('phases');return d.status==='ok'&&d.data?d.data.find(p=>p.id==='ny3'):null};
-const wh=()=>{const R=lastW();return R?(R.d-W0)/3600e3:0};
-function wd(name,fn,cls){dash.draw(name,el=>{let v=null;try{v=fn()}catch(e){console.error(e)}el.innerHTML=v==null?'\u2014':v;if(cls){el.classList.remove('fx-c-ok','fx-c-warn','fx-c-bad');let c=null;try{c=v==null?null:cls()}catch(e){}if(c)el.classList.add('fx-c-'+c)}})}
-function paintLeft(el){const n=Date.now(),h=x=>{const m=Math.max(0,Math.round(x/60000));return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};el.innerHTML=n<W1?'<b>'+h(n-W0)+'</b> done, <b>'+h(W1-n)+'</b> to go':'finished, the figures below are for the whole run'}
-dash.draw('w_left',{mount:el=>setInterval(()=>paintLeft(el),20000),update:paintLeft});
-dash.draw('w_bar',el=>{el.style.width=Math.max(1,Math.min(100,100*(Date.now()-W0)/(W1-W0)))+'%'});
-const wShare=()=>share(segs(W0,W1));
-wd('w_ready',()=>{const v=wShare();return v==null?null:fN(v)+'%'},()=>{const v=wShare();return v>=80?'ok':v>=50?'warn':'bad'});
-wd('w_now',()=>{const R=lastW();return R?(+R.ready?'ready':'<b>not ready</b>')+' at '+hm(R.t)+' \u00b7 '+fN(R.busy||0)+' working':null});
-wd('w_serv',()=>{const p=lastW(),h=wh();return p&&h>0.1&&p.gnt!=null?short(+p.gnt/h):null});
-wd('w_jobs',()=>{const p=lastW();return p&&p.op24!=null?fN(+p.op24)+' / '+fN(+p.st24):null});
-wd('w_fail',()=>{const R=lastW();return R?fN(+R.sfail||0)+' failed settlements'+(R&&R.dafail!=null?', '+fN(R.dafail)+' failed registrations':''):null});
-wd('w_reg',()=>{const R=lastW();return R&&R.regn?fN(R.regmed)+' s':null},()=>{const v=lastW().regmed;return v<=20?'ok':v<=45?'warn':'bad'});
-wd('w_regn',()=>{const R=lastW();return R&&R.regn?'fastest tenth '+fN(R.reg10)+' s, '+fN(R.regn)+' in the last hour':null});
-const wEnds=()=>{const R=wr().filter(r=>r.nonce!=null&&r.wallet!=null);return R.length>1?[R[0],R[R.length-1],(R[R.length-1].d-R[0].d)/3600e3]:null};
-wd('w_tx',()=>{const e=wEnds();return e&&e[2]>0.1?fN((e[1].nonce-e[0].nonce)/e[2])+' transactions per hour':null});
-wd('w_cost',()=>{const e=wEnds();return e&&e[2]>0.1?fN((e[0].wallet-e[1].wallet)/e[2]):null});
-let wStart=null,wCred=null,wBusy=false,wEnd=null;
-async function readWatch(){if(wBusy||!keepPay||!keepPay.tot||!keepPay.ts)return;wBusy=true;
- try{if(!wStart)wStart=await readAt(await tsAt(WB));
-  let e={b:keepPay.block,ts:keepPay.ts,idx:keepPay.idx,tot:keepPay.tot,mine:keepPay.mine};
-  if(e.ts>W1){if(!wEnd)wEnd=await readAt(await blockAtTime(W1,e.b,e.ts,keepPay.ms));e=wEnd}
-  wCred=await workBetween(wStart,e);dash._run()}catch(x){console.error(x)}finally{wBusy=false}}
-wd('w_cred',()=>wCred&&wCred.h>0.1?short(wCred.mine/wCred.h):null,()=>{const v=wCred.mine/wCred.h;return v>=1e8?'ok':v>=5e7?'warn':'bad'});
-wd('w_credn',()=>wCred&&wCred.tot>0?short(wCred.mine)+' in all, '+fN(100*wCred.mine/wCred.tot,4)+'% of the network \u00b7 goal 100M':'goal 100M G_n');
-dash.draw('w_strip',box=>{const R=rd();if(!R.length)return;const to=R[R.length-1].d,from=to-24*3600e3,S=segs(from,to),w=Math.max(260,box.clientWidth||300),h=42;box.replaceChildren();
- const svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Ready and not ready times over the last 24 hours'),x=d3.scaleUtc().domain([from,to]).range([0,w]);
- svg.append('rect').attr('width',w).attr('height',20).attr('rx',4).style('fill','#243152');
- S.forEach(q=>svg.append('rect').attr('x',x(q.a)).attr('width',Math.max(.6,x(q.b)-x(q.a)+.3)).attr('height',20).style('fill',q.ok?'#34d399':'#f87171'));
- if(W0>from){svg.append('line').attr('x1',x(W0)).attr('x2',x(W0)).attr('y1',-3).attr('y2',24).style('stroke','#e9eefc').style('stroke-width',2)}
- x.ticks(w<500?4:8).forEach(t=>{const px=x(t);if(px>18&&px<w-18)svg.append('text').attr('x',px).attr('y',38).attr('text-anchor','middle').text(hm(t))});
- const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none');
- svg.append('rect').attr('width',w).attr('height',24).style('fill','transparent').on('pointermove pointerdown',ev=>{const [px]=d3.pointer(ev,box),t=+x.invert(px),q=S.find(q=>t>=q.a&&t<q.b);tip.style('display','block').text(hm(t)+' \u00b7 '+(q?(q.ok?'ready':'not ready'):'no reading'));const tw=tip.node().offsetWidth;tip.style('left',Math.max(0,Math.min(w-tw,px-tw/2))+'px').style('top','-32px')}).on('pointerleave',()=>tip.style('display','none'))});
-wd('w_r24',()=>{const R=rd();if(!R.length)return null;const to=R[R.length-1].d,v=share(segs(to-24*3600e3,to));return v==null?null:'<b>'+fN(v)+'%</b> ready \u00b7 the white line is the start of the watch'});
-dash.draw('w_regc',box=>{const D=rd().filter(r=>r.d>=W0&&r.d<=W1+240e3&&r.regn>0);box.replaceChildren();if(D.length<2){box.textContent='Filling up: needs two readings.';return}
- const w=Math.max(260,box.clientWidth||300),h=150,m={l:30,r:10,t:8,b:22},svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('role','img').attr('aria-label','Median and fastest tenth of the registration wait during the watch');
- const x=d3.scaleUtc().domain([W0,W1]).range([m.l,w-m.r]),y=d3.scaleLinear().domain([0,Math.max(60,d3.max(D,r=>r.regmed)*1.1)]).nice(4).range([h-m.b,m.t]);
- const g=svg.append('g').attr('transform','translate('+m.l+',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r)));g.select('.domain').remove();g.selectAll('line').style('stroke','rgba(124,156,245,.14)');
- const gx=svg.append('g').attr('transform','translate(0,'+(h-m.b)+')').call(d3.axisBottom(x).ticks(w<500?4:8).tickFormat(d=>hm(d)).tickSizeOuter(0));gx.select('.domain').style('stroke','#3a4c7a');gx.selectAll('line').style('stroke','#3a4c7a');
- [['reg10','#fbbf24'],['regmed','#38bdf8']].forEach(([k,c])=>{svg.append('path').datum(D).attr('d',d3.line().x(r=>x(r.d)).y(r=>y(r[k]))).style('fill','none').style('stroke',c).style('stroke-width',2);const L=D[D.length-1];svg.append('circle').attr('cx',x(L.d)).attr('cy',y(L[k])).attr('r',4).style('fill',c)});
- const tip=d3.select(box).append('div').attr('class','fx-tip').style('display','none'),bis=d3.bisector(r=>r.d).center;
- svg.append('rect').attr('x',m.l).attr('width',w-m.l-m.r).attr('height',h-m.b).style('fill','transparent').on('pointermove pointerdown',ev=>{const [px]=d3.pointer(ev,box),r=D[bis(D,+x.invert(px))];tip.style('display','block').text(hm(r.t)+' \u00b7 median '+r.regmed+' s, fastest tenth '+r.reg10+' s, '+r.regn+' registrations');const tw=tip.node().offsetWidth;tip.style('left',Math.max(0,Math.min(w-tw,x(r.d)-tw/2))+'px').style('top','0px')}).on('pointerleave',()=>tip.style('display','none'))});
-async function refreshNet(){if(netBusy||!keepPay||!keepPay.block||!keepPay.ts)return;netBusy=true;try{keepNet=await netRead(keepPay);dash._run()}catch(e){console.error(e)}finally{netBusy=false}}
-// what if the tip changes: the cost is certain; the effect on speed was only measured for 0.03 and 0.20
-const TIPS=[0,0.03,0.1,0.2,0.5,1];let tipSel=null;
-function txPerHour(){const d=dash.data('readings');if(d.status!=='ok'||!d.data)return null;const R=d.data.filter(r=>r.nonce!=null);if(R.length<2)return null;
- const b=R[R.length-1],t1=+new Date(b.t),a=R.find(r=>r!==b&&t1-(+new Date(r.t))<=75*60000);if(!a)return null;const h=(t1-(+new Date(a.t)))/3600e3;return h>0.2?(b.nonce-a.nonce)/h:null}
-function paintTip(el){const F=row('facts'),cur=F&&F.tip_flop!=null?+F.tip_flop:0.2,tx=txPerHour();if(tipSel==null)tipSel=cur;
- el.querySelectorAll('button').forEach(b=>{const t=+b.dataset.tip,on=Math.abs(t-tipSel)<1e-9;b.classList.toggle('fx-on',on);b.setAttribute('aria-pressed',on?'true':'false');b.textContent=t+(Math.abs(t-cur)<1e-9?' (now)':'')});
- const o=el.querySelector('.fx-tipout');if(tx==null){o.textContent='Waiting for the machine data.';return}
- const P=PAY(),hours=P&&P.ms?PERIOD*P.ms/3600e3:44,c=tx*tipSel,c0=tx*cur;
- o.innerHTML='At <b>'+fN(tx)+'</b> transactions an hour, a tip of <b>'+tipSel+'</b> FLOP costs <b>'+fN(c)+'</b> FLOP an hour'+(Math.abs(tipSel-cur)<1e-9?'':' (<b>'+sign(c-c0,0)+'</b> against now)')+', about <b>'+fN(c*hours)+'</b> FLOP over one payout period.'}
-dash.draw('x_tip',{mount:el=>{el.innerHTML='<div class="fx-tipbtns" role="group" aria-label="Tip per transaction, in FLOP">'+TIPS.map(t=>'<button type="button" class="fx-chip" data-tip="'+t+'"></button>').join('')+'</div><p class="fx-tipout fx-small"></p>';
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b){tipSel=+b.dataset.tip;paintTip(el)}});return 1},update:el=>paintTip(el)});
-
-const btn=document.getElementById('fx-refresh'),upd=document.getElementById('fx-upd');
-const REPO='kokolo2020/Flop-claude-interface';
-let land=null,busy=false,last=0;
-const getJ=async(u,o,tries)=>{for(let i=0;;i++){try{const r=await fetch(u,Object.assign({cache:'no-store',signal:AbortSignal.timeout(8000)},o||{}));if(!r.ok)throw new Error(u+' '+r.status);return await r.json()}catch(e){if(i+1>=(tries||1))throw e;await new Promise(z=>setTimeout(z,1500))}}};
-let keep={},keepEx=null,keepPay=null,lastD=null,slowBusy=false,chainBusy=false;
-const nap=ms=>new Promise(z=>setTimeout(z,ms));
-function paintPayData(){if(keepPay&&lastD){lastD.pay=[keepPay];dash._set(lastD,'missing');dash._run()}}
-async function refreshChain(){ // the payout numbers, straight from a public chain node
- if(chainBusy)return;chainBusy=true;try{keepPay=await chainRead(keepPay);paintPayData()}catch(e){console.error(e)}finally{chainBusy=false}
- readWatch();if(!keepNet||Date.now()-keepNet.at>290000)refreshNet()}
-async function refreshSlow(){ // our two voucher kinds (explorer) and our lifetime settled work (offer book); one explorer read at a time
- if(slowBusy)return;slowBusy=true;
- try{await nap(1700);let vo=null,mb=null;
-  try{vo=await getJ('/fs/accounts/'+MINER+'/vouchers?limit=20')}catch(e){}
-  try{mb=await getJ('https://mailbox.testnet.flop.network/api/session-offers?miner='+MINER)}catch(e){}
-  const o=keepPay?Object.assign({},keepPay):{};
-  if(vo&&Array.isArray(vo.streams)){const f=n=>vo.streams.find(x=>x.source===n),br=f('MinerBlockReward'),inf=f('MinerInferenceFee');
-   o.br=br?+br.totalUnits/1e18:0;o.brN=br?+br.mints:0;o.brLast=br?+br.lastBlock:null;if(inf)o.inf=+inf.totalUnits/1e18}
-  const arr=mb&&(mb.offers||mb.items||mb.data||mb),rel=Array.isArray(arr)&&arr[0]&&arr[0].onChainFacts&&arr[0].onChainFacts.reliability;
-  if(rel&&+rel.settledVolumeGn>0)o.gnLife=+rel.settledVolumeGn;
-  keepPay=o;paintPayData()}finally{slowBusy=false}}
-async function loadStatus(){
- const tries=await Promise.allSettled([
-  getJ('https://api.github.com/repos/'+REPO+'/contents/status.json?ref=data',{headers:{Accept:'application/vnd.github.raw+json'}}),
-  getJ('https://raw.githubusercontent.com/'+REPO+'/data/status.json?t='+Date.now()),
-  getJ('status.json?t='+Date.now())]);
- const ok=tries.filter(t=>t.status==='fulfilled'&&t.value&&t.value.datasets).map(t=>t.value);
- if(!ok.length)throw new Error('no miner data');
- ok.sort((a,b)=>new Date(b.generated)-new Date(a.generated));return ok[0]}
-async function refresh(){
- if(busy)return;busy=true;last=Date.now();btn.disabled=true;btn.textContent='Refreshing\u2026';
- const [st,bal,vw,jf,ld,ex]=await Promise.allSettled([loadStatus(),getJ('/fi/balances',null,2),getJ('/fi/voucher-windows',null,2),getJ('/fi/job-flow',null,2),land?Promise.resolve(land):getJ('land.json'),getJ('/fs/miners/'+MINER,null,2)]);
- if(ex.status==='fulfilled'&&ex.value&&ex.value.address){try{keepEx=exRow(ex.value)}catch(e){console.error(e)}}
- if(keepEx&&Date.now()-keepEx.at>10*60000)keepEx=null;
- if(ld.status==='fulfilled')land=ld.value;
- if(st.status==='fulfilled'){
-  const D=Object.assign({},st.value.datasets);if(land)D.land=land;
-  const L=Object.assign({},keep);let any=Object.keys(keep).length>0;
-  if(bal.status==='fulfilled'&&bal.value&&bal.value.free!=null){L.free=+bal.value.free;L.vouchers=bal.value.vouchers!=null?+bal.value.vouchers:null;L.block=bal.value.block;L.at=bal.value.at?new Date(bal.value.at).toISOString():null;any=true}
-  if(vw.status==='fulfilled'&&vw.value&&Array.isArray(vw.value.windows)){const w=h=>{const x=vw.value.windows.find(q=>+q.h===h);return x&&x.delta!=null?+x.delta:null};L.v1h=w(1);L.v24h=w(24);any=true}
-  if(jf.status==='fulfilled'&&jf.value&&jf.value.totals){const t=jf.value.totals;L.paid=t.completed;L.incoming=t.incoming;L.open=t.open;L.discarded=t.discarded;L.since=jf.value.jobSince?new Date(jf.value.jobSince).toISOString():null;any=true}
-  if(any){D.live=[L];keep=L}
-  if(keepEx)D.ex=[keepEx];
-  if(keepPay)D.pay=[keepPay];lastD=D;
-  dash._set(D,'missing');dash._run();refreshSlow();
-  const age=Math.max(0,Math.round((Date.now()-new Date(st.value.generated))/60000));
-  let s=(keepEx&&Date.now()-keepEx.at<60000?'Explorer live '+hms(keepEx.at):L.at?'Chain '+hms(L.at):'Live data unavailable')+' \u00b7 machine check '+hm(st.value.generated)+' ('+age+' min old)';
-  if(!st.value.mon_ok)s='Last miner check failed \u00b7 '+s;
-  upd.textContent=s;upd.classList.toggle('fx-bad',!st.value.mon_ok);
- }else{upd.textContent='Could not load the miner data. Try again.';upd.classList.add('fx-bad');dash._set({},'error');dash._run()}
- btn.disabled=false;btn.textContent='Refresh now';busy=false}
-btn.addEventListener('click',refresh);
-let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>dash._run(),150)});
-setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
-setInterval(()=>{if(document.visibilityState==='visible'){refreshChain();readDuo()}},30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000)refresh()});
-dash._run();refresh();refreshChain();readDuo();
-})();
-</script>
-</body></html>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const bk=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+const getJ=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+let C,rows=[];
+const share=t=>t.opened?100*t.paid/t.opened:null,rate=t=>t.hours>0&&t.paid!=null?t.paid/t.hours:null;
+async function load(){
+ if(!C)C=await getJ('calibration.json');
+ let S=null;try{S=(await getJ('https://raw.githubusercontent.com/kokolo2020/Flop-claude-interface/data/status.json?t='+Date.now()))}catch(e){}
+ const ds=S&&S.datasets,rd=ds?ds.readings:[],L=rd[rd.length-1],m2=ds?[].concat(ds.miner2).pop():null;
+ for(const t of C.live){const t0=Date.parse(t.start);t.hours=(Date.now()-t0)/36e5;t.opened=t.paid=t.closed=t.pend=null;
+  try{const j=await getJ('/fs/miners/'+t.address),rs=(j.work&&j.work.recentSessions)||[],nw=rs.filter(s=>+s.openedAt>=t0);t.opened=nw.length;t.paid=nw.filter(s=>s.status==='settled').length;t.pend=nw.filter(s=>s.status==='open').length;t.capped=rs.length>=50&&nw.length===rs.length;
+   const mins=nw.filter(s=>s.status==='settled').map(s=>((+((s.settlement&&s.settlement.timestamp)||s.updatedAt))-s.openedAt)/6e4).sort((a,b)=>a-b);t.mins=mins.length?mins[Math.floor(mins.length/2)]:null;t.gn=nw.reduce((a,s)=>a+(s.status==='settled'?+s.aggregateGn||0:0),0)}catch(e){}
+  if(t.miner===1&&L){const r=rd.filter(x=>Date.parse(x.t)>=t0);t.ready=r.length?100*r.filter(x=>x.ready).length/r.length:null;t.served=L.wstart===t.wstart?(L.gnt||0)/t.hours/1e6:null;t.isReady=!!L.ready;t.at=L.t;t.wallet=L.wallet;t.disk=L.disk;t.restarted=L.wstart!==t.wstart;t.regmed=L.regmed;t.capNow=L.cap;
+   let net=0,h=0;for(let i=1;i<r.length;i++){const d=r[i].wallet-r[i-1].wallet,q=(Date.parse(r[i].t)-Date.parse(r[i-1].t))/36e5;if(Math.abs(d)<150&&q<.5){net+=d;h+=q}}t.flop=h>.5?net/h:null}
+  if(t.miner===2&&m2){const r=(m2.hist||[]).filter(x=>Date.parse(x[0])>=t0);t.ready=r.length?100*r.filter(x=>x[1]).length/r.length:null;t.served=(m2.gn||0)/t.hours/1e6;t.isReady=!!m2.ready;t.at=m2.t;t.disk=m2.disk;t.restarted=m2.wstart!==t.wstart;t.capNow=m2.cap||null;
+   try{t.wallet=(await getJ('https://flopmesh.com/api/account?address='+t.address)).freeFlop}catch(e){}}
+ }
+ rows=[...C.live,...C.ended];now();tests();cards();rules();
+ $('upd').textContent='Two FLOP testnet miners. '+(S?'Servers last read '+bk(S.generated)+' Bangkok time.':'Server readings are not available right now.');
+}
+function now(){const [a,b]=C.live;$('h1c').textContent='Miner 1, '+a.place;$('h2c').textContent='Miner 2, '+b.place;
+ const old=t=>!t.at||Date.now()-Date.parse(t.at)>15*6e4;
+ const R=[['Taking jobs',t=>t.at==null?'Unknown':old(t)?'<span class="warn">Unknown, last read '+bk(t.at)+'</span>':t.isReady?'<span class="ok">Yes</span>':'<span class="bad">No</span>'],
+ ['Card and model',t=>esc(t.card+', '+t.model)],['Limit, G_n per second',t=>f(t.capNow||t.cap)],
+ ['Settings',t=>`${t.slots} slots, ${t.deposit} FLOP deposit, ${t.turns} turns, ${f(t.window)}-block window<span class="sub">Worker ${esc(t.worker)}</span>`],
+ ['Under test',t=>esc(t.change)+'<span class="sub">since '+bk(t.start)+(t.restarted?', worker restarted since':'')+'</span>'],
+ ['New jobs since then',t=>t.opened==null?'Unknown':`${t.capped?'over ':''}${t.opened} opened, <b>${t.paid} paid</b>, ${t.pend} still open`],
+ ['Opening to payment, middle job',t=>t.mins?f(t.mins)+' min':'No paid job yet'],
+ ['Open share of the time',t=>t.ready==null?'–':f(t.ready)+'%'],
+ ['Wallet',t=>t.wallet==null?'–':f(t.wallet)+' FLOP'+(t.flop!=null?`<span class="sub">${t.flop>0?'+':''}${f(t.flop)} an hour</span>`:'')],
+ ['Disk used',t=>t.disk==null?'–':t.disk>=85?`<span class="bad">${t.disk}%</span>`:t.disk+'%'],
+ ['Rental',t=>'$'+f(t.price,2)+' an hour']];
+ $('nowb').innerHTML=R.map(([l,g])=>`<tr><th scope="row">${l}</th><td>${g(a)}</td><td>${g(b)}</td></tr>`).join('')}
+function tests(){const k=$('sort').value,v={start:t=>Date.parse(t.start),share:t=>share(t)??-1,rate:t=>rate(t)??-1,served:t=>t.served??-1}[k];
+ $('testb').innerHTML=[...rows].sort((a,b)=>v(b)-v(a)).map(t=>{const s=share(t);return`<tr class="${t.end?'':'live'}"><td><b>${esc(t.change)}</b><span class="sub">${t.end?bk(t.start):'Running since '+bk(t.start)}, miner ${t.miner}</span></td><td>${t.opened==null?'–':t.opened?`${t.paid} of ${t.opened}, ${f(s)}%<span class="bar"><i style="width:${Math.min(100,s)}%"></i></span>${t.pend?`<span class="sub">${t.pend} still open</span>`:''}`:'No jobs'}</td><td>${esc(t.card)}<span class="sub">${esc(t.place)}, ${esc(t.model)}</span></td><td class="n">${f(t.slots)}</td><td class="n">${t.deposit??'–'}</td><td class="n">${f(t.turns)}</td><td class="n">${f(t.window)}</td><td class="n">${f(t.hours,1)}</td><td class="n">${t.ready==null?'–':f(t.ready)+'%'}</td><td class="n">${f(rate(t),1)}</td><td class="n">${f(t.served)}</td><td class="n">${t.reg==null?'–':t.reg+'%'}</td><td class="n">${t.flop==null?'–':(t.flop>0?'+':'')+f(t.flop)}</td></tr>`}).join('')}
+function cards(){$('cardb').innerHTML=[...C.cards].reverse().map(c=>`<tr><td>${c[0]}</td><td>${esc(c[1])}<span class="sub">${esc(c[2])}</span></td><td>${esc(c[3])}</td><td class="n">${f(c[4])}</td><td class="n">${c[5]?'$'+f(c[5],2):'–'}</td><td class="n">${c[5]?f(c[4]/c[5]):'–'}</td><td class="n">${f(c[6])}</td><td>${esc(c[7])||''}</td></tr>`).join('')}
+function rules(){const g=d=>{const x=C.ended.filter(t=>t.card==='RTX PRO 6000'&&t.turns===128&&t.deposit===d&&t.opened>=20).map(share);x.sort((a,b)=>a-b);const m=x.length/2;return f(x.length%2?x[Math.floor(m)]:(x[m-1]+x[m])/2)+'%'};$('r392').textContent=g(3.92);$('r1').textContent=g(1)}
+$('sort').onchange=tests;
+$('csv').onclick=()=>{const k=['miner','start','end','place','card','model','slots','deposit','turns','window','change','hours','ready','opened','paid','served','reg','flop'],q=v=>v==null?'':'"'+String(v).replace(/"/g,'""')+'"';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([k.join(',')+'\n'+rows.map(t=>k.map(x=>q(t[x])).join(',')).join('\n')],{type:'text/csv'}));a.download='flop-calibration-tests.csv';a.click()};
+const go=()=>load().catch(e=>{$('upd').textContent='The record could not be loaded. Reload the page to try again.'});go();setInterval(go,180000);
+</script></body></html>
