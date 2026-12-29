@@ -171,11 +171,11 @@ const DUR={in:2.6,no:2.8,shuttle:2.7,pay:2.4,refund:3.2,fail:1.6};
 
 // ---- layout: wide screens in one street, phones on three ledges
 let cam=null,V={l:0,r:9},L,W,HH,k=1,ox=0,dpr=1;const cv=$('c'),x=cv.getContext('2d');
-const many=()=>GP.slots>16,desks=(x0,y0,dx,dy)=>many()?Array.from({length:32},(_,i)=>({x:x0+(i%8)*dx,y:y0+(i>>3)*dy})):Array.from({length:16},(_,i)=>({x:x0+(i%8)*dx,y:y0+(i>7?dy:0)}));
+const desks=(x0,y0,dx,dy)=>Array.from({length:16},(_,i)=>({x:x0+(i%4)*dx,y:y0+(i>>2)*dy}));
 const layout=()=>{const w=cv.clientWidth;dpr=Math.min(2,devicePixelRatio||1);
- if(w>=740){W=1800;HH=650;L={wide:1,vault:{x:1590,y:590},gate:{x:150,y:590},desks:desks(300,180,70,76),gpu:{x:430,y:590},pack:{x:720,y:590},road:[800,1085,590],office:{x:1130,y:590},cash:{x:1285,y:590},screen:{x:900,y:120,w:430,h:190},barn:[238,88,602,502]}}
- else{W=620;HH=1482;L={wide:0,vault:{x:330,y:1450},gate:{x:78,y:636},desks:desks(191,310,55,98),gpu:{x:440,y:886},pack:{x:150,y:886},road:[60,300,1131],office:{x:375,y:1131},cash:{x:525,y:1131},screen:{x:22,y:16,w:576,h:182},barn:[158,216,450,420]}}
- const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?660:1640);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
+ if(w>=740){W=1800;HH=650;L={wide:1,vault:{x:1590,y:590},gate:{x:150,y:590},desks:desks(272,152,147,78),gpu:{x:430,y:590},pack:{x:720,y:590},road:[800,1085,590],office:{x:1130,y:590},cash:{x:1285,y:590},screen:{x:900,y:120,w:430,h:190},barn:[238,88,602,502]}}
+ else{W=620;HH=1696;L={wide:0,vault:{x:330,y:1664},gate:{x:78,y:850},desks:desks(218,313,110,157),gpu:{x:440,y:1100},pack:{x:150,y:1100},road:[60,300,1345],office:{x:375,y:1345},cash:{x:525,y:1345},screen:{x:22,y:16,w:576,h:182},barn:[158,216,450,634]}}
+ const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?660:1840);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
 
 // ---- drawing helpers
 const rr=(a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=f;x.fill()};
@@ -215,9 +215,9 @@ const back=()=>{const l=Math.min(-ox,V.l)-60,w=Math.max(W+ox,V.r)+60-l,f=mode!==
  for(let i=-1;i<13;i++){const X=l+((i*173)%w+w)%w,h=150+(i*61%5+5)%5*46;tower(X,92+(i&1)*34,h,i&1?c1:c2,i+2)}
  x.fillStyle='#c3cbe0';x.fillRect(l,hz+66,w,HH);
  if(L.wide){x.fillStyle='#e3e8f3';x.fillRect(l,566,w,HH);x.fillStyle='#c3cbe0';for(let i=0;i<w/120;i++)x.fillRect(l+i*120,600,3,HH);plant(40,572,1.15);plant(1770,574,1)}
- else{const lev=(y,h)=>{x.fillStyle='#d5dbf0';x.fillRect(l,y,w,h);x.fillStyle='#c4cbe8';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,4,h-50);x.fillStyle='#fff7d9';for(let i=0;i<w/208;i++)rr(l+i*208+70,y+20,96,7,3,'#fff7d9')};const slab=y=>{x.fillStyle='#ffffff';x.fillRect(l,y-16,w,22);x.fillStyle='#8f9bc4';x.fillRect(l,y+6,w,14)};lev(656,230);lev(906,225);lev(1151,300);slab(636);slab(886);slab(1131);x.fillStyle='#ffffff';x.fillRect(l,1432,w,120)}};
+ else{const lev=(y,h)=>{x.fillStyle='#d5dbf0';x.fillRect(l,y,w,h);x.fillStyle='#c4cbe8';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,4,h-50);x.fillStyle='#fff7d9';for(let i=0;i<w/208;i++)rr(l+i*208+70,y+20,96,7,3,'#fff7d9')};const slab=y=>{x.fillStyle='#ffffff';x.fillRect(l,y-16,w,22);x.fillStyle='#8f9bc4';x.fillRect(l,y+6,w,14)};lev(870,230);lev(1120,225);lev(1365,300);slab(850);slab(1100);slab(1345);x.fillStyle='#ffffff';x.fillRect(l,1646,w,120)}};
 
-const dsc=()=>L.wide?.45:.5;
+const dsc=()=>L.wide?.42:.5;
 const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide;
  rr(a-(W0?18:8),b-(W0?16:12),w+(W0?36:16),W0?18:13,3,'#1d2340');
  if(W0){x.fillStyle='#ffffff';x.fillRect(a+w-150,b-56,96,40);x.fillStyle='#8f9bc4';for(let i=0;i<5;i++)x.fillRect(a+w-142+i*18,b-48,10,24);ln([[a+60,b-16],[a+60,b-84]],'#8f9bc4',5);ci(a+60,b-88,6,Math.sin(now*4)>0?'#ff5c8a':'#8f9bc4');x.save();x.translate(a+118,b-40);x.rotate(-.5);x.beginPath();x.arc(0,0,28,0,Math.PI);x.fillStyle='#ffffff';x.fill();ln([[0,4],[0,-20]],'#8f9bc4',4);ci(0,-22,5,'#ffc83d');x.restore();ln([[a+118,b-32],[a+118,b-16]],'#8f9bc4',7)}
@@ -228,16 +228,22 @@ const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide;
  if(W0){x.fillStyle='#fff7d9';for(let i=0;i<5;i++)rr(a+44+i*108,b+16,74,6,3,'#fff7d9');sign('The desks',a+w/2,b-28,26)}};
 
 // what each alien is doing: from the live job list when there is one, otherwise from the counts
-const BADGE={Busy:['#0f9f86','#ffffff'],Proof:['#ffc83d','#1d2340'],Pay:['#ff9b3d','#1d2340'],Wait:['#ffe3a0','#1d2340'],Free:['#ffffff','#5a648f']};
+const BADGE={Busy:['#0f9f86','#ffffff'],Proof:['#ffc83d','#1d2340'],Pay:['#ff9b3d','#1d2340'],Wait:['#ffe3a0','#1d2340'],Old:['#ffe3a0','#1d2340'],'Old x2':['#ffe3a0','#1d2340'],Free:['#ffffff','#5a648f']};
 const jobsNow=()=>{const q=mode==='live'&&(gk==='g4'?JB:JA);return q&&q[1]?q[1].filter(r=>r[4]<3).sort((a,b)=>a[4]-b[4]):null};
-const stat=(i,q)=>q&&i<q.length?['Busy','Proof','Pay'][q[i][4]]:!q&&i<S.open?'Busy':i<S.hold?'Wait':'Free';
+let DK={g4:null,a6:null},DM=0,DB=0,DS=1.85;
+const live4=()=>mode==='live'?DK[gk]:null,blkNow=()=>DB+(realNow()-DM)*60/DS,minLeft=b=>Math.max(0,Math.round((b-blkNow())*DS/60));
+const stat=(i,q)=>live4()?live4()[i]?.st||'Free':q&&i<q.length?['Busy','Proof','Pay'][q[i][4]]:!q&&i<S.open?'Busy':i<S.hold?'Wait':'Free';
 const desk=()=>{const q=jobsNow();L.desks.forEach((d,i)=>{const st=stat(i,q),act=st==='Busy',wait=!act&&st!=='Free',shut=i>=S.slots,s=dsc();
  if(shut){rr(d.x-20*s/.6,d.y-26*s,48*s,30*s,3,'#9aa5cf');return}
  man(d.x-6*s,d.y+10*s,{s,p:i*1.7,sit:1,shirt:['#e0457b','#0b6b62','#d9822b','#3b5fa0'][i%4],hat:['#7d88ad','#f1e3c0','#4a2b1a'][i%3],mo:i%2,z:!act&&!wait,face:cheer>0?'happy':wait?'sad':0,al:cheer>0?2.7:act?.9+Math.sin(now*17+i)*.35:.3,ar:cheer>0?-2.7:act?-.9+Math.cos(now*19+i)*.35:-.3});
  rr(d.x-34*s,d.y-26*s,68*s,34*s,4,'#f4f6fb');x.fillStyle='#a3aed0';x.fillRect(d.x-34*s,d.y-26*s,68*s,7*s);
  rr(d.x+2*s,d.y-54*s,30*s,24*s,3,'#1d2340');rr(d.x+5*s,d.y-51*s,24*s,18*s,2,act?(Math.sin(now*6+i)>0?'#8ff0d8':'#55c9b2'):wait?'#ffc83d':'#5a648f');
  if(wait)tx('$?',d.x+17*s,d.y-37*s,14*s+2,'#1d2340')});
- L.desks.forEach((d,i)=>{if(i>=S.slots)return;const st=stat(i,q),[c,f]=BADGE[st],w=L.wide?60:51,h=L.wide?20:21,y=d.y-131*dsc()-h+4;rr(d.x-3-w/2,y,w,h,h/2,'#1d2340');rr(d.x-1.5-w/2,y+1.5,w-3,h-3,h/2,c);tx(st,d.x-3,y+h-5.2,16,f)})};
+ const D4=live4();L.desks.forEach((d,i)=>{if(i>=S.slots)return;const st=stat(i,q),[c,f]=BADGE[st],e=D4?.[i],W0=L.wide,h=W0?20:26,w=W0?64:86,X=W0?d.x+62:d.x-3,y=W0?d.y-55:d.y-131*dsc()-h+4;
+  rr(X-w/2,y,w,h,h/2,'#1d2340');rr(X+1.5-w/2,y+1.5,w-3,h-3,h/2,c);tx(st==='Old x2'?'Old ×2':st,X,y+h-(W0?5:7),W0?15:19,f);if(!e)return;
+  const p=Math.max(.02,Math.min(1,(blkNow()-e.op)/Math.max(1,e.lp-e.op))),m=minLeft(e.lp),bw=W0?72:100,by=W0?d.y+2:d.y+29,late=m<=15;
+  tx(`${e.rc} receipt${e.rc===1?'':'s'}`,X,W0?d.y-20:d.y+25,W0?13.5:17,'#1d2340','center','800');tx(`${m} min left`,X,W0?d.y-5:d.y+61,W0?13.5:17,late?'#a3123f':'#1d2340','center','800');
+  rr(X-bw/2,by,bw,W0?12:16,W0?6:8,'#1d2340');x.save();x.beginPath();x.roundRect(X-bw/2+1.5,by+1.5,bw-3,W0?9:13,6);x.clip();x.fillStyle=late?'#e0457b':st==='Busy'?'#0f9f86':'#8a6a1c';x.fillRect(X-bw/2,by,bw*p,16);x.restore();tx(Math.round(p*100)+'%',X,by+(W0?10:13),W0?10.5:13,'#ffffff')})};
 
 // the A6000: a floating graphics card with bracket, fins, bladed fans, a glowing chip and gold pins
 const card=()=>{const{x:a,y}=L.gpu,on=S.gpu,V1=on?'#b18cff':'#66628f',C=on?'#5ff2ff':'#5a6796',Au=on?'#ffd36b':'#a79a6a',pu=on?.6+Math.sin(now*5)*.4:.2,v=on?1:.1,b=y-12+Math.sin(now*1.6)*3,l=a-112,r=a+126,t0=b-132,b0=b-26;
@@ -266,7 +272,7 @@ const card=()=>{const{x:a,y}=L.gpu,on=S.gpu,V1=on?'#b18cff':'#66628f',C=on?'#5ff
  rr(m-46,t0-13,92,24,6,'#120d38');lit(Au,10*pu);x.strokeStyle=Au;x.lineWidth=2;x.beginPath();x.roundRect(m-46,t0-13,92,24,6);x.stroke();x.shadowBlur=0;tx(GP.chip,m,t0+5,16,on?'#fff3cf':'#b8b2d4');
  if(on)for(let i=0;i<10;i++){const z=(now*.8+i*.31)%1,c=i%2?l+55:r-54;x.globalAlpha=(1-z)*.8;x.beginPath();x.arc(c+Math.sin(i*2.1+z*3)*24,t0-16-z*34,2+z*2.5,0,TAU);x.fillStyle=i%3?C:V1;x.fill()}x.globalAlpha=1;
  const f=now*(on?6:1.2);man(a-164,y,{shirt:'#5a3fc0',al:.4,ar:on?-1.6+Math.sin(f)*.2:-.4,p:3,z:!on,hold:on?(hx,hy)=>{x.save();x.translate(hx+10,hy-17);x.transform(1,-.18,0,1,0,0);rr(-11,-15,26,27,4,'#5ff2ff66');x.strokeStyle='#5ff2ff';x.lineWidth=1.6;x.strokeRect(-11,-15,26,27);for(let i=0;i<3;i++){const h=5+Math.abs(Math.sin(now*4+i))*13;x.fillStyle=i%2?'#ffd36b':'#ffffff';x.fillRect(-7+i*7,8-h,4,h)}x.restore()}:0});
- sign('The GPU',a,b-(L.wide?163:172),L.wide?22:20)};
+ if(!L.wide)sign('The GPU',a,b-(L.wide?163:172),L.wide?22:20)};
 const gpu=()=>{if(gk==='a6')return card();const{x:a,y}=L.gpu,on=S.gpu,C=on?'#5ff2ff':'#53618f',M=on?'#ff6bd6':'#6a6390',pu=on?.6+Math.sin(now*7)*.4:.25,b=y-9+Math.sin(now*1.8)*3;
  const gl=x.createRadialGradient(a,y,8,a,y,150);gl.addColorStop(0,on?'#5ff2ffaa':'#53618f55');gl.addColorStop(1,'#5ff2ff00');x.save();x.translate(0,y);x.scale(1,.16);x.translate(0,-y);x.fillStyle=gl;x.fillRect(a-160,y-160,320,320);x.restore();
  for(const u of[-70,70]){x.beginPath();x.moveTo(a+u-16,b-8);x.lineTo(a+u+16,b-8);x.lineTo(a+u+26,y+2);x.lineTo(a+u-26,y+2);x.fillStyle=on?'#5ff2ff55':'#53618f33';x.fill()}
@@ -281,7 +287,7 @@ const gpu=()=>{if(gk==='a6')return card();const{x:a,y}=L.gpu,on=S.gpu,C=on?'#5ff
  rr(a-56,b-37,112,27,13,'#0a0d28');x.strokeStyle=C;x.lineWidth=2;x.beginPath();x.roundRect(a-56,b-37,112,27,13);x.stroke();tx(GP.chip,a,b-17.5,16,on?'#d9fbff':'#aab4dd');
  if(on)for(let i=0;i<9;i++){const z=(now*.7+i*.37)%1,X=a-96+(i*53)%192+Math.sin(z*5+i)*6;x.globalAlpha=1-z;x.save();x.translate(X,b-132-z*44);x.rotate(z*3+i);rr(-3.5,-3.5,7,7,1.5,i%3?C:M);x.restore()}x.globalAlpha=1;
  const f=now*(on?6:1.2);man(a-152,y,{shirt:'#0b6b62',al:.4,ar:on?-1.5+Math.sin(f)*.25:-.4,p:3,z:!on,hold:on?(hx,hy)=>{ln([[hx,hy],[hx+13,hy-7]],'#ffffff',6);x.beginPath();x.moveTo(hx+14,hy-8);x.lineTo(hx+46,hy-30);x.lineTo(hx+48,hy+6);x.fillStyle='#5ff2ff44';x.fill()}:0});
- sign('The GPU',a,b-(L.wide?158:156),L.wide?22:20)};
+ if(!L.wide)sign('The GPU',a,b-(L.wide?158:156),L.wide?22:20)};
 
 const pack=()=>{const{x:a,y:b}=L.pack,q=Math.min(8,Math.max(1,Math.round((S.open+S.hold)/3)));man(a-46,b,{shirt:'#d9822b',hat:'#4a2b1a',p:5,al:.9+Math.sin(now*7)*.4,ar:-1-Math.cos(now*7)*.4,face:S.lock?'mad':0});
  rr(a-26,b-36,92,34,4,'#f4f6fb');x.fillStyle='#a3aed0';x.fillRect(a-30,b-42,100,9);for(let i=0;i<q;i++)paper(a-10+(i%4)*21,b-54-(i>3?18:0),.9);
@@ -327,11 +333,11 @@ const screen=()=>{const{x:a,y:b,w,h}=L.screen,z=L.wide?.86:1;if(L.wide){x.fillSt
  if(flash){flash.a+=.016;if(flash.a>(flash.d||1.5))flash=null;else{const p=Math.min(1,flash.a*6);x.save();x.translate(a+w/2,b+h+24);x.scale(p,p);x.rotate(-.04);rr(-165,-46,330,92,10,flash.c||'#ffc83d');tx(flash.m||(flash.g?`PAID +${flash.g.toFixed(1)}M`:'JOB PAID'),0,flash.g||flash.s?2:12,38,'#1d2340');if(flash.s)tx(flash.s,0,32,22,'#1d2340');if(flash.g)tx(`+${(flash.g*IV).toFixed(2)} inference voucher`,0,32,22,'#0b6b62');x.restore()}}};
 
 const ring=()=>{const p=hot().find(h=>h[0]===sel);if(!p)return;const y=Math.sin(now*5)*5;x.fillStyle='#ffc83d';x.strokeStyle='#1d2340';x.lineWidth=3;x.beginPath();x.moveTo(p[1]-14,p[5]-22+y);x.lineTo(p[1]+14,p[5]-22+y);x.lineTo(p[1],p[5]-2+y);x.closePath();x.fill();x.stroke()};
-const hot=()=>[['gate',L.gate.x,L.gate.y-75,110,90,L.gate.y-200],['desks',L.barn[0]+L.barn[2]/2,L.barn[1]+L.barn[3]/2-(L.wide?60:0),L.barn[2]/2,L.wide?170:205,L.wide?L.barn[1]-42:L.barn[1]+18],['gpu',L.gpu.x-15,L.gpu.y-75,150,90,L.gpu.y-192],['pack',L.pack.x,L.pack.y-70,95,100,L.pack.y-(S.lock?198:160)],['road',(L.road[0]+L.road[1])/2,L.road[2]-45,(L.road[1]-L.road[0])/2,85,L.road[2]-(L.wide?120:140)],['cash',L.cash.x,L.cash.y-75,75,100,L.cash.y-190],['vault',L.vault.x,L.vault.y-100,150,120,L.vault.y-272],['screen',L.screen.x+L.screen.w/2,L.screen.y+L.screen.h/2,L.screen.w/2,L.screen.h/2,-99]];
+const hot=()=>[['gate',L.gate.x,L.gate.y-75,110,90,L.gate.y-200],['desks',L.barn[0]+L.barn[2]/2,L.barn[1]+L.barn[3]/2-(L.wide?60:0),L.barn[2]/2,L.wide?170:310,L.wide?L.barn[1]-42:L.barn[1]+18],['gpu',L.gpu.x-15,L.gpu.y-75,150,90,L.gpu.y-192],['pack',L.pack.x,L.pack.y-70,95,100,L.pack.y-(S.lock?198:160)],['road',(L.road[0]+L.road[1])/2,L.road[2]-45,(L.road[1]-L.road[0])/2,85,L.road[2]-(L.wide?120:140)],['cash',L.cash.x,L.cash.y-75,75,100,L.cash.y-190],['vault',L.vault.x,L.vault.y-100,150,120,L.vault.y-272],['screen',L.screen.x+L.screen.w/2,L.screen.y+L.screen.h/2,L.screen.w/2,L.screen.h/2,-99]];
 
 const INFO={
 gate:['Gate',()=>`A buyer's program asks: “Do you have a free desk?” The guard answers in seconds. ${mode!=='try'?(S.shut?S.shut[0]==='C'?'The miner is marked not ready right now, so it takes no new jobs, even with free desks. ':'Every desk is booked right now. ':'The gate is open right now. ')+'The buyers walking up are drawn for show: this page does not count refusals live.':`In your test, ${S.refused} were turned away and ${S.taken} taken.`} A refusal costs nothing.`],
-desks:['Desks',()=>`${S.slots} desks, one job each. A job from before 22:38 on 29 Dec is half as big, so two of those share a desk until they end. The sign over each alien says what its job is doing. Busy: open, the buyer can still ask. Proof: finished, the final proof is on its way. Pay: waiting for its payment. Wait: an older job still holds the desk until it is paid or its time runs out. Free: ready for a new job.`],
+desks:['Desks',()=>`${S.slots} desks, one job each. A job from before 22:38 on 29 Dec is half as big, so two of those share a desk until they end. Busy: open, the buyer can still ask. Wait: opened before the last restart, paid only if the buyer comes back. Old ×2: two half-size jobs from before 22:38 share the desk. The bar shows how much of the job's time is used; at 100% it ends and the desk is free. Free: ready for a new job.`],
 gpu:['The GPU',()=>`${gk==='g4'?'The RTX 4090 runs Qwen3-14B and writes the answers.':'The A6000 (RTX PRO 6000) runs Qwen3-14B since 22:38 on 29 Dec (Qwen3-32B from 18:40 to 22:38) and writes the answers.'} It has served ${S.served.toFixed(0)}M G_n so far, against ${S.paid.toFixed(0)}M paid. So the GPU is not the slow part: it often sits idle, waiting for the shuttle.`],
 pack:['Packing',()=>`Every answer needs its own receipt on the chain. This worker puts up to 32 on one shuttle (8 before 16:23 on 29 December), and a finished job's proof and payment go first. ${S.lock?'The signer is locked right now, so nothing new can leave until the last shuttle is accounted for.':'If a shuttle goes missing, the signer locks for a few minutes.'}`],
 road:['The flight to the chain',()=>`This is where jobs are won or lost. ${Math.round(S.landed)} receipts have landed and ${Math.round(S.missed)} missed (${S.landed+S.missed?Math.round(S.landed/(S.landed+S.missed)*100):0}% landed). A missed shuttle goes back and tries again, and the job's clock keeps running (about two hours, less if the buyer chose a shorter one).`],
@@ -475,7 +481,9 @@ const RENT={g4:.633,a6:1.398},numsUi=()=>{const box=$('nums');box.hidden=mode!==
   mk('small','Green marks the better one. The FLOP figure comes with the same number of vouchers, and shrinks as other miners add work.','n'));
  const L2=mk('div');L2.append(table('Health check',[
   ['Taking jobs',g=>{const v=ST2[g==='g4'?1:3];return[v?'Yes':'No',NaN,v?'':'late']}],
-  ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);return h?[`${Math.min(16,h[1])} of 16`]:null}],
+  ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);return h?[`${Math.min(16,h[1])} of 16 (${Math.round(Math.min(16,h[1])/16*100)}%)`]:null}],
+  ['Next desk free',g=>{const d=DK[g];if(!d?.length)return null;const e=d.reduce((a,b)=>b.lp<a.lp?b:a);return['in '+span(minLeft(e.lp))]}],
+  ['Receipts on open jobs',g=>{const d=DK[g];return d?[String(d.reduce((a,e)=>a+e.rc,0))]:null}],
   ['Last payment',g=>{const p=GPUS[g].P.reduce((a,q)=>Math.max(a,q[0]),0);return p?[span(nowM-p)+' ago',NaN,nowM-p>90?'late':'']:null}],
   ['Paid since the last restart',g=>{const e=XN[g];return isFinite(e?.at)?[`${(tot[g]-e.base).toFixed(0)}M in ${span(T-e.at)}`]:null}],
   ['Receipts landed since then',g=>{const e=XN[g]?.reg;return e?[`${Math.round(100*e[0]/Math.max(1,e[0]+e[1]))}% of ${e[0]+e[1]}`]:['Not live']}],
@@ -501,6 +509,16 @@ const le=(h,a=0,n=8)=>{if(!h)return 0;let v=0n;for(let i=n-1;i>=0;i--)v=v<<8n|Bi
 const slotsOf=(h,b)=>{if(!h||h==='0x00')return[];const f=parseInt(h.substr(2,2),16),m=f&3;let n=f>>2,p=1;if(m===1){n=le(h,0,2)>>2;p=2}const o=[];for(let i=0;i<n;i++,p+=44)if(le(h,p+40,4)>b)o.push(h.substr(2+p*2,64));return o};
 let per=null,prev=null,known=new Set(),mac=null,nLive=0,b0=null,busyP=false,lastDoc=0;const stat=t=>{$('sub').dataset.l=t};
 const getMac=async()=>{try{const r=await fetch('https://raw.githubusercontent.com/kokolo2020/Flop-claude-interface/data/status.json?t='+Date.now(),{cache:'no-store'}),d=(await r.json()).datasets;mac={a6:d.readings.at(-1),g4:d.miner2[0]}}catch{}};
+// blake2b with 16 bytes over a job's 32-byte number: the network files a job's records under it
+const b2=id=>{const M=(1n<<64n)-1n,IV=[0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n],SG='0123456789abcdef ea489fd61c02b753 b8c052fdae367194 7931dcbe265a40f8 905724afe1bc683d 2c6a0b834d75fe19 c51fed4a0763928b db7ec13950f4862a 6fe9b308c2d714a5 a2847615fb9e3cd0'.split(' '),ro=(v,n)=>(v>>n|v<<(64n-n))&M,w=k=>{let v=0n;for(let i=7;i>=0;i--)v=v<<8n|BigInt(parseInt(id.substr((k*8+i)*2,2)||'0',16));return v},m=Array.from({length:16},(_,k)=>k<4?w(k):0n),h=IV.slice();h[0]^=0x01010010n;const v=[...h,...IV];v[12]^=32n;v[14]^=M;
+const G=(a,b,c,d,x,y)=>{v[a]=v[a]+v[b]+x&M;v[d]=ro(v[d]^v[a],32n);v[c]=v[c]+v[d]&M;v[b]=ro(v[b]^v[c],24n);v[a]=v[a]+v[b]+y&M;v[d]=ro(v[d]^v[a],16n);v[c]=v[c]+v[d]&M;v[b]=ro(v[b]^v[c],63n)};
+for(let r=0;r<12;r++){const s=[...SG[r%10]].map(c=>m[parseInt(c,16)]);G(0,4,8,12,s[0],s[1]);G(1,5,9,13,s[2],s[3]);G(2,6,10,14,s[4],s[5]);G(3,7,11,15,s[6],s[7]);G(0,5,10,15,s[8],s[9]);G(1,6,11,12,s[10],s[11]);G(2,7,8,13,s[12],s[13]);G(3,4,9,14,s[14],s[15])}
+let o='';for(let k=0;k<2;k++){let q=h[k]^v[k]^v[k+8];for(let i=0;i<8;i++){o+=(q&255n).toString(16).padStart(2,'0');q>>=8n}}return o};
+const OPK='0x130ba67ef498736437f36679a246a754d5474109f00dbcfcae8102edb2b25a6c',EVK='0x130ba67ef498736437f36679a246a754d3c2271bab3ca9ec2de5f674360d974b',KEYS={},OPN={},RCN={};let jobsAt=0,jobsBusy=false;
+const resv=(h,b)=>{if(!h||h==='0x00')return[];const f=parseInt(h.substr(2,2),16);let n=f>>2,p=1;if((f&3)===1){n=le(h,0,2)>>2;p=2}const o=[];for(let i=0;i<n;i++,p+=44){const lp=le(h,p+40,4);if(lp>b)o.push({id:h.substr(2+p*2,64),rate:le(h,p+32,8),lp})}return o};
+const readJobs=async(R0,m)=>{const all=[...R0.g4,...R0.a6],fresh=all.some(j=>!(j.id in OPN));if(jobsBusy||!fresh&&m-jobsAt<1)return;jobsBusy=true;try{const ks=[],own={};for(const j of all){const k=KEYS[j.id]??=b2(j.id)+j.id;if(!(j.id in OPN)){ks.push(OPK+k);own[OPK+k]=['o',j.id]}ks.push(EVK+k);own[EVK+k]=['e',j.id]}
+ const[res]=await rpc([['state_queryStorageAt',[ks]]]);for(const[k,v]of res[0].changes){const[a,id]=own[k]||[];if(a==='o')OPN[id]=le(v,0,4);else if(a==='e')RCN[id]=v?((parseInt(v.substr(2,2),16)&3)===1?le(v,0,2):le(v,0,1))>>2:0}jobsAt=m}catch{}finally{jobsBusy=false}};
+const setDesks=(R0,m,blk,spb)=>{DM=m;DB=blk;DS=spb;for(const g of['g4','a6']){const cap=GPUS[g].cap/16,t0=mac?.[g]?.wstart?mins(mac[g].wstart):0,one=j=>({st:m-(blk-(OPN[j.id]??blk))*spb/60>=t0?'Busy':'Wait',rc:RCN[j.id]||0,op:OPN[j.id]??j.lp-3600,lp:j.lp}),big=R0[g].filter(j=>j.rate>cap*.75).map(one).sort((a,b)=>a.op-b.op),old=R0[g].filter(j=>j.rate<=cap*.75).map(one).sort((a,b)=>a.lp-b.lp),D=big;for(let i=0;i<old.length;i+=2){const a=old[i],b=old[i+1];D.push(b?{st:'Old x2',rc:a.rc+b.rc,op:Math.min(a.op,b.op),lp:b.lp}:{...a,st:'Old'})}DK[g]=D.slice(0,16)}};
 // desks taken: a job holds a share of the miner's power; a new job is one desk, an older one half a desk
 const used=(h,b,g)=>{if(!h||h==='0x00')return 0;const f=parseInt(h.substr(2,2),16);let n=f>>2,p=1,u=0;if((f&3)===1){n=le(h,0,2)>>2;p=2}for(let i=0;i<n;i++,p+=44)if(le(h,p+40,4)>b)u+=le(h,p+32,8);return Math.min(16,Math.ceil(u*16/GPUS[g].cap-.05))};
 const mins=t=>(Date.parse(t)-Date.UTC(2026,11,27,17))/6e4;
@@ -517,7 +535,7 @@ const poll=async()=>{if(busyP||document.hidden&&!sndOn)return;busyP=true;try{
   for(const[g,k]of[['g4','R'],['a6','AR']]){const d=mac?.[g],G=GPUS[g],p=G.R[G.R.length-1];if(!d||!p)continue;const u=g==='g4'?[d.util,d.temp]:String(d.gpu).split(',').map(Number).filter((_,i)=>i===0||i===2),sv=(g==='g4'?d.gn:d.gnt)/1e6;const add=isFinite(G.sv)&&sv>G.sv?sv-G.sv:0;G.sv=sv;o[k]=[[m,d.ready,(g==='g4'?d.open:d.busy)||0,p[3],p[4],p[5],+(p[6]+add).toFixed(1),0,0,u[0]||0,u[1]||0]]}}
  const X0=XN||{},keep=g=>(X0.lim?.[g]||[]).filter(j=>sl[g].some(x=>parseInt(x.slice(0,6),16)===j[0])),spb=m-b0[0]>6?(m-b0[0])*60/(blk-b0[1]):X0.spb||1.82;
  o.X={...X0,m,blk,spb:+spb.toFixed(3),cred:null,lim:{g4:keep('g4'),a6:keep('a6')},g4:{...X0.g4,reg:null,wal:Math.round(wal.g4),disk:mac?.g4?.disk||X0.g4?.disk},a6:{...X0.a6,reg:null,wal:Math.round(wal.a6),disk:mac?.a6?.disk||X0.a6?.disk}};
- merge([{id:'live'+nLive++,data:()=>({j:JSON.stringify(o)})}]);prev={c4,c6};if(JB&&m-JB[0]>20)JB=null,JA=null;jobsUi();numsUi();$('live').textContent='Live from the network';$('live').className='on'}catch(e){$('live').textContent='The network did not answer, trying again';$('live').className=''}finally{busyP=false}};
+ const R0={g4:resv(r[5],blk),a6:resv(r[6],blk)};await readJobs(R0,m);setDesks(R0,m,blk,+spb.toFixed(3));merge([{id:'live'+nLive++,data:()=>({j:JSON.stringify(o)})}]);prev={c4,c6};if(JB&&m-JB[0]>20)JB=null,JA=null;jobsUi();numsUi();$('live').textContent='Live from the network';$('live').className='on'}catch(e){$('live').textContent='The network did not answer, trying again';$('live').className=''}finally{busyP=false}};
 fetch('aliens-seed.json').then(r=>r.json()).then(d=>merge(d.map(([id,j])=>({id,data:()=>({j})})))).catch(()=>{}).then(getMac).then(poll).then(()=>{setInterval(poll,15e3);setInterval(getMac,6e4)})}
 window.__shop={setG,merge,go,J,S,sim:()=>sim,seek,setM,simStep,draw};
 }
