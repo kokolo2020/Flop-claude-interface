@@ -320,7 +320,8 @@ const pick0=(e,a)=>a[e.v*a.length|0];
 // vouchers if the payout happened at time t: the 4090's share of the network's paid work times the pool
 // inference vouchers: 0.017 per million G_n, measured on 11 of this owner's jobs on 24 December
 const IV=.017;
-const vch=()=>(BASE+S.paid)/(at(N,mode==='live'?T1:t,1)*1000)*6220800;
+// a young period has little work in it yet, so shares are taken against at least the last period's total (21,043 B)
+const NETMIN=21043,vch=()=>(BASE+S.paid)/(Math.max(mode==='live'?NETMIN:0,at(N,mode==='live'?T1:t,1))*1000)*6220800;
 const screen=()=>{const{x:a,y:b,w,h}=L.screen,z=L.wide?.86:1;if(L.wide){x.fillStyle='#3a4266';x.fillRect(a+50,b+h,14,566-b-h);x.fillRect(a+w-64,b+h,14,566-b-h)}
  rr(a,b,w,h,12,'#3a4266');rr(a+7,b+7,w-14,h-14,6,'#141a33');const l=a+24,r=a+w-24,tr=mode==='try';
  const tot=(mode==='live'&&C.length?C[C.length-1][1]:(tr?0:BASE)+S.paid).toFixed(1)+'M';
@@ -432,7 +433,7 @@ let JB=null,JA=null,ST2=null;const STG=['Sending receipts','Making the final pro
 // both miners: [minute, 4090 ready, 4090 credit M, A6000 ready, A6000 credit M, the network's credit B]
 const jobsUi=()=>{const box=$('jobs');box.hidden=mode!=='live'||!JB;if(box.hidden)return;const nowM=(Date.now()-Date.UTC(2026,11,27,17))/6e4,mk=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e};box.replaceChildren();
  const part=(name,B,rdy,gn)=>{const sec=mk('section'),h=mk('div',null,'head'),open=B?B[1].filter(j=>j[4]<3).length:0;h.append(mk('h2',name));if(rdy!=null)h.append(mk('em',rdy?'Open for jobs':'Closed for now',rdy?'ok':'no'));sec.append(h);
-  if(gn!=null)sec.append(mk('p',`${gn.toFixed(0)}M paid work this period, worth about ${Math.round(gn/(ST2[5]*1000)*6220800)} FLOP and the same in vouchers if the payout were now.`));
+  if(gn!=null)sec.append(mk('p',`${gn.toFixed(0)}M paid work this period, worth about ${Math.round(gn/(Math.max(NETMIN,ST2[5])*1000)*6220800)} FLOP and the same in vouchers if the payout were now.`));
   sec.append(mk('p',B?`${open?open===1?'1 open job':open+' open jobs':'No open jobs'}, read at ${hm(B[0])}, ${Math.max(0,Math.round(nowM-B[0]))} minutes ago.`:'Jobs not read yet.'));if(!B||!B[1].length)return sec;const ul=mk('ul');
   for(const[id,o,a,l,s]of[...B[1]].sort((p,q)=>p[4]-q[4]||p[1]-q[1])){const p=s===3?100:Math.floor(100*(l+(s===2?1:0))/(a+2)),left=Math.round((lims[id]||o+120)-nowM),li=mk('li'),bar=mk('div',null,'bar'),f=mk('i');f.style.width=p+'%';bar.append(f);
    const st=s===0&&l>=a?'Receipts done, waiting for the buyer':STG[s];li.append(mk('b',st),mk('strong',s===4?'0%':p+'%'),bar,mk('span',`Opened ${hm(o)}. ${l} of ${a} receipts landed.${s<3?left>0?` About ${left} min left.`:' Its time is up.':''}`,s<3&&left<=15?'late':''));ul.append(li)}sec.append(ul);return sec};
@@ -470,15 +471,15 @@ const takeX=v=>{if(!v||!isFinite(v.m)||XN&&XN.m>=v.m)return;XN=v;if(isFinite(v.b
 // the numbers panel under the scene: both miners side by side
 const RENT={g4:.633,a6:1.398},numsUi=()=>{const box=$('nums');box.hidden=mode!=='live'||!XN||!ST2;if(box.hidden)return;const nowM=realNow(),mk=(t,s,c)=>{const e=document.createElement(t);if(s!=null)e.textContent=s;if(c)e.className=c;return e},span=m=>{m=Math.max(0,Math.round(m));return m<60?m+' min':`${m/60|0} h ${m%60} min`};box.replaceChildren();
  const race=mk('div',null,'race');race.append(mk('strong',nowM<END?`Payout in ${span(END-nowM)}`:'Payout block reached'),mk('span',`Expected about ${hm(END)} Bangkok, at block ${PB.toLocaleString('en-US')}. Block ${XN.blk.toLocaleString('en-US')} at ${hm(XN.m)}.`));box.append(race);
- const two=mk('div',null,'two'),G2=['g4','a6'],T=ST2[0],tot={g4:ST2[2],a6:ST2[4]},rate=g=>{const c=GPUS[g].C,a=lastR(c.slice().sort((p,q)=>p[0]-q[0]),T-60);return a?(tot[g]-a[1])/((T-a[0])/60):null},pay=g=>tot[g]/(ST2[5]*1000)*6220800;
+ const two=mk('div',null,'two'),G2=['g4','a6'],T=ST2[0],tot={g4:ST2[2],a6:ST2[4]},rate=g=>{const c=GPUS[g].C,a=lastR(c.slice().sort((p,q)=>p[0]-q[0]),T-60);return a?(tot[g]-a[1])/((T-a[0])/60):null},pay=g=>tot[g]/(Math.max(NETMIN,ST2[5])*1000)*6220800;
  const table=(cap,rows)=>{const t=mk('table'),h=mk('thead'),hr=mk('tr'),b=mk('tbody');t.append(mk('caption',cap));hr.append(mk('td'),mk('th','4090'),mk('th','A6000'));h.append(hr);for(const[n,f,hi]of rows){const tr=mk('tr');tr.append(mk('th',n));const v=G2.map(f),q=hi&&v.every(z=>z&&isFinite(z[1]))?(v[0][1]===v[1][1]?-1:(v[0][1]>v[1][1])===(hi>0)?0:1):-1;v.forEach((z,i)=>{const d=mk('td');d.append(mk('b',z?z[0]:'Not read',i===q?'best':z?.[2]||''));tr.append(d)});b.append(tr)}t.append(h,b);return t};
  const L1=mk('div');L1.append(table('Which miner earns more',[
   ['Paid work this period',g=>[tot[g].toFixed(0)+'M',tot[g]],1],
-  ['Payout if it were now, in FLOP',g=>[Math.round(pay(g)).toLocaleString('en-US'),pay(g)],1],
+  ['Worth at the payout so far, in FLOP',g=>[Math.round(pay(g)).toLocaleString('en-US'),pay(g)],1],
   ['Paid in the last hour',g=>{const v=rate(g);return v==null?null:[v.toFixed(0)+'M',v]},1],
   ['Rent per hour',g=>['$'+RENT[g].toFixed(2),RENT[g]],-1],
   ['Paid work per $1 of rent, last hour',g=>{const v=rate(g);return v==null?null:[(v/RENT[g]).toFixed(0)+'M',v/RENT[g]]},1]]),
-  mk('small','Green marks the better one. The FLOP figure comes with the same number of vouchers, and shrinks as other miners add work.','n'));
+  mk('small','Green marks the better one. The FLOP figure comes with the same number of vouchers. It assumes the network does at least as much work as last period.','n'));
  const L2=mk('div');L2.append(table('Health check',[
   ['Taking jobs',g=>{const v=ST2[g==='g4'?1:3];return[v?'Yes':'No',NaN,v?'':'late']}],
   ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);return h?[`${Math.min(16,h[1])} of 16 (${Math.round(Math.min(16,h[1])/16*100)}%)`]:null}],
@@ -496,7 +497,7 @@ const RENT={g4:.633,a6:1.398},numsUi=()=>{const box=$('nums');box.hidden=mode!==
  const L4=mk('div'),t4=mk('table'),b4=mk('tbody');t4.append(mk('caption','What changed, and what it did'));for(const[m,g,w,res]of XN.log||[]){const tr=mk('tr'),q=mk('td');q.style.textAlign='left';q.append(mk('span',`${g}: ${w} `),mk('b',res));q.lastChild.style.fontSize='inherit';tr.append(mk('th',hm(m)),q);b4.append(tr)}t4.append(b4);if((XN.log||[]).length)L4.append(t4);
  two.append(L3,L4);box.append(two)};
 setInterval(()=>{jobsUi();numsUi()},2e4);
-const newPeriod=m=>{for(const G of Object.values(GPUS)){G.BASE=0;G.T0=m-15;G.from=hm(m);const k=G.K.length?G.K[G.K.length-1][1]:0;G.P.length=G.G.length=G.K.length=G.C.length=G.RF.length=0;G.K.push([m-15,k]);G.C.push([m-15,0]);G.R.splice(0,Math.max(0,G.R.length-1))}N.length=0;N.push([m-15,1]);load(gk)};
+const newPeriod=m=>{for(const G of Object.values(GPUS)){G.BASE=0;G.T0=m-15;G.from=hm(m);const k=G.K.length?G.K[G.K.length-1][1]:0;G.P.length=G.G.length=G.K.length=G.C.length=G.RF.length=0;G.K.push([m-15,0]);G.C.push([m-15,0]);G.R.splice(0,Math.max(0,G.R.length-1))}N.length=0;N.push([m-15,1]);load(gk)};
 const merge=docs=>{let got=0;for(const d of docs){if(seen.has(d.id))continue;try{const o=JSON.parse(d.data().j);seen.add(d.id);if(isFinite(o.NP))newPeriod(o.NP);takeX(o.X);for(const[key,arr]of[...['R','G','P','H','K','C'].flatMap(q=>[[q,GPUS.g4[q]],['A'+q,GPUS.a6[q]]]),['N',N]])for(const row of o[key]||[])if(num(row)&&!arr.some(q=>q[0]===row[0]))arr.push(row),got=1;for(const v of o.F||[])if(isFinite(v)&&!GPUS.g4.RF.includes(v))GPUS.g4.RF.push(v);if(isFinite(o.ny))ny=o.ny;if(Array.isArray(o.J)&&isFinite(o.J[0])&&Array.isArray(o.J[1])&&o.J[1].every(num)&&(!JB||o.J[0]>JB[0]))JB=o.J;if(Array.isArray(o.JA)&&isFinite(o.JA[0])&&Array.isArray(o.JA[1])&&o.JA[1].every(num)&&(!JA||o.JA[0]>JA[0]))JA=o.JA;if(num(o.S)&&o.S.length===6&&(!ST2||o.S[0]>ST2[0]))ST2=o.S}catch{}}jobsUi();
  if(!got)return;for(const a of[N,...Object.values(GPUS).flatMap(g=>[g.R,g.G,g.P,g.H,g.K,g.C])])a.sort((x,y)=>x[0]-y[0]);GPUS.g4.RF.sort((a,b)=>a-b);load(gk);
  if(mode==='live'&&T1-t>3)seek(T1-3);else{idx=EV.findIndex(e=>e.t>t);if(idx<0)idx=EV.length}facts();ui();numsUi()};
