@@ -235,7 +235,7 @@ const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide;
  rr(a,b,w,h,0,'#ffffff');const g=x.createLinearGradient(0,b,0,b+h);g.addColorStop(0,'#cfc9f5');g.addColorStop(1,'#a9b4e6');x.fillStyle=g;x.fillRect(a+10,b+4,w-20,h-4);
  x.fillStyle='#ffffff40';for(let i=0;i<3;i++){x.beginPath();const q=a+30+i*w*.34;x.moveTo(q+60,b+4);x.lineTo(q+110,b+4);x.lineTo(q+30,b+h);x.lineTo(q-20,b+h);x.fill()}
  x.fillStyle='#ffffffb0';for(let i=1;i<4;i++)x.fillRect(a+w*i/4-2,b+4,4,h-4);
- const sc=dsc();for(const y of new Set(L.desks.map(d=>d.y))){rr(a+6,y+8*sc,w-12,W0?6:4,0,'#ffffff');x.fillStyle='#7f8bbd';x.fillRect(a+6,y+8*sc+(W0?6:4),w-12,2)}
+ const sc=dsc();for(const y of new Set(L.desks.map(d=>d.y))){const fy=W0?y+8*sc:y+59;rr(a+6,fy,w-12,W0?6:4,0,'#ffffff');x.fillStyle='#7f8bbd';x.fillRect(a+6,fy+(W0?6:4),w-12,2)}
  if(W0){x.fillStyle='#fff7d9';for(let i=0;i<5;i++)rr(a+44+i*108,b+16,74,6,3,'#fff7d9');sign('The desks',a+w/2,b-28,26)}};
 
 // what each alien is doing: from the live job list when there is one, otherwise from the counts
@@ -255,9 +255,9 @@ const desk=()=>{const q=jobsNow();L.desks.forEach((d,i)=>{const st=stat(i,q),act
  if(wait)tx('$?',d.x+17*s,d.y-37*s,14*s+2,'#1d2340')});
  const D4=live4();L.desks.forEach((d,i)=>{if(i>=S.slots)return;const st=stat(i,q),[c,f]=BADGE[st],e=D4?.[i],W0=L.wide,h=W0?20:26,w=W0?st==='Answering'?82:70:st==='Answering'?100:88,X=W0?d.x+62:d.x-3,y=W0?d.y-55:d.y-131*dsc()-h+4;
   rr(X-w/2,y,w,h,h/2,'#1d2340');rr(X+1.5-w/2,y+1.5,w-3,h-3,h/2,c);tx(st==='Old x2'?'Old ×2':st,X,y+h-(W0?5:7),st==='Answering'||st==='Unknown'?W0?13:16:W0?14.5:18,f);if(!e)return;const fx=mode==='live'?facts1(e,gk):{rc:e.rc,a:null};
-  const p=Math.max(.02,Math.min(1,(blkNow()-e.op)/Math.max(1,e.lp-e.op))),m=minLeft(e.lp),bw=W0?72:100,by=W0?d.y+7:d.y+29,late=m<=15;
-  const gw=mode!=='live'?'':fx.g==null?'work unknown':fx.g>=10?fx.g.toFixed(1)+'M':fx.g>0?fx.g.toFixed(fx.g<1?2:1)+'M':'';const rl=fx.a==null||fx.mm?`${e.rc}/? receipts`:fx.a===0?'no answers':`${fx.rc}/${fx.a} receipts`;if(W0){tx(gw&&fx.g?gw+' unpaid':gw,X,d.y-23.5,12.5,'#1d2340','center','900');tx(rl,X,d.y-10.5,12.5,'#1d2340','center','800');tx(`${m} min left`,X,d.y+2.5,12.5,late?'#a3123f':'#1d2340','center','800')}else{tx(rl,X,d.y+25,15,'#1d2340','center','800');tx(gw&&fx.g?`${gw}, ${m} min`:`${m} min left`,X,d.y+61,gw?15:17,late?'#a3123f':'#1d2340','center','800')}
-  rr(X-bw/2,by,bw,W0?12:16,W0?6:8,'#1d2340');x.save();x.beginPath();x.roundRect(X-bw/2+1.5,by+1.5,bw-3,W0?9:13,6);x.clip();x.fillStyle=late?'#e0457b':'#0f9f86';x.fillRect(X-bw/2,by,bw*p,16);x.restore();tx(Math.round(p*100)+'%',X,by+(W0?10:13),W0?10.5:13,'#ffffff')})};
+  const p=Math.max(.02,Math.min(1,(blkNow()-e.op)/Math.max(1,e.lp-e.op))),m=minLeft(e.lp),bw=W0?72:92,by=W0?d.y-9:d.y+38.5,late=m<=15;
+  const gw=mode!=='live'?'':fx.g==null?'work unknown':fx.g>=10?fx.g.toFixed(1)+'M':fx.g>0?fx.g.toFixed(fx.g<1?2:1)+'M':'';const rl=fx.a==null||fx.mm?`${e.rc}/? receipts`:fx.a===0?'no answers':`${fx.rc}/${fx.a} receipts`;if(W0){tx(gw&&fx.g?gw+' unpaid':gw,X,d.y-23.8,12,'#1d2340','center','900');tx(rl,X,d.y-12,rl.length>13?11.5:12.5,'#1d2340','center','800');}else{if(gw)tx(fx.g?gw+' unpaid':gw,X,d.y+19,14,'#1d2340','center','900');tx(rl,X,d.y+(gw?33.5:28),12.5,'#1d2340','center','800')}
+  rr(X-bw/2,by,bw,W0?12:16,W0?6:8,'#1d2340');x.save();x.beginPath();x.roundRect(X-bw/2+1.5,by+1.5,bw-3,W0?9:13,6);x.clip();x.fillStyle=late?'#e0457b':'#0f9f86';x.fillRect(X-bw/2,by,bw*p,16);x.restore();tx(m+' min left',X,by+(W0?9.8:12.5),W0?10.5:12.5,'#ffffff')})};
 
 // the A6000: a floating graphics card with bracket, fins, bladed fans, a glowing chip and gold pins
 const card=()=>{const{x:a,y}=L.gpu,on=S.gpu,V1=on?'#b18cff':'#66628f',C=on?'#5ff2ff':'#5a6796',Au=on?'#ffd36b':'#a79a6a',pu=on?.6+Math.sin(now*5)*.4:.2,v=on?1:.1,b=y-12+Math.sin(now*1.6)*3,l=a-112,r=a+126,t0=b-132,b0=b-26;
