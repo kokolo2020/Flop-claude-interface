@@ -182,11 +182,13 @@ const DUR={in:2.6,no:2.8,shuttle:2.7,pay:2.4,refund:3.2,fail:1.6};
 
 // ---- layout: wide screens in one street, phones on three ledges
 let cam=null,V={l:0,r:9},L,W,HH,k=1,ox=0,dpr=1;const cv=$('c'),x=cv.getContext('2d');
-const desks=(x0,y0,dx,dy)=>Array.from({length:16},(_,i)=>({x:x0+(i%4)*dx,y:y0+(i>>2)*dy}));
-const layout=()=>{const w=cv.clientWidth;dpr=Math.min(2,devicePixelRatio||1);
- if(w>=740){W=1800;HH=650;L={wide:1,vault:{x:1590,y:590},gate:{x:150,y:590},desks:desks(272,152,147,78),gpu:{x:430,y:590},pack:{x:720,y:590},road:[800,1085,590],office:{x:1130,y:590},cash:{x:1285,y:590},screen:{x:900,y:120,w:430,h:190},barn:[238,88,602,502]}}
- else{W=620;HH=1696;L={wide:0,vault:{x:330,y:1664},gate:{x:78,y:850},desks:desks(218,313,110,157),gpu:{x:440,y:1100},pack:{x:150,y:1100},road:[60,300,1345],office:{x:375,y:1345},cash:{x:525,y:1345},screen:{x:22,y:16,w:576,h:182},barn:[158,216,450,634]}}
- const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?660:1840);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
+const desks=(x0,y0,dx,dy,n)=>Array.from({length:n},(_,i)=>({x:x0+(i%4)*dx,y:y0+(i>>2)*dy}));
+let DN=16;
+const layout=()=>{const w=cv.clientWidth;DN=mode==='live'?Math.min(20,Math.max(16,GP.slots)):16;const X5=DN>16?157:0;// a fifth row of desks when the miner has more than 16
+ dpr=Math.min(2,devicePixelRatio||1);
+ if(w>=740){W=1800;HH=650;L={wide:1,vault:{x:1590,y:590},gate:{x:150,y:590},desks:DN>16?desks(272,148,147,61.5,DN):desks(272,152,147,78,DN),gpu:{x:430,y:590},pack:{x:720,y:590},road:[800,1085,590],office:{x:1130,y:590},cash:{x:1285,y:590},screen:{x:900,y:120,w:430,h:190},barn:[238,88,602,502]}}
+ else{W=620;HH=1696+X5;L={wide:0,x5:X5,vault:{x:330,y:1664+X5},gate:{x:78,y:850+X5},desks:desks(218,313,110,157,DN),gpu:{x:440,y:1100+X5},pack:{x:150,y:1100+X5},road:[60,300,1345+X5],office:{x:375,y:1345+X5},cash:{x:525,y:1345+X5},screen:{x:22,y:16,w:576,h:182},barn:[158,216,450,634+X5]}}
+ const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?660:1840+X5);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
 
 // ---- drawing helpers
 const rr=(a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=f;x.fill()};
@@ -226,7 +228,7 @@ const back=()=>{const l=Math.min(-ox,V.l)-60,w=Math.max(W+ox,V.r)+60-l,f=mode!==
  for(let i=-1;i<13;i++){const X=l+((i*173)%w+w)%w,h=150+(i*61%5+5)%5*46;tower(X,92+(i&1)*34,h,i&1?c1:c2,i+2)}
  x.fillStyle='#c3cbe0';x.fillRect(l,hz+66,w,HH);
  if(L.wide){x.fillStyle='#e3e8f3';x.fillRect(l,566,w,HH);x.fillStyle='#c3cbe0';for(let i=0;i<w/120;i++)x.fillRect(l+i*120,600,3,HH);plant(40,572,1.15);plant(1770,574,1)}
- else{const lev=(y,h)=>{x.fillStyle='#d5dbf0';x.fillRect(l,y,w,h);x.fillStyle='#c4cbe8';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,4,h-50);x.fillStyle='#fff7d9';for(let i=0;i<w/208;i++)rr(l+i*208+70,y+20,96,7,3,'#fff7d9')};const slab=y=>{x.fillStyle='#ffffff';x.fillRect(l,y-16,w,22);x.fillStyle='#8f9bc4';x.fillRect(l,y+6,w,14)};lev(870,230);lev(1120,225);lev(1365,300);slab(850);slab(1100);slab(1345);x.fillStyle='#ffffff';x.fillRect(l,1646,w,120)}};
+ else{const lev=(y,h)=>{x.fillStyle='#d5dbf0';x.fillRect(l,y,w,h);x.fillStyle='#c4cbe8';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,4,h-50);x.fillStyle='#fff7d9';for(let i=0;i<w/208;i++)rr(l+i*208+70,y+20,96,7,3,'#fff7d9')};const slab=y=>{x.fillStyle='#ffffff';x.fillRect(l,y-16,w,22);x.fillStyle='#8f9bc4';x.fillRect(l,y+6,w,14)};{const o=L.x5;lev(870+o,230);lev(1120+o,225);lev(1365+o,300);slab(850+o);slab(1100+o);slab(1345+o);x.fillStyle='#ffffff';x.fillRect(l,1646+o,w,120)}}};
 
 const dsc=()=>L.wide?.42:.5;
 const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide;
@@ -523,7 +525,7 @@ const live=()=>{const top=Math.max(...['g4','a6'].map(g=>GPUS[g].C.at?.(-1)?.[0]
  if(Q.length>12)feed(Q.shift(),1);else if(Q.length&&performance.now()>busyTill&&mode==='live'){const e=Q.shift();feed(e);if(e.k==='pay'){show('settle',0,e.n);setTimeout(()=>show('pay',e.g,e.n),1900);busyTill=performance.now()+5200}else{show(e.k,0,e.n);busyTill=performance.now()+(e.k==='out'?6000:2200)}}};
 setInterval(live,500);
 let XN=null,PB=2160000;const lims={};
-const takeX=v=>{if(!v||!isFinite(v.m)||XN&&XN.m>=v.m)return;XN=v;if(!v.g4||!(v.g4.at>=3675.8))v.g4={...v.g4,at:3675.8,base:266.968,reg:null};if(!v.a6||!(v.a6.at>=3614.75))v.a6={...v.a6,at:3614.75,base:1647.374,reg:null};if(isFinite(v.blk)&&isFinite(v.spb)){PB=(Math.floor(v.blk/86400)+1)*86400;END=v.m+(PB-v.blk)*v.spb/60}for(const g of['g4','a6'])for(const j of v.lim?.[g]||[])lims[j[0]]=j[1]};
+const takeX=v=>{if(!v||!isFinite(v.m)||XN&&XN.m>=v.m)return;XN=v;if(!v.g4||!(v.g4.at>=3675.8))v.g4={...v.g4,at:3675.8,base:266.968,reg:null};if(!v.a6||!(v.a6.at>=4182.25))v.a6={...v.a6,at:4182.25,base:3319.359,reg:null};if(isFinite(v.blk)&&isFinite(v.spb)){PB=(Math.floor(v.blk/86400)+1)*86400;END=v.m+(PB-v.blk)*v.spb/60}for(const g of['g4','a6'])for(const j of v.lim?.[g]||[])lims[j[0]]=j[1]};
 // ---- chance to reach the target: the paid work of this period in pieces of 450 blocks (about 15 minutes), read from the network.
 // the rest of the period is played 2,000 times with runs of 8 real pieces, after first redrawing the history itself, because one day is a small sample
 const HS={rows:[],spb:0,start:0},STEP=450,FC={};
@@ -566,7 +568,7 @@ const RENT={g4:.633,a6:1.398},numsUi=()=>{const box=$('nums');box.hidden=mode!==
   mk('small','Green marks the better one. The FLOP figure comes with the same number of vouchers. It assumes the network does at least as much work as last period.','n'));
  const L2=mk('div');L2.append(table('Health check',[
   ['Taking jobs',g=>{const v=ST2[g==='g4'?1:3];return[v?'Yes':'No',NaN,v?'':'late']}],
-  ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);return h?[`${Math.min(16,h[1])} of 16 (${Math.round(Math.min(16,h[1])/16*100)}%)`]:null}],
+  ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);const n=GPUS[g].slots;return h?[`${Math.min(n,h[1])} of ${n} (${Math.round(Math.min(n,h[1])/n*100)}%)`]:null}],
   ['Held by offers',g=>{const o=offN(g);return o==null?null:[String(o)]}],
   ['Next desk free',g=>{const d=DK[g];if(!d?.length)return null;const e=d.reduce((a,b)=>b.lp<a.lp?b:a);return['in '+span(minLeft(e.lp))]}],
   ['Receipts on open jobs',g=>{const d=DK[g];return d?[String(d.reduce((a,e)=>a+e.rc,0))]:null}],
@@ -594,7 +596,7 @@ const rpc=async c=>{const r=await fetch(RPC,{method:'POST',headers:{'Content-Typ
 const le=(h,a=0,n=8)=>{if(!h)return 0;let v=0n;for(let i=n-1;i>=0;i--)v=v<<8n|BigInt(parseInt(h.substr(2+(a+i)*2,2)||'0',16));return Number(v)};
 const slotsOf=(h,b)=>{if(!h||h==='0x00')return[];const f=parseInt(h.substr(2,2),16),m=f&3;let n=f>>2,p=1;if(m===1){n=le(h,0,2)>>2;p=2}const o=[];for(let i=0;i<n;i++,p+=44)if(le(h,p+40,4)>b)o.push(h.substr(2+p*2,64));return o};
 let per=null,prev=null,known=new Set(),mac=null,nLive=0,b0=null,busyP=false,lastDoc=0;const stat=t=>{$('sub').dataset.l=t};
-const getMac=async()=>{try{const r=await fetch('https://raw.githubusercontent.com/kokolo2020/Flop-claude-interface/data/status.json?t='+Date.now(),{cache:'no-store'}),D9=await r.json(),d=D9.datasets;for(const g of['a6','g4']){const q=D9.jobs?.[g];if(q&&isFinite(q.t)&&Array.isArray(q.jobs)&&q.jobs.every(j=>/^[0-9a-f]{8}$/.test(j[0])&&num(j.slice(1,9))&&/^([0-9a-f]{64})?$/.test(j[9]||'')))JF[g]={t:q.t,of:Array.isArray(q.ch?.of)&&num(q.ch.of)?q.ch.of:null,f:q.f||{},win:q.win,up:(w=>w?(Date.parse(w)-Date.UTC(2026,11,27,17))/6e4:0)(g==='g4'?d.miner2[0]?.wstart:d.readings.at(-1)?.wstart),map:Object.fromEntries(q.jobs.map(j=>[j[0],j]))}}{const q=D9.demand;if(q)for(const g of['a6','g4'])if(q[g]&&isFinite(q[g].t))DEM[g]=q[g]}for(const g of['a6','g4']){const n=JF[g]&&D9.jobs?.[g]?.ch?.slots;if(n>0&&n<=64)GPUS[g].slots=n}mac={a6:d.readings.at(-1),g4:d.miner2[0]}}catch{}};
+const getMac=async()=>{try{const r=await fetch('https://raw.githubusercontent.com/kokolo2020/Flop-claude-interface/data/status.json?t='+Date.now(),{cache:'no-store'}),D9=await r.json(),d=D9.datasets;for(const g of['a6','g4']){const q=D9.jobs?.[g];if(q&&isFinite(q.t)&&Array.isArray(q.jobs)&&q.jobs.every(j=>/^[0-9a-f]{8}$/.test(j[0])&&num(j.slice(1,9))&&/^([0-9a-f]{64})?$/.test(j[9]||'')))JF[g]={t:q.t,of:Array.isArray(q.ch?.of)&&num(q.ch.of)?q.ch.of:null,f:q.f||{},win:q.win,up:(w=>w?(Date.parse(w)-Date.UTC(2026,11,27,17))/6e4:0)(g==='g4'?d.miner2[0]?.wstart:d.readings.at(-1)?.wstart),map:Object.fromEntries(q.jobs.map(j=>[j[0],j]))}}{const q=D9.demand;if(q)for(const g of['a6','g4'])if(q[g]&&isFinite(q[g].t))DEM[g]=q[g]}for(const g of['a6','g4']){const n=JF[g]&&D9.jobs?.[g]?.ch?.slots;if(n>0&&n<=64)GPUS[g].slots=n}if(mode==='live'&&Math.min(20,Math.max(16,GP.slots))!==DN)layout();mac={a6:d.readings.at(-1),g4:d.miner2[0]}}catch{}};
 // blake2b with 16 bytes over a job's 32-byte number: the network files a job's records under it
 const b2=id=>{const M=(1n<<64n)-1n,IV=[0x6a09e667f3bcc908n,0xbb67ae8584caa73bn,0x3c6ef372fe94f82bn,0xa54ff53a5f1d36f1n,0x510e527fade682d1n,0x9b05688c2b3e6c1fn,0x1f83d9abfb41bd6bn,0x5be0cd19137e2179n],SG='0123456789abcdef ea489fd61c02b753 b8c052fdae367194 7931dcbe265a40f8 905724afe1bc683d 2c6a0b834d75fe19 c51fed4a0763928b db7ec13950f4862a 6fe9b308c2d714a5 a2847615fb9e3cd0'.split(' '),ro=(v,n)=>(v>>n|v<<(64n-n))&M,w=k=>{let v=0n;for(let i=7;i>=0;i--)v=v<<8n|BigInt(parseInt(id.substr((k*8+i)*2,2)||'0',16));return v},m=Array.from({length:16},(_,k)=>k<4?w(k):0n),h=IV.slice();h[0]^=0x01010010n;const v=[...h,...IV];v[12]^=32n;v[14]^=M;
 const G=(a,b,c,d,x,y)=>{v[a]=v[a]+v[b]+x&M;v[d]=ro(v[d]^v[a],32n);v[c]=v[c]+v[d]&M;v[b]=ro(v[b]^v[c],24n);v[a]=v[a]+v[b]+y&M;v[d]=ro(v[d]^v[a],16n);v[c]=v[c]+v[d]&M;v[b]=ro(v[b]^v[c],63n)};
@@ -604,9 +606,9 @@ const OPK='0x130ba67ef498736437f36679a246a754d5474109f00dbcfcae8102edb2b25a6c',E
 const resv=(h,b)=>{if(!h||h==='0x00')return[];const f=parseInt(h.substr(2,2),16);let n=f>>2,p=1;if((f&3)===1){n=le(h,0,2)>>2;p=2}const o=[];for(let i=0;i<n;i++,p+=44){const lp=le(h,p+40,4);if(lp>b)o.push({id:h.substr(2+p*2,64),rate:le(h,p+32,8),lp})}return o};
 const readJobs=async(R0,m)=>{const all=[...R0.g4,...R0.a6],fresh=all.some(j=>!(j.id in OPN));if(jobsBusy||!fresh&&m-jobsAt<1)return;jobsBusy=true;try{const ks=[],own={};for(const j of all){const k=KEYS[j.id]??=b2(j.id)+j.id;if(!(j.id in OPN)){ks.push(OPK+k);own[OPK+k]=['o',j.id]}ks.push(EVK+k);own[EVK+k]=['e',j.id]}
  const[res]=await rpc([['state_queryStorageAt',[ks]]]);for(const[k,v]of res[0].changes){const[a,id]=own[k]||[];if(a==='o')OPN[id]=le(v,0,4);else if(a==='e')RCN[id]=v?((parseInt(v.substr(2,2),16)&3)===1?le(v,0,2):le(v,0,1))>>2:0}jobsAt=m}catch{}finally{jobsBusy=false}};
-const setDesks=(R0,m,blk,spb)=>{DM=m;DB=blk;DS=spb;for(const g of['g4','a6']){const cap=GPUS[g].cap/16,t0=mac?.[g]?.wstart?mins(mac[g].wstart):0,one=j=>({id:j.id,rt:j.rate,st:m-(blk-(OPN[j.id]??blk))*spb/60>=t0?'Busy':'Wait',rc:RCN[j.id]||0,op:OPN[j.id]??j.lp-3600,lp:j.lp}),big=R0[g].filter(j=>j.rate>cap*.75).map(one).sort((a,b)=>a.op-b.op),old=R0[g].filter(j=>j.rate<=cap*.75).map(one).sort((a,b)=>a.lp-b.lp),D=big;for(let i=0;i<old.length;i+=2){const a=old[i],b=old[i+1];D.push(b?{st:'Old x2',rc:a.rc+b.rc,op:Math.min(a.op,b.op),lp:b.lp}:{...a,st:'Old'})}DK[g]=D.slice(0,16)}};
+const setDesks=(R0,m,blk,spb)=>{DM=m;DB=blk;DS=spb;for(const g of['g4','a6']){const cap=GPUS[g].cap/GPUS[g].slots,t0=mac?.[g]?.wstart?mins(mac[g].wstart):0,one=j=>({id:j.id,rt:j.rate,st:m-(blk-(OPN[j.id]??blk))*spb/60>=t0?'Busy':'Wait',rc:RCN[j.id]||0,op:OPN[j.id]??j.lp-3600,lp:j.lp}),big=R0[g].filter(j=>j.rate>cap*.75).map(one).sort((a,b)=>a.op-b.op),old=R0[g].filter(j=>j.rate<=cap*.75).map(one).sort((a,b)=>a.lp-b.lp),D=big;for(let i=0;i<old.length;i+=2){const a=old[i],b=old[i+1];D.push(b?{st:'Old x2',rc:a.rc+b.rc,op:Math.min(a.op,b.op),lp:b.lp}:{...a,st:'Old'})}DK[g]=D.slice(0,GPUS[g].slots)}};
 // desks taken: a job holds a share of the miner's power; a new job is one desk, an older one half a desk
-const used=(h,b,g)=>{if(!h||h==='0x00')return 0;const f=parseInt(h.substr(2,2),16);let n=f>>2,p=1,u=0;if((f&3)===1){n=le(h,0,2)>>2;p=2}for(let i=0;i<n;i++,p+=44)if(le(h,p+40,4)>b)u+=le(h,p+32,8);return Math.min(16,Math.ceil(u*16/GPUS[g].cap-.05))};
+const used=(h,b,g)=>{if(!h||h==='0x00')return 0;const f=parseInt(h.substr(2,2),16);let n=f>>2,p=1,u=0;if((f&3)===1){n=le(h,0,2)>>2;p=2}for(let i=0;i<n;i++,p+=44)if(le(h,p+40,4)>b)u+=le(h,p+32,8);const n0=GPUS[g].slots;return Math.min(n0,Math.ceil(u*n0/GPUS[g].cap-.05))};
 // this period's paid work every 450 blocks, from the network's own past; new pieces are added as they appear
 let histBusy=false;const hist=async blk=>{const st=PB-86400;if(HS.start!==st){HS.start=st;HS.rows=[]}const want=[];for(let b=st+400;b<=blk-3;b+=STEP)if(!HS.rows.some(q=>q[0]===b))want.push(b);if(histBusy||!want.length||!TW[per])return;histBusy=true;try{const ks=[PC+TW[per]+AK.a6,PC+TW[per]+AK.g4,K0.t,'0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb'],rows=[];
  for(let i=0;i<want.length;i+=20){const B=want.slice(i,i+20),H=await rpc(B.map(b=>['chain_getBlockHash',[b]])),v=await rpc(H.flatMap(x=>ks.map(k=>['state_getStorage',[k,x]])));B.forEach((b,j)=>rows.push([b,le(v[j*4+3])/1e3,le(v[j*4])/1e6,le(v[j*4+1])/1e6,le(v[j*4+2],0,16)/1e9]))}
