@@ -521,7 +521,7 @@ const live=()=>{const top=Math.max(...['g4','a6'].map(g=>GPUS[g].C.at?.(-1)?.[0]
  if(Q.length>12)feed(Q.shift(),1);else if(Q.length&&performance.now()>busyTill&&mode==='live'){const e=Q.shift();feed(e);if(e.k==='pay'){show('settle',0,e.n);setTimeout(()=>show('pay',e.g,e.n),1900);busyTill=performance.now()+5200}else{show(e.k,0,e.n);busyTill=performance.now()+(e.k==='out'?6000:2200)}}};
 setInterval(live,500);
 let XN=null,PB=2160000;const lims={};
-const takeX=v=>{if(!v||!isFinite(v.m)||XN&&XN.m>=v.m)return;XN=v;if(!v.g4||!(v.g4.at>=3675.8))v.g4={...v.g4,at:3675.8,base:266.968,reg:null};if(isFinite(v.blk)&&isFinite(v.spb)){PB=(Math.floor(v.blk/86400)+1)*86400;END=v.m+(PB-v.blk)*v.spb/60}for(const g of['g4','a6'])for(const j of v.lim?.[g]||[])lims[j[0]]=j[1]};
+const takeX=v=>{if(!v||!isFinite(v.m)||XN&&XN.m>=v.m)return;XN=v;if(!v.g4||!(v.g4.at>=3675.8))v.g4={...v.g4,at:3675.8,base:266.968,reg:null};if(!v.a6||!(v.a6.at>=3614.75))v.a6={...v.a6,at:3614.75,base:1647.374,reg:null};if(isFinite(v.blk)&&isFinite(v.spb)){PB=(Math.floor(v.blk/86400)+1)*86400;END=v.m+(PB-v.blk)*v.spb/60}for(const g of['g4','a6'])for(const j of v.lim?.[g]||[])lims[j[0]]=j[1]};
 // ---- chance to reach the target: the paid work of this period in pieces of 450 blocks (about 15 minutes), read from the network.
 // the rest of the period is played 2,000 times with runs of 8 real pieces, after first redrawing the history itself, because one day is a small sample
 const HS={rows:[],spb:0,start:0},STEP=450,FC={};
@@ -567,7 +567,7 @@ const RENT={g4:.633,a6:1.398},numsUi=()=>{const box=$('nums');box.hidden=mode!==
   ['Desks taken',g=>{const h=lastR(GPUS[g].H,1e9);return h?[`${Math.min(16,h[1])} of 16 (${Math.round(Math.min(16,h[1])/16*100)}%)`]:null}],
   ['Next desk free',g=>{const d=DK[g];if(!d?.length)return null;const e=d.reduce((a,b)=>b.lp<a.lp?b:a);return['in '+span(minLeft(e.lp))]}],
   ['Receipts on open jobs',g=>{const d=DK[g];return d?[String(d.reduce((a,e)=>a+e.rc,0))]:null}],
-  ['Last payment',g=>{const p=GPUS[g].P.reduce((a,q)=>Math.max(a,q[0]),0);return p?[span(nowM-p)+' ago',NaN,nowM-p>90?'late':'']:null}],
+  ['Last payment',g=>{const p=PAYS[g]?.m??0;return p?[span(nowM-p)+' ago',NaN,nowM-p>90?'late':'']:null}],
   ['Paid since the last restart',g=>{const e=XN[g];return isFinite(e?.at)?[`${(tot[g]-e.base).toFixed(0)}M in ${span(T-e.at)}`]:null}],
   ['Receipts landed since then',g=>{const e=XN[g]?.reg;return e?[`${Math.round(100*e[0]/Math.max(1,e[0]+e[1]))}% of ${e[0]+e[1]}`]:['Not live']}],
   ['Wallet, FLOP',g=>{const v=XN[g]?.wal;return v?[v.toLocaleString('en-US'),NaN,v<2000?'late':'']:null}],
