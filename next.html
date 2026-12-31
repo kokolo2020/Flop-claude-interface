@@ -20,7 +20,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-v="now">
 <style>
 #tabs{display:flex;gap:6px;border-bottom:3px solid var(--line);margin-bottom:14px}#tabs button{flex:0 1 220px;border-bottom:0;border-radius:8px 8px 0 0;font-size:18px}#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 header{padding-block:12px}#live{float:right;font-weight:900;margin:0!important}#live.on{color:var(--go)}#live.on::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--go);margin-right:8px;animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.25}}header p{margin-top:6px}
@@ -33,9 +33,8 @@ canvas{display:block;width:100%;cursor:pointer;touch-action:pan-y}
 #pay{font:700 19px/1.2 Unbounded,"Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;color:var(--pay);margin-right:auto}#pay small{font:500 15px/1.2 "Nunito Sans",sans-serif;color:var(--soft);display:block}
 #top nav{display:flex;gap:4px}#top nav a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:8px;color:var(--soft);font-weight:900;text-decoration:none}#top nav a[aria-current]{background:var(--ink);color:var(--bg)}
 #live{font-weight:700;font-size:15px;margin:0!important;float:none!important}
-.v{display:none}body[data-v=now] .v.now,body[data-v=desks] .v.desks,body[data-v=jobs] .v.jobs,body[data-v=goal] .v.goal,body[data-v=buyers] .v.buyers{display:block}
-body[data-v=now] #snd.v.now{display:grid}body[data-v=desks] .ctl.v.desks{display:grid}body:is([data-v=jobs],[data-v=goal],[data-v=buyers]) #xtra.v{display:grid}body[data-v=goal] #nums.v.goal{display:grid}body[data-v=goal] #xtra{padding-bottom:0}
-#xtra .card{display:none}body[data-v=jobs] #xtra .vj,body[data-v=goal] #xtra .vg,body[data-v=buyers] #xtra .vb{display:grid}
+body[data-v=now] .v:not(.now){display:none!important}body[data-v=desks] .v:not(.desks){display:none!important}body[data-v=jobs] .v:not(.jobs){display:none!important}body[data-v=goal] .v:not(.goal){display:none!important}body[data-v=buyers] .v:not(.buyers){display:none!important}
+body[data-v=jobs] #xtra .card:not(.vj),body[data-v=goal] #xtra .card:not(.vg),body[data-v=buyers] #xtra .card:not(.vb){display:none}
 body[data-v=goal] header :is(h1,#sub){display:none}
 #over{padding-block:26px 8px}#over h1{margin-bottom:18px;max-width:22ch}
 #need{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:2px;max-width:860px}#need li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:52px;padding:6px 0;border-bottom:1px solid #6672b855}#need li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}#need b{font-weight:900}#need span{color:var(--soft)}#need a{color:var(--ink);font-weight:900;min-height:44px;display:grid;place-items:center;text-underline-offset:4px}
