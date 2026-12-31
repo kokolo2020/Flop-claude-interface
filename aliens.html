@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Alien miners live</title>
-<meta name="claude:search" content="An animated cartoon that follows one job through a GPU miner in Texas in ten steps, from a buyer's request to payment, the payout timer and the voucher payout. Alien workers in a modern office tower guard the gate, run the GPU, pack receipts and fly a shuttle. Step through it, see what goes wrong, watch the miner live, replay the day or try your own settings.">
+<meta name="claude:search" content="An animated cartoon that follows one job through a GPU miner in Texas in ten steps, from a buyer's request to payment, the payout timer and the voucher payout. Alien workers on a space station guard the gate, run the GPU, pack receipts and fly a shuttle. Step through it, see what goes wrong, watch the miner live, replay the day or try your own settings.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alien miners"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,900&display=swap">
 <style>
@@ -182,13 +182,19 @@ const DUR={in:2.6,no:2.8,shuttle:2.7,pay:2.4,refund:3.2,fail:1.6};
 
 // ---- layout: wide screens in one street, phones on three ledges
 let cam=null,V={l:0,r:9},L,W,HH,k=1,ox=0,dpr=1;const cv=$('c'),x=cv.getContext('2d');
-const desks=(x0,y0,dx,dy,n)=>Array.from({length:n},(_,i)=>({x:x0+(i%4)*dx,y:y0+(i>>2)*dy}));
+const desks=(x0,y0,dx,dy,n,c)=>Array.from({length:n},(_,i)=>({x:x0+(i%c)*dx,y:y0+Math.floor(i/c)*dy}));
+const sigOf=g=>g?g.map(v=>v.t+v.n).join()+'B'+Math.min(8,lostOf(gk).length):'';
 let DN=16;
-const layout=()=>{const w=cv.clientWidth;DN=mode==='live'?Math.min(20,Math.max(16,GP.slots)):16;const X5=DN>16?157:0;// a fifth row of desks when the miner has more than 16
+const NEEDJOB=new Set(['Paying','Proving','Answering','Quiet','Time up','Empty','New','Unknown']);
+const layout=()=>{const w=cv.clientWidth;DN=mode==='live'?Math.min(20,Math.max(16,GP.slots)):16;
  dpr=Math.min(2,devicePixelRatio||1);
- if(w>=740){W=1800;HH=650;L={wide:1,vault:{x:1590,y:590},gate:{x:150,y:590},desks:DN>16?desks(272,148,147,61.5,DN):desks(272,152,147,78,DN),gpu:{x:430,y:590},pack:{x:720,y:590},road:[800,1085,590],office:{x:1130,y:590},cash:{x:1285,y:590},screen:{x:900,y:120,w:430,h:190},barn:[238,88,602,502]}}
- else{W=620;const GS=groups();let Y5=X5,dk=desks(218,313,110,157,DN),bd=[];if(GS){dk=[];let b=222;const nh=(live4()||[]).length;for(const q of GS){const o=q.t==='Other desks',y=b+(o?127:104),st=o?157:134;bd.push({y:b,q});for(let i=0;i<q.n;i++)dk.push({x:218+(i%4)*110,y:y+(i>>2)*st});b=y+(Math.ceil(q.n/4)-1)*st+(o&&dk.length-((q.n-1)%4+1)>=nh?26:69)}bd.tail=b;const lj=lostOf(gk);if(lj.length){const n=Math.min(8,lj.length);bd.bin={y:b,n};b+=34+Math.ceil(n/4)*104+6}Y5=b-850}HH=1696+Y5;L={wide:0,x5:Y5,bands:bd,sig:(GS||[]).map(q=>q.t+q.n).join()+(GS?'B'+Math.min(8,lostOf(gk).length):''),vault:{x:330,y:1664+Y5},gate:{x:78,y:850+Y5},desks:dk,gpu:{x:440,y:1100+Y5},pack:{x:150,y:1100+Y5},road:[60,300,1345+Y5],office:{x:375,y:1345+Y5},cash:{x:525,y:1345+Y5},screen:{x:22,y:16,w:576,h:182},barn:[158,216,450,634+Y5]}}
- const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?660:HH*1.09);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
+ if(w>=740){W=1800;HH=870;const g=810,rows=Math.ceil(DN/4),ch=Math.min(116,498/rows);L={wide:1,cols:4,ch,G:g,vault:{x:1590,y:g},gate:{x:150,y:g},desks:desks(269,104+ch-19,151,ch,DN,4),gpu:{x:430,y:g},pack:{x:720,y:g},road:[800,1085,g],office:{x:1130,y:g},cash:{x:1285,y:g},screen:{x:918,y:250,w:452,h:200},barn:[232,96,616,g-96]}}
+ else{W=620;const cols=w<500?3:4,Z=cols===3?1.32:1,cw=596/cols,GS=groups(),ch=172*Z,cs=140*Z,live=live4(),nh=(live||[]).length,dk=[],bd=[];let b=222;
+  const put=(n,h,y)=>{for(let i=0;i<n;i++)dk.push({x:12+cw*(i%cols+.5),y:y+(Math.floor(i/cols)+1)*h-20*Z})};
+  if(GS)for(const q of GS){const h=q.t!=='Other desks'||dk.length<nh?ch:cs;bd.push({y:b,q});put(q.n,h,b+34);b+=34+Math.ceil(q.n/cols)*h+10}else{put(DN,cs,b+6);b+=6+Math.ceil(DN/cols)*cs+10}
+  const lj=lostOf(gk);if(GS&&lj.length){const n=Math.min(cols*2,lj.length);bd.bin={y:b,n};b+=34+Math.ceil(n/cols)*104*Z+10}
+  const o=b-618;HH=1696+o;L={wide:0,cols,Z,cw,x5:o,bands:bd,sig:sigOf(GS),vault:{x:330,y:1664+o},gate:{x:262,y:850+o},desks:dk,gpu:{x:440,y:1100+o},pack:{x:150,y:1100+o},road:[60,300,1345+o],office:{x:375,y:1345+o},cash:{x:525,y:1345+o},screen:{x:12,y:16,w:596,h:182},barn:[12,216,596,b-216]}}
+ const h=mode==='job'?Math.min(L.wide?w*.5:w*1.08,L.wide?600:640):Math.min(w*HH/W,L.wide?860:HH*1.09);cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;k=h/HH*dpr;ox=(cv.width/k-W)/2;cam=null};
 
 // ---- drawing helpers
 const rr=(a,b,w,h,r,f)=>{x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=f;x.fill()};
@@ -213,38 +219,41 @@ const man=(X,Y,o={})=>{const s=o.s||1,q=o.walk?Math.sin(now*13+(o.p||0)):0,br=Ma
  else{for(const d of[-1,1]){el(d*10.5,hy-4,5.6,bl?1.2:8.6,'#1d2340',d*.42);if(!bl)ci(d*10.5+2,hy-7.5,1.9,'#fff')}if(f==='mad'){ln([[-19,hy-17],[-6,hy-11]],dk,3);ln([[19,hy-17],[6,hy-11]],dk,3)}}
  if(f==='happy'){x.beginPath();x.arc(0,hy+9,5.4,0,Math.PI);x.fillStyle=dk;x.fill()}else if(f==='sad'){x.beginPath();x.arc(0,hy+15,4.4,Math.PI,TAU);x.strokeStyle=dk;x.lineWidth=2.4;x.stroke()}else ln([[-3.5,hy+11],[3.5,hy+11]],dk,2.2);
  const hnd=arm(15,-R1);if(o.hold)o.hold(hnd[0],hnd[1]);x.restore();
- if(o.z){const z=(now*.6+(o.p||0))%1;tx('z',X+14*s+z*10,Y-(104+z*26)*s,20*s+6,`rgba(29,35,64,${.85-z*.85})`)}};
+ if(o.z){const z=(now*.6+(o.p||0))%1;tx('z',X+14*s+z*10,Y-(104+z*26)*s,20*s+6,`rgba(201,210,255,${.95-z*.95})`)}};
 const paper=(a,b,s=1,c='#ffffff')=>{rr(a-9*s,b-12*s,18*s,24*s,2,c);x.fillStyle='#9aa5cf';for(let i=0;i<3;i++)x.fillRect(a-5*s,b-(6-i*6)*s,10*s,2*s)};
 const plant=(a,b,s)=>{for(const[d,h]of[[-.75,46],[-.35,66],[0,78],[.35,64],[.75,44]]){x.beginPath();x.moveTo(a,b-22*s);x.quadraticCurveTo(a+d*14*s-9*s,b-h*.7*s,a+d*42*s,b-h*s);x.quadraticCurveTo(a+d*26*s+7*s,b-h*.5*s,a,b-22*s);x.fillStyle=d<0?'#2f9e7a':'#43b98d';x.fill()}x.beginPath();x.moveTo(a-17*s,b-26*s);x.lineTo(a+17*s,b-26*s);x.lineTo(a+12*s,b);x.lineTo(a-12*s,b);x.fillStyle='#ffffff';x.fill();x.fillStyle='#cfd6e8';x.fillRect(a-17*s,b-26*s,34*s,5*s)};
-const sign=(s,a,b,z=20)=>{z*=.82;x.font=`700 ${z}px Unbounded,"Nunito Sans",sans-serif`;const w=x.measureText(s).width+26;rr(a-w/2,b-z-9,w,z+20,(z+20)/2,'#1d2340');tx(s,a,b+.5,z,'#ffffff','center','rye')};
+const sign=(s,a,b,z=20)=>{z*=.82;x.font=`700 ${z}px Unbounded,"Nunito Sans",sans-serif`;const w=x.measureText(s).width+26;rr(a-w/2,b-z-9,w,z+20,(z+20)/2,'#11153c');x.strokeStyle='#5ff2ff';x.lineWidth=2;x.beginPath();x.roundRect(a-w/2,b-z-9,w,z+20,(z+20)/2);x.stroke();tx(s,a,b+.5,z,'#ffffff','center','rye')};
 const ease=f=>f*f*(3-2*f);
 
-const back=()=>{const l=Math.min(-ox,V.l)-60,w=Math.max(W+ox,V.r)+60-l,f=mode!=='try'?cl((t-T0)/(T1-T0)):.85;const g=x.createLinearGradient(0,0,0,HH*.75);
- const mix=(a,b)=>`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],f)))})`;g.addColorStop(0,mix([20,24,66],[96,150,222]));g.addColorStop(.6,mix([70,58,128],[190,206,246]));g.addColorStop(1,mix([190,110,150],[252,226,232]));x.fillStyle=mix([20,24,66],[96,150,222]);x.fillRect(l,-600,w,602);x.fillStyle=g;x.fillRect(l,0,w,HH);
- x.fillStyle=`rgba(255,255,255,${.9-f})`;if(f<.88)for(let i=0;i<46;i++)x.fillRect(l+(i*197.3)%w,(i*83.7)%(HH*.42),2.4,2.4);
- const hz=L.wide?500:486;ci(L.wide?1440:560,L.wide?150:lerp(hz+90,hz-60,f),L.wide?40:52,mix([240,240,255],[255,226,150]));
- const tower=(X,tw,h,c,q)=>{const y=hz+70-h;rr(X,y,tw,h+10,3,c);x.fillStyle=mix([255,214,122],[236,243,255]);for(let r=0;r<h/26-1;r++)for(let i=0;i<tw/20-1;i++)if((i*7+r*5+q*3)%4)x.fillRect(X+9+i*20,y+12+r*26,11,15)};
- const c1=mix([44,48,104],[150,170,218]),c2=mix([60,60,124],[122,143,200]);
- for(let i=-1;i<13;i++){const X=l+((i*173)%w+w)%w,h=150+(i*61%5+5)%5*46;tower(X,92+(i&1)*34,h,i&1?c1:c2,i+2)}
- x.fillStyle='#c3cbe0';x.fillRect(l,hz+66,w,HH);
- if(L.wide){x.fillStyle='#e3e8f3';x.fillRect(l,566,w,HH);x.fillStyle='#c3cbe0';for(let i=0;i<w/120;i++)x.fillRect(l+i*120,600,3,HH);plant(40,572,1.15);plant(1770,574,1)}
- else{const lev=(y,h)=>{x.fillStyle='#d5dbf0';x.fillRect(l,y,w,h);x.fillStyle='#c4cbe8';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,4,h-50);x.fillStyle='#fff7d9';for(let i=0;i<w/208;i++)rr(l+i*208+70,y+20,96,7,3,'#fff7d9')};const slab=y=>{x.fillStyle='#ffffff';x.fillRect(l,y-16,w,22);x.fillStyle='#8f9bc4';x.fillRect(l,y+6,w,14)};{const o=L.x5;lev(870+o,230);lev(1120+o,225);lev(1365+o,300);slab(850+o);slab(1100+o);slab(1345+o);x.fillStyle='#ffffff';x.fillRect(l,1646+o,w,120)}}};
+const back=()=>{const l=Math.min(-ox,V.l)-60,w=Math.max(W+ox,V.r)+60-l,dn=L.G||0;
+ const g=x.createLinearGradient(0,0,0,L.wide?dn:HH*.6);g.addColorStop(0,'#0c1030');g.addColorStop(.55,'#2a2363');g.addColorStop(1,'#7a4f9c');x.fillStyle='#0c1030';x.fillRect(l,-600,w,602);x.fillStyle=g;x.fillRect(l,0,w,HH);
+ for(let i=0;i<90;i++){const q=(i*37%11)/11;x.globalAlpha=.35+.55*Math.abs(Math.sin(now*.6+i*1.7));ci(l+(i*197.3)%w,(i*83.7)%(L.wide?dn-90:HH*.8),.8+q*1.3,'#ffffff')}x.globalAlpha=1;
+ if(L.wide){const px=1330,py=1010,pr=520,pg=x.createLinearGradient(0,py-pr,0,py-pr+330);pg.addColorStop(0,'#7be0e6');pg.addColorStop(.35,'#3f7fce');pg.addColorStop(1,'#2b3f97');ci(px,py,pr+22,'#7be0e622');ci(px,py,pr+9,'#7be0e633');ci(px,py,pr,pg);x.save();x.beginPath();x.arc(px,py,pr,0,TAU);x.clip();for(const[a,b,p,q]of[[1140,610,130,26],[1390,560,150,20],[1560,690,120,30],[1180,720,170,22]])el(a+Math.sin(now*.05)*14,b,p,q,'#ffffff2b',-.08);x.restore();
+  ci(1650,150,46,'#ffe3b0');ci(1634,142,9,'#eec88c');ci(1664,166,6,'#eec88c');
+  // the station floor
+  x.fillStyle='#4a5398';x.fillRect(l,dn-24,w,HH);x.fillStyle='#5ff2ff';x.fillRect(l,dn-26,w,3);const fg=x.createLinearGradient(0,dn-24,0,HH);fg.addColorStop(0,'#3a4286');fg.addColorStop(1,'#20265c');x.fillStyle=fg;x.fillRect(l,dn-22,w,HH);x.fillStyle='#5ff2ff26';for(let i=0;i<w/120;i++)x.fillRect(l+i*120,dn+18,3,HH);plant(40,dn-14,1.15);plant(1770,dn-14,1)}
+ else{const o=L.x5,lev=(y,h)=>{const q=x.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'#2d3474');q.addColorStop(1,'#232a62');x.fillStyle=q;x.fillRect(l,y,w,h);x.fillStyle='#3b4389';for(let i=0;i<w/104;i++)x.fillRect(l+i*104+40,y+34,3,h-50);for(let i=0;i<w/208;i++){rr(l+i*208+64,y+17,108,11,5,'#5ff2ff22');rr(l+i*208+70,y+20,96,5,3,'#b9f7ff')}},slab=y=>{x.fillStyle='#6a74c2';x.fillRect(l,y-16,w,22);x.fillStyle='#5ff2ff';x.fillRect(l,y-17,w,3);x.fillStyle='#171c4a';x.fillRect(l,y+6,w,14)};
+  lev(620+o,230);lev(870+o,230);lev(1120+o,225);lev(1365+o,300);slab(850+o);slab(1100+o);slab(1345+o);x.fillStyle='#6a74c2';x.fillRect(l,1646+o,w,120);x.fillStyle='#5ff2ff';x.fillRect(l,1645+o,w,3);
+  // arrivals: the airlock the buyers come through
+  const X=470,Y=850+o-16;rr(X-74,Y-172,148,172,[74,74,0,0],'#8b95e0');rr(X-62,Y-160,124,160,[62,62,0,0],'#0c1030');x.save();x.beginPath();x.roundRect(X-62,Y-160,124,160,[62,62,0,0]);x.clip();for(let i=0;i<16;i++)ci(X-60+(i*41)%120,Y-155+(i*57)%150,1.3,'#ffffff');ci(X+34,Y+26,74,'#3f7fce');ci(X+34,Y+26,74,'#7be0e633');x.restore();x.strokeStyle='#5ff2ff';x.lineWidth=2.5;x.beginPath();x.roundRect(X-62,Y-160,124,160,[62,62,0,0]);x.stroke();plant(572,Y,.9)}};
 
 const dsc=()=>L.wide?.42:.5;
-const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide;
- rr(a-(W0?18:8),b-(W0?16:12),w+(W0?36:16),W0?18:13,3,'#1d2340');
- if(W0){x.fillStyle='#ffffff';x.fillRect(a+w-150,b-56,96,40);x.fillStyle='#8f9bc4';for(let i=0;i<5;i++)x.fillRect(a+w-142+i*18,b-48,10,24);ln([[a+60,b-16],[a+60,b-84]],'#8f9bc4',5);ci(a+60,b-88,6,Math.sin(now*4)>0?'#ff5c8a':'#8f9bc4');x.save();x.translate(a+118,b-40);x.rotate(-.5);x.beginPath();x.arc(0,0,28,0,Math.PI);x.fillStyle='#ffffff';x.fill();ln([[0,4],[0,-20]],'#8f9bc4',4);ci(0,-22,5,'#ffc83d');x.restore();ln([[a+118,b-32],[a+118,b-16]],'#8f9bc4',7)}
- rr(a,b,w,h,0,'#ffffff');const g=x.createLinearGradient(0,b,0,b+h);g.addColorStop(0,'#cfc9f5');g.addColorStop(1,'#a9b4e6');x.fillStyle=g;x.fillRect(a+10,b+4,w-20,h-4);
- x.fillStyle='#ffffff40';for(let i=0;i<3;i++){x.beginPath();const q=a+30+i*w*.34;x.moveTo(q+60,b+4);x.lineTo(q+110,b+4);x.lineTo(q+30,b+h);x.lineTo(q-20,b+h);x.fill()}
- x.fillStyle='#ffffffb0';for(let i=1;i<4;i++)x.fillRect(a+w*i/4-2,b+4,4,h-4);
- const sc=dsc();for(const y of new Set(L.desks.map(d=>d.y))){const fy=W0?y+8*sc:y+(L.bands?.tail===y+26?16:59);rr(a+6,fy,w-12,W0?6:4,0,'#ffffff');x.fillStyle='#7f8bbd';x.fillRect(a+6,fy+(W0?6:4),w-12,2)}
- if(!W0&&L.bands)for(const{y,q}of L.bands){const t=groups()?.find(v=>v.t===q.t)||q;{const[bc,bf]=BADGE[q.t]||['#1d2340','#ffffff'];rr(a+10,y,w-20,34,0,bc);tx(q.t,a+24,y+24,20,bf,'left');q.f=bf};tx(`${q.n} ${q.n===1?'desk':'desks'}${t.g>=.05?', '+t.g.toFixed(1)+'M':''}`,a+w-24,y+24,17,q.f,'right')}
- if(!W0&&L.bands?.bin){const B=L.bands.bin,lj=lostOf(gk);rr(a+10,B.y,w-20,34,0,'#e0457b');tx('Bin',a+24,B.y+24,20,'#ffffff','left');tx(`${lj.length} lost in 3 hours, ${lostSum(lj).toFixed(1)}M`,a+w-24,B.y+24,17,'#ffffff','right');x.fillStyle='#8f9bc466';x.fillRect(a+10,B.y+34,w-20,Math.ceil(B.n/4)*104+6);
-  lj.slice(0,B.n).forEach((q,i)=>{const X=215+(i%4)*110,Y=B.y+92+(i>>2)*104,tg=jobTag(q.id,gk),pw=tg.length*9.6+10;can(X,Y,.95);rr(X-pw/2,Y-24,pw,18.5,3,'#ffffff');x.strokeStyle='#1d2340';x.lineWidth=1.4;x.strokeRect(X-pw/2,Y-24,pw,18.5);tx(tg,X,Y-9.5,14.5,'#1d2340');tx(q.g.toFixed(1)+'M lost',X,Y+22,14,'#1d2340')})}
- if(W0&&mode==='live'){const lj=lostOf(gk);if(lj.length){const X=945,Y=590;sh(X,Y,40);can(X,Y,1.7);tx('Bin',X,Y-20,22,'#ffffff');sign(`${lj.length} lost, ${lostSum(lj).toFixed(0)}M`,X,Y-98,18)}}
- if(W0){x.fillStyle='#fff7d9';for(let i=0;i<5;i++)rr(a+44+i*108,b+16,74,6,3,'#fff7d9');sign('The desks',a+w/2,b-28,26)}};
+// the desk deck: one hull, one rail of light per row, coloured headers per group
+const barn=()=>{const[a,b,w,h]=L.barn,W0=L.wide,Z=L.Z||1;
+ if(W0){ln([[a+60,b-10],[a+60,b-74]],'#8b95e0',5);ci(a+60,b-78,6,Math.sin(now*4)>0?'#ff6bd6':'#6a74c2');x.save();x.translate(a+124,b-34);x.rotate(-.5);x.beginPath();x.arc(0,0,28,0,Math.PI);x.fillStyle='#c9d2ff';x.fill();ln([[0,4],[0,-20]],'#8b95e0',4);ci(0,-22,5,'#ffc83d');x.restore();ln([[a+124,b-26],[a+124,b-8]],'#8b95e0',7)}
+ rr(a-8,b-10,w+16,h+(W0?10:12),[26,26,W0?0:12,W0?0:12],'#8b95e0');rr(a-3,b-5,w+6,h+(W0?5:7),[22,22,W0?0:9,W0?0:9],'#1d2358');
+ const g=x.createLinearGradient(0,b,0,b+h);g.addColorStop(0,'#232a66');g.addColorStop(1,'#151a44');rr(a,b,w,h,[19,19,W0?0:8,W0?0:8],g);
+ const cw=W0?151:L.cw,rows=[...new Set(L.desks.map(d=>d.y))];
+ for(const y of rows){const fy=y+(W0?14:15*Z);x.fillStyle='#0d1136';x.fillRect(a+4,fy,w-8,W0?4:5);x.fillStyle='#5ff2ff';x.globalAlpha=.55;x.fillRect(a+4,fy,w-8,1.6);x.globalAlpha=1}
+ if(!W0&&L.bands)for(const{y,q}of L.bands){const t=groups()?.find(v=>v.t===q.t)||q,c=HOLO[q.t]||'#c9d2ff';rr(a,y,w,30,q===L.bands[0].q?[19,19,0,0]:0,c);tx(q.t,a+18,y+22,20,'#11153c','left');tx(`${q.n} ${q.n===1?'desk':'desks'}${t.g>=.05?', '+t.g.toFixed(1)+'M':''}`,a+w-18,y+21.5,17,'#11153c','right')}
+ if(!W0&&L.bands?.bin){const B=L.bands.bin,lj=lostOf(gk);rr(a,B.y,w,30,0,'#ff5f95');tx('Bin',a+18,B.y+22,20,'#11153c','left');tx(`${lj.length} lost in 3 hours, ${lostSum(lj).toFixed(1)}M`,a+w-18,B.y+21.5,17,'#11153c','right');
+  lj.slice(0,B.n).forEach((q,i)=>{x.save();x.translate(a+cw*(i%L.cols+.5),B.y+34+(Math.floor(i/L.cols)*104+66)*Z);x.scale(Z,Z);can(0,0,.95);plate(jobTag(q.id,gk),0,-24,14.5);tx(q.g.toFixed(1)+'M lost',0,22,15,'#ffb3cb');x.restore()})}
+ if(W0&&mode==='live'){const lj=lostOf(gk);if(lj.length){const X=945,Y=L.G;sh(X,Y,40);can(X,Y,1.7);tx('Bin',X,Y-20,22,'#ffffff');sign(`${lj.length} lost, ${lostSum(lj).toFixed(0)}M`,X,Y-98,18)}}
+ if(W0)sign('The desks',a+w/2,b-32,26)};
 
 // what each alien is doing: from the live job list when there is one, otherwise from the counts
+const HOLO={Busy:'#4df0c8',Proof:'#ffd75e',Pay:'#ffab4a',Wait:'#ffe3a0',Old:'#ffe3a0','Old x2':'#ffe3a0',Free:'#9aa6ea',Answering:'#4df0c8',Quiet:'#86d2ff',Proving:'#ffd75e',Paying:'#ffab4a',Empty:'#c3cbff',New:'#a8ffb0',Unknown:'#c3cbff',Offered:'#c6a8ff',Blocked:'#8089c4','Time up':'#ff7fa8'};
+const plate=(s,a,b,z)=>{x.font=`900 ${z}px "Nunito Sans",system-ui,sans-serif`;const w=x.measureText(s).width+14;rr(a-w/2,b,w,z+5,4,'#11153c');x.strokeStyle='#8b95e0';x.lineWidth=1.3;x.beginPath();x.roundRect(a-w/2,b,w,z+5,4);x.stroke();tx(s,a,b+z*.98,z,'#ffffff')};
 const BADGE={Busy:['#0f9f86','#ffffff'],Proof:['#ffc83d','#1d2340'],Pay:['#ff9b3d','#1d2340'],Wait:['#ffe3a0','#1d2340'],Old:['#ffe3a0','#1d2340'],'Old x2':['#ffe3a0','#1d2340'],Free:['#ffffff','#5a648f'],Answering:['#0f9f86','#ffffff'],Quiet:['#cfe9e2','#1d2340'],Proving:['#ffc83d','#1d2340'],Paying:['#ff9b3d','#1d2340'],Empty:['#e3e6f5','#1d2340'],New:['#8ff0d8','#1d2340'],Unknown:['#ffffff','#1d2340'],Offered:['#d9d3f7','#1d2340'],Blocked:['#c9cde0','#1d2340'],'Time up':['#e0457b','#ffffff']};
 // after a change to more, smaller desks the older jobs still hold bigger shares of the GPU: desks without a share left can't take a job
 const blkN=g=>{const D=DK[g],G=GPUS[g];if(!D||D.some(e=>!e.rt))return 0;const one=G.cap/G.slots,open=G.slots-D.length-(offN(g)||0),left=Math.floor((G.cap-D.reduce((a,e)=>a+e.rt,0))/one+.02)-(offN(g)||0);return Math.max(0,Math.min(open,open-Math.max(0,left)))};
@@ -256,23 +265,43 @@ let DK={g4:null,a6:null},DM=0,DB=0,DS=1.85;
 const CAT=['Paying','Proving','Answering','Quiet','Time up','Empty','New','Unknown'],GRP=['Paying','Proving','Answering','Quiet','Time up','Empty','Other desks'];let LV={k:''};
 const live4=()=>{if(mode!=='live'||!DK[gk])return null;const D=DK[gk],k=gk+DM+'|'+(JF[gk]?.t??'')+'|'+Math.floor(realNow()*4);if(LV.k!==k||LV.D!==D){const v=D.map(e=>{const f=facts1(e,gk);return{e,c:CAT.indexOf(f.st),p:f.a?Math.min(1,f.rc/f.a):0}}).sort((a,b)=>a.c-b.c||b.p-a.p||a.e.lp-b.e.lp);LV={k,D,v:v.map(q=>q.e)}}return LV.v},
  groups=()=>{const D=live4();if(!D)return null;const o=GRP.map(()=>[]);for(let i=0;i<GP.slots;i++){const f=D[i]&&facts1(D[i],gk),g=f?GRP.indexOf(f.st):6;o[g<0?6:g].push([i,f?.g||0])}return o.map((q,i)=>({t:GRP[i],n:q.length,g:q.reduce((a,b)=>a+b[1],0)})).filter(q=>q.n)},
- groupSig=()=>L.wide?'':(q=>q?q.map(v=>v.t+v.n).join()+'B'+Math.min(8,lostOf(gk).length):'')(groups());
+ groupSig=()=>L.wide?'':sigOf(groups());
 const blkNow=()=>DB+(realNow()-DM)*60/DS,minLeft=b=>Math.max(0,Math.round((b-blkNow())*DS/60));
 // the miner's own numbers per job, about every 3 minutes: answers, work, last answer, buyer finished, final proof, paid
 const JF={g4:null,a6:null},fresh=g=>JF[g]&&realNow()-JF[g].t<12,facts1=(e,g)=>{const F=JF[g],j=fresh(g)&&e.id?F.map[e.id.slice(0,8)]:null,o={rc:e.rc,a:null,g:null,last:0,end:0,pf:0,st:'Unknown'};if(!fresh(g))return o;if(!j){const om=DM-(DB-e.op)*DS/60;if(om>F.t-1)o.st='New';else if(om>F.t-(F.win||130)+3&&om>(F.up||-1e9)){o.st='Empty';o.a=0;o.g=0}return o}
  o.a=j[2];o.mm=e.rc>j[2];o.g=j[3];o.last=j[4];o.end=j[5];o.pf=j[6];o.st=blkNow()>=e.lp?'Time up':j[5]?o.rc>=j[2]?'Paying':'Proving':!j[2]?'Empty':F.t-j[4]<3.5?'Answering':'Quiet';if(e.rt&&j[3])o.from=DM+(e.op+j[3]*1e6/e.rt-DB)*DS/60;return o};
 const stat=(i,q)=>live4()?(live4()[i]?facts1(live4()[i],gk).st:i<live4().length+(offN(gk)||0)?'Offered':i<live4().length+(offN(gk)||0)+blkN(gk)?'Blocked':'Free'):q&&i<q.length?['Busy','Proof','Pay'][q[i][4]]:!q&&i<S.open?'Busy':i<S.hold?'Wait':'Free';
-const desk=()=>{const q=jobsNow(),D9=live4(),idn=i=>D9?.[i]?.id?parseInt(D9[i].id.slice(2,8),16):i;L.desks.forEach((d,i)=>{const st=stat(i,q),act=st==='Busy'||st==='Answering',wait=!act&&!['Free','Offered','Blocked','Quiet','Empty','New','Unknown','Time up'].includes(st),shut=i>=S.slots,s=dsc();
- if(shut){rr(d.x-20*s/.6,d.y-26*s,48*s,30*s,3,'#9aa5cf');return}
- man(d.x-6*s,d.y+10*s,{s,p:idn(i)%97*1.7,sit:1,shirt:['#e0457b','#0b6b62','#d9822b','#3b5fa0'][idn(i)%4],hat:['#7d88ad','#f1e3c0','#4a2b1a'][idn(i)%3],mo:idn(i)%2,z:st==='Free',face:cheer>0?'happy':wait?'sad':0,al:cheer>0?2.7:act?.9+Math.sin(now*17+i)*.35:.3,ar:cheer>0?-2.7:act?-.9+Math.cos(now*19+i)*.35:-.3});
- rr(d.x-34*s,d.y-26*s,68*s,34*s,4,'#f4f6fb');x.fillStyle='#a3aed0';x.fillRect(d.x-34*s,d.y-26*s,68*s,7*s);
- rr(d.x+2*s,d.y-54*s,30*s,24*s,3,'#1d2340');rr(d.x+5*s,d.y-51*s,24*s,18*s,2,act?(Math.sin(now*6+i)>0?'#8ff0d8':'#55c9b2'):wait?'#ffc83d':'#5a648f');
- if(wait)tx('$?',d.x+17*s,d.y-37*s,14*s+2,'#1d2340')});
- const D4=live4();L.desks.forEach((d,i)=>{if(i>=S.slots)return;const st=stat(i,q),[c,f]=BADGE[st],e=D4?.[i],W0=L.wide,h=W0?20:26,w=W0?st==='Answering'?82:70:st==='Answering'?100:88,X=W0?d.x+62:d.x-3,y=W0?d.y-55:d.y-131*dsc()-h+4;
-  if(W0||!L.bands?.length||GRP.indexOf(st)<0){rr(X-w/2,y,w,h,h/2,'#1d2340');rr(X+1.5-w/2,y+1.5,w-3,h-3,h/2,c);tx(st==='Old x2'?'Old ×2':st,X,y+h-(W0?5:7),st==='Answering'||st==='Unknown'||st==='Offered'||st==='Blocked'||st==='Time up'?W0?13:16:W0?14.5:18,f)}if(!e)return;if(e.id){const tg=jobTag(e.id,gk),z=W0?11.5:14.5,pw=tg.length*z*.66+10,px=d.x-(W0?0:3),py=W0?d.y-9:d.y-13;rr(px-pw/2,py,pw,z+4,3,'#ffffff');x.strokeStyle='#1d2340';x.lineWidth=1.4;x.strokeRect(px-pw/2,py,pw,z+4);tx(tg,px,py+z,z,'#1d2340')}const fx=mode==='live'?facts1(e,gk):{rc:e.rc,a:null};
-  const p=Math.max(.02,Math.min(1,(blkNow()-e.op)/Math.max(1,e.lp-e.op))),m=minLeft(e.lp),bw=W0?72:92,by=W0?d.y-9:d.y+38.5,late=m<=15;
-  const gw=mode!=='live'?'':fx.g==null?'work unknown':fx.g>=10?fx.g.toFixed(1)+'M':fx.g>0?fx.g.toFixed(fx.g<1?2:1)+'M':'';const rl=fx.a==null||fx.mm?`${e.rc}/? receipts`:fx.a===0?'no answers':`${Math.round(100*fx.rc/fx.a)}% · ${fx.rc}/${fx.a}`;if(W0){tx(gw&&fx.g?gw+' unpaid':gw,X,d.y-23.8,12,'#1d2340','center','900');tx(rl,X,d.y-12,rl.length>13?11.5:12.5,'#1d2340','center','800');}else{if(gw)tx(fx.g?gw+' unpaid':gw,X,d.y+19,14,'#1d2340','center','900');tx(rl,X,d.y+(gw?33.5:28),12.5,'#1d2340','center','800')}
-  rr(X-bw/2,by,bw,W0?12:16,W0?6:8,'#1d2340');x.save();x.beginPath();x.roundRect(X-bw/2+1.5,by+1.5,bw-3,W0?9:13,6);x.clip();x.fillStyle=late?'#e0457b':'#0f9f86';x.fillRect(X-bw/2,by,bw*p,16);x.restore();tx(st==='Time up'?'time is up':m+' min left',X,by+(W0?9.8:12.5),W0?10.5:12.5,'#ffffff')})};
+// one hover pod: shell chair, alien, floating console. The console's rim is the job's clock
+const pod=(X,Y,s,o)=>{const{c,act,z,wait,i,used,late}=o,b=Math.sin(now*1.7+i*1.3)*2.2*s,y=Y+b,lit=act||wait||o.on;
+ const g=x.createRadialGradient(X,Y+11*s,2,X,Y+11*s,50*s);g.addColorStop(0,c+(lit?'99':'3a'));g.addColorStop(1,c+'00');x.save();x.translate(0,(Y+11*s)*.74);x.scale(1,.26);x.fillStyle=g;x.beginPath();x.arc(X,Y+11*s,50*s,0,TAU);x.fill();x.restore();
+ for(const d of[-24,24]){x.beginPath();x.moveTo(X+(d-5)*s,y-2*s);x.lineTo(X+(d+5)*s,y-2*s);x.lineTo(X+d*s,y+(lit?11+Math.sin(now*23+i+d)*2.5:5)*s);x.fillStyle=c+(lit?'cc':'55');x.fill()}
+ x.beginPath();x.moveTo(X-31*s,y-8*s);x.bezierCurveTo(X-44*s,y-60*s,X-36*s,y-116*s,X,y-117*s);x.bezierCurveTo(X+36*s,y-116*s,X+44*s,y-60*s,X+31*s,y-8*s);x.closePath();x.fillStyle='#38408c';x.fill();x.strokeStyle=c+(lit?'':'88');x.lineWidth=2.4*s;x.stroke();
+ man(X,y+4*s,{s,p:o.p,sit:1,shirt:['#e0457b','#0f9f86','#e08a34','#4f78d6'][o.k%4],mo:0,z,face:cheer>0?'happy':late?'sad':0,al:cheer>0?2.7:act?.75+Math.sin(now*15+i)*.3:.35,ar:cheer>0?-2.7:act?-.75+Math.cos(now*17+i)*.3:-.35});
+ // console
+ const cg=x.createLinearGradient(0,y-30*s,0,y+4*s);cg.addColorStop(0,'#eef1ff');cg.addColorStop(1,'#8c96da');x.beginPath();x.moveTo(X-48*s,y-30*s);x.quadraticCurveTo(X,y-20*s,X+48*s,y-30*s);x.lineTo(X+36*s,y-3*s);x.quadraticCurveTo(X,y+5*s,X-36*s,y-3*s);x.closePath();x.fillStyle=cg;x.fill();
+ const rim=f=>{x.beginPath();x.moveTo(X-48*s,y-30*s);const e=(1-f)*(1-f),m=2*f*(1-f);if(f>=1)x.quadraticCurveTo(X,y-20*s,X+48*s,y-30*s);else x.quadraticCurveTo(X-48*s+48*s*f,y-30*s+10*s*f,X-48*s*e+48*s*f*f,y-30*s*e-20*s*m-30*s*f*f)};x.lineCap='round';x.lineWidth=5*s;rim(1);x.strokeStyle='#11153c';x.stroke();if(used!=null){x.lineWidth=3.6*s;rim(Math.max(.04,used));x.strokeStyle=late?'#ff5f95':c;x.stroke()}else if(lit){x.lineWidth=2.4*s;rim(1);x.strokeStyle=c;x.stroke()}
+ return y};
+// the hologram over a desk: state and minutes left, work not paid yet, and how much of it is proven
+const holo=(X,y,w,h,c,f,on)=>{const n=9;x.beginPath();x.moveTo(X-w/2+n,y);x.lineTo(X+w/2,y);x.lineTo(X+w/2,y+h-n);x.lineTo(X+w/2-n,y+h);x.lineTo(X-w/2,y+h);x.lineTo(X-w/2,y+n);x.closePath();x.fillStyle='#0b0f34e8';x.fill();x.fillStyle=c+'20';x.fill();x.strokeStyle=c;x.lineWidth=1.8;x.stroke();
+ if(on){x.save();x.clip();x.globalAlpha=.16;x.fillStyle=c;x.fillRect(X-w/2,y+((now*26+f*17)%(h+24))-12,w,9);x.restore()}};
+const desk=()=>{const q=jobsNow(),D=live4(),W0=L.wide,ZZ=L.Z||1;L.desks.forEach((d,i)=>{if(i>=S.slots){return}const st=stat(i,q),c=HOLO[st],e=D?.[i],act=st==='Busy'||st==='Answering',wait=['Proof','Pay','Wait','Old','Old x2','Proving','Paying'].includes(st),k=e?.id?parseInt(e.id.slice(2,8),16):i;
+ const m=e?minLeft(e.lp):0,late=!!e&&m<=15,used=e?Math.min(1,(blkNow()-e.op)/Math.max(1,e.lp-e.op)):null,s=W0?.56:.66;
+ x.save();if(!W0){x.translate(d.x,d.y);x.scale(ZZ,ZZ);x.translate(-d.x,-d.y)}
+ const X=d.x,cx=W0?X+72:X,P=0;
+ // the beam that carries the picture
+ const beam=(x0,x1,y1)=>{const g=x.createLinearGradient(0,d.y-20*s,0,y1);g.addColorStop(0,c+'66');g.addColorStop(1,c+'08');x.beginPath();if(W0){x.moveTo(X+22*s,d.y-26*s);x.lineTo(x0,y1);x.lineTo(x0,y1+(x1))}else{x.moveTo(X-20*s,d.y-26*s);x.lineTo(x0,y1);x.lineTo(x1,y1);x.lineTo(X+20*s,d.y-26*s)}x.closePath();x.fillStyle=g;x.fill()};
+ if(e){if(W0)beam(cx-44,68,d.y-70);else beam(X-66,X+66,d.y-85)}else if(st!=='Free'&&st!=='Blocked'){if(W0)beam(cx-42,16,d.y-47);else beam(X-46,X+46,d.y-97)}
+ const py=pod(X,d.y,s,{c,act,wait,z:st==='Free',i,p:k%97*1.7,k,used,late,on:!!e||st==='Offered'});
+ if(e){const fx=facts1(e,gk),gw=fx.g==null?'?':fx.g>=10?fx.g.toFixed(1)+'M':fx.g>0?fx.g.toFixed(fx.g<1?2:1)+'M':'0',pr=fx.a?Math.min(1,fx.rc/fx.a):0,un=fx.a==null||fx.mm,rl=un?`${e.rc}/?`:fx.a===0?'no answers':`${fx.rc}/${fx.a}`,tl=st==='Time up'?'over':m+' min',lc=late?'#ff9dbd':'#ffffff';
+  const w=W0?88:140,h=W0?80:67,y=W0?d.y-76:d.y-152,l=cx-w/2+8,r=cx+w/2-8;
+  holo(cx,y,w,h,c,i,act||wait);
+  if(W0){tx(st,l+1,y+15,13.5,c,'left');tx(gw,l,y+37,21,'#ffffff','left');const n=fx.a||1;bar(l,y+43,w-16,6,pr,un?0:n,c);tx(rl,l,y+61.5,12,'#ffffff','left','800');if(!un&&fx.a)tx(Math.round(pr*100)+'%',r,y+61.5,12,c,'right');tx(st==='Time up'?'time is over':m+' min left',l,y+74.5,11.5,lc,'left','800')}
+  else{if(GRP.indexOf(st)<0){tx(st,l,y+16.5,14.5,c,'left');tx(tl,r,y+16.5,14,lc,'right')}else tx(st==='Time up'?'time is over':m+' min left',l,y+16.5,14.5,lc,'left');tx(gw,l,y+41,22,'#ffffff','left');tx(un?'':fx.a?Math.round(pr*100)+'%':'',r,y+40.5,16.5,c,'right');bar(l,y+51,un||!fx.a?w-16:w-20-x.measureText(rl).width*0-44,8,pr,un?0:fx.a||1,c);tx(rl,r,y+(un||!fx.a?41:59.5),13.5,'#ffffff','right','800')}
+  if(e.id)plate(jobTag(e.id,gk),X,py-(W0?14:16.5),W0?10:13)}
+ else{const w=W0?84:104,h=W0?24:26,y=W0?d.y-52:d.y-115;x.globalAlpha=st==='Free'||st==='Blocked'?.85:1;holo(cx,y,w,h,c,i,act);tx(st==='Old x2'?'Old ×2':st,cx,y+h/2+5.6,W0?14.5:16.5,c);x.globalAlpha=1}
+ x.restore()})};
+// one block per answer while there is room, lit when its receipt is on the chain
+const bar=(l,y,w,h,p,n,c)=>{if(n>0&&n<=16){const g=2,b=(w-g*(n-1))/n;for(let i=0;i<n;i++)rr(l+i*(b+g),y,b,h,1.5,i<Math.round(p*n)?c:'#ffffff2e')}else{rr(l,y,w,h,h/2,'#ffffff2e');if(p>0)rr(l,y,Math.max(h,w*p),h,h/2,c)}};
 
 // the A6000: a floating graphics card with bracket, fins, bladed fans, a glowing chip and gold pins
 const card=()=>{const{x:a,y}=L.gpu,on=S.gpu,V1=on?'#b18cff':'#66628f',C=on?'#5ff2ff':'#5a6796',Au=on?'#ffd36b':'#a79a6a',pu=on?.6+Math.sin(now*5)*.4:.2,v=on?1:.1,b=y-12+Math.sin(now*1.6)*3,l=a-112,r=a+126,t0=b-132,b0=b-26;
@@ -332,9 +361,9 @@ const gate=()=>{const{x:a,y:b}=L.gate;const no=A.some(e=>e.k==='no'&&e.a>.9&&e.a
  man(a+30,b,{s:1.12,dir:-1,shirt:'#1d2340',hat:'#f1c550',hair:'#1d2340',p:1,face:no?'mad':0,ar:no?-2.2+Math.sin(now*22)*.3:-.5,al:.5});sign(S.shut?S.shut[0]==='C'?'Closed':'Full':'Gate',a-(L.wide?0:4),b-172,L.wide?22:20)};
 
 const actors=dt=>{const G0=L.gate;for(const e of A){e.a+=dt;const f=e.a/DUR[e.k];
- if(e.k==='in'){const d=L.desks[Math.max(0,Math.min(L.desks.length-1,Math.round(S.open)-1))],u=cl(f*1.9),v=cl((f-.55)/.45);if(u<1)man(lerp(-ox-40,G0.x-22,u),G0.y,{shirt:e.c,hat:0,walk:1,p:e.v*9,hold:(a,b)=>paper(a+4,b-8)});
+ if(e.k==='in'){const d=L.desks[Math.max(0,Math.min(L.desks.length-1,Math.round(S.open)-1))],u=cl(f*1.9),v=cl((f-.55)/.45);if(u<1)man(lerp(L.wide?-ox-40:470,G0.x-22,u),G0.y,{shirt:e.c,hat:0,walk:1,p:e.v*9,hold:(a,b)=>paper(a+4,b-8)});
   else{const X=lerp(G0.x,d.x,v),Y=lerp(G0.y-60,d.y-40,v)-Math.sin(v*Math.PI)*70;paper(X,Y,1.5,'#8ff0d8');if(v<.7){man(G0.x-22,G0.y,{shirt:e.c,hat:0,face:'happy',al:2.6,ar:-2.6});bub(G0.x+4,G0.y-118,'Job taken!','#8ff0d8')}}}
- if(e.k==='no'){if(e.a<1)man(lerp(-ox-40,G0.x-26,e.a),G0.y,{shirt:e.c,hat:0,mo:e.v>.5?1:0,walk:1,p:e.v*9,hold:(a,b)=>paper(a+4,b-8)});else{const u=(e.a-1)/1.8;man(G0.x-26-u*260,G0.y-Math.sin(u*Math.PI)*110,{shirt:e.c,hat:0,face:'sad',rot:-u*8,al:2,ar:-2});if(u<.55)bub(G0.x+6,G0.y-118,e.w||'Full right now!')}}
+ if(e.k==='no'){if(e.a<1)man(lerp(L.wide?-ox-40:470,G0.x-26,e.a),G0.y,{shirt:e.c,hat:0,mo:e.v>.5?1:0,walk:1,p:e.v*9,hold:(a,b)=>paper(a+4,b-8)});else{const u=(e.a-1)/1.8;man(G0.x-26-u*260,G0.y-Math.sin(u*Math.PI)*110,{shirt:e.c,hat:0,face:'sad',rot:-u*8,al:2,ar:-2});if(u<.55)bub(G0.x+6,G0.y-118,e.w||'Full right now!')}}
  if(e.k==='shuttle'){const[a,b,y]=L.road,bad=!e.ok,u=bad?Math.min(f*1.35,.62):cl(f*1.15),X=lerp(a+20,b-30,u),tip=bad?cl((f-.46)*5):0,by=y+18;
   x.save();x.translate(X,by);x.rotate(tip*1.9);const hv=tip?0:Math.sin(now*6+e.v*9)*3;if(!tip)el(0,-2,34,6,'#8ff0d8aa');x.translate(0,hv);rr(-46,-40,92,24,12,'#ff7a59');rr(-46,-28,92,6,3,'#ffffff');rr(20,-54,24,18,9,'#bfeaff');ci(-34,-17,5,'#1d2340');ci(34,-17,5,'#1d2340');if(!tip)for(let i=0;i<e.n;i++)paper(-34+i*(46/Math.max(1,e.n-1||1)),-50,.8);x.restore();
   man(X+78,by,{s:.8,shirt:'#3b5fa0',walk:!tip,p:e.v*7,face:tip?'sad':0,al:tip?2.7:.4,ar:tip?-2.7:1.3});
@@ -351,8 +380,8 @@ const pick0=(e,a)=>a[e.v*a.length|0];
 const IV=.017;
 // a young period has little work in it yet, so shares are taken against at least the last period's total (21,043 B)
 const NETMIN=21043,vch=()=>(BASE+S.paid)/(Math.max(mode==='live'?NETMIN:0,at(N,mode==='live'?T1:t,1))*1000)*6220800;
-const screen=()=>{const{x:a,y:b,w,h}=L.screen,z=L.wide?.86:1;if(L.wide){x.fillStyle='#3a4266';x.fillRect(a+50,b+h,14,566-b-h);x.fillRect(a+w-64,b+h,14,566-b-h)}
- rr(a,b,w,h,12,'#3a4266');rr(a+7,b+7,w-14,h-14,6,'#141a33');const l=a+24,r=a+w-24,tr=mode==='try';
+const screen=()=>{const{x:a,y:b,w,h}=L.screen,z=L.wide?.86:1;if(L.wide){x.fillStyle='#3a4266';x.fillRect(a+50,b+h,14,L.G-24-b-h);x.fillRect(a+w-64,b+h,14,L.G-24-b-h)}
+ rr(a-4,b-4,w+8,h+8,18,'#5ff2ff30');rr(a,b,w,h,15,'#8b95e0');rr(a+4,b+4,w-8,h-8,12,'#0d1136');const l=a+24,r=a+w-24,tr=mode==='try';
  const tot=(mode==='live'&&C.length?C[C.length-1][1]:(tr?0:BASE)+S.paid).toFixed(1)+'M';
  tx(tr?'Work paid in your test':'Total paid this period',l,b+32,16*z,'#cdd6ff','left','700');tx(tot,l,b+74,42*z,'#ffc83d','left');
  tx(tr?'Jobs':'Jobs since '+GP.from,r,b+32,16*z,'#cdd6ff','right','700');tx((S.taken>=S.jobs&&S.taken?`of ${Math.round(S.taken)}`:'so far'),r,b+72,19*z,'#cdd6ff','right','700');const q0=x.measureText((S.taken>=S.jobs&&S.taken?`of ${Math.round(S.taken)}`:'so far')).width;tx(S.jobs+' paid',r-q0-8,b+72,28*z,'#8ff0d8','right');
@@ -367,7 +396,7 @@ const hot=()=>[['gate',L.gate.x,L.gate.y-75,110,90,L.gate.y-200],['desks',L.barn
 
 const INFO={
 gate:['Gate',()=>`A buyer's program asks: “Do you have a free desk?” The guard answers in seconds. ${mode!=='try'?(S.shut?S.shut[0]==='C'?'The miner is marked not ready right now, so it takes no new jobs, even with free desks. ':'Every desk is booked right now. ':'The gate is open right now. ')+'The buyers walking up are drawn for show: this page does not count refusals live.':`In your test, ${S.refused} were turned away and ${S.taken} taken.`} A refusal costs nothing.`],
-desks:['Desks',()=>`${S.slots} desks, one job each. Answering: the GPU wrote an answer in the last few minutes. Quiet: the buyer has gone silent but still holds the desk. Proving: the buyer is done and receipts are still missing. Paying: every receipt is on the chain and the payment is on its way. Empty: held, but no question came yet. Unknown: the miner's own numbers are missing or older than 12 minutes. Time up: the job's time ran out before the payment, so this work is very likely lost. The bin holds the jobs of the last 3 hours that ran out of time without a payment, checked against the network's own record. The desks are lined up by what they are doing, and inside each group the most proven job comes first. Offered: no job yet, but a buyer holds a signed offer for this desk, so the miner can't give it to someone else until the offer runs out. Blocked: the desk is empty, but older jobs still hold its share of the GPU until they end. The plate on the desk is the job's tag, the same one as in the list below and at the payout. The first line is the estimated work not paid yet. 87% · 27/31 means 27 of its 31 answers are proven on the chain; a question mark means the miner's own count is missing or older than the chain's. The bar shows how much of the job's time is used.`],
+desks:['Desks',()=>`${S.slots} desks, one job each. Answering: the GPU wrote an answer in the last few minutes. Quiet: the buyer has gone silent but still holds the desk. Proving: the buyer is done and receipts are still missing. Paying: every receipt is on the chain and the payment is on its way. Empty: held, but no question came yet. Unknown: the miner's own numbers are missing or older than 12 minutes. Time up: the job's time ran out before the payment, so this work is very likely lost. The bin holds the jobs of the last 3 hours that ran out of time without a payment, checked against the network's own record. The desks are lined up by what they are doing, and inside each group the most proven job comes first. Offered: no job yet, but a buyer holds a signed offer for this desk, so the miner can't give it to someone else until the offer runs out. Blocked: the desk is empty, but older jobs still hold its share of the GPU until they end. The plate on the console is the job's tag, the same one as in the list below and at the payout. The hologram shows the minutes left, the estimated work not paid yet, and the proof: 27/31 means 27 of its 31 answers are proven on the chain, and each lit block is one of them. A question mark means the miner's own count is missing or older than the chain's. The rim of the console fills up as the job's time runs out and turns pink in the last 15 minutes.`],
 gpu:['The GPU',()=>`${gk==='g4'?'The RTX 4090 runs Qwen3-14B and writes the answers.':'The A6000 (RTX PRO 6000) runs Qwen3-14B since 22:38 on 29 Dec (Qwen3-32B from 18:40 to 22:38) and writes the answers.'} It has served ${S.served.toFixed(0)}M G_n so far, against ${S.paid.toFixed(0)}M paid. So the GPU is not the slow part: it often sits idle, waiting for the shuttle.`],
 pack:['Packing',()=>`Every answer needs its own receipt on the chain. This worker puts up to 32 on one shuttle (8 before 16:23 on 29 December), and a finished job's proof and payment go first. ${S.lock?'The signer is locked right now, so nothing new can leave until the last shuttle is accounted for.':'If a shuttle goes missing, the signer locks for a few minutes.'}`],
 road:['The flight to the chain',()=>`This is where jobs are won or lost. ${Math.round(S.landed)} receipts have landed and ${Math.round(S.missed)} missed (${S.landed+S.missed?Math.round(S.landed/(S.landed+S.missed)*100):0}% landed). A missed shuttle goes back and tries again, and the job's clock keeps running (about two hours, less if the buyer chose a shorter one).`],
@@ -382,7 +411,7 @@ cv.onclick=e=>{const r=cv.getBoundingClientRect(),X=((e.clientX-r.left)*dpr-tf[1
 const hm=v=>`${String((v/60|0)%24).padStart(2,'0')}:${String(Math.floor(v%60)).padStart(2,'0')}`;
 const ui=()=>{if(mode==='job')return;if(mode!=='try'){$('clock').textContent=mode==='live'?`Read at ${hm(T1)} Bangkok`:`${hm(t)} Bangkok, ${hm(t+GP.zone)} in ${GP.place}`;$('sub').textContent=mode==='live'?`Paid work, desks and jobs come straight from the network, about every 15 seconds. New jobs and payments play as they land. Tap a worker to see what they do.`:`From ${GP.from} to the last reading, sped up. Tap a worker to see what they do.`;if(document.activeElement!==$('seek')||playing)$('seek').value=t}else $('clock').textContent=`${Math.floor(sim.t/60)} h ${String(Math.floor(sim.t%60)).padStart(2,'0')} min of testing`};
 const draw=dt=>{if(!L.wide&&groupSig()!==L.sig)layout();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);view(dt);back();screen0();barn();desk();gate();gpu();pack();road();office();vault();actors(dt);if(mode==='job')hero();else ring();screenTop();if(mode==='job'&&J.i===7)confet()};
-const road=()=>{const[a,b,y]=L.road;x.fillStyle='#a3aed0';x.fillRect(L.wide?a-20:-ox,y+8,L.wide?b-a+60:b+ox+20,20);plant(lerp(a,b,.72),y+8,.6)};
+const road=()=>{const[a,b,y]=L.road;x.fillStyle='#5b64b4';x.fillRect(L.wide?a-20:-ox,y+8,L.wide?b-a+60:b+ox+20,20);plant(lerp(a,b,.72),y+8,.6)};
 let END=2285.3+(2160000-2138537)*2.01/60;const realNow=()=>(Date.now()-Date.UTC(2026,11,27,17))/6e4;
 const left=()=>{const m=Math.max(0,END-realNow()),p=v=>String(v|0).padStart(2,'0');return`${p(m/60)}:${p(m%60)}:${p(m*60%60)}`};
 const tick2=(a,b,s=1,rot=0)=>{x.save();x.translate(a,b);x.rotate(rot);rr(-17*s,-10*s,34*s,20*s,3*s,'#ffc83d');rr(-13*s,-7*s,26*s,14*s,2*s,'#ffffff');x.fillStyle='#e0457b';x.fillRect(-8*s,-2*s,16*s,3.5*s);x.restore()};
@@ -411,7 +440,7 @@ const ST=[
 ['Paid','19:01, after 57 minutes',6,()=>'11.4M G_n is credited and the buyer pays 1.98 FLOP. An inference voucher comes with it straight away: about 0.19 for this job. No waiting for the payout timer.'],
 ['Payout timer',()=>`${left()} to go`,8,()=>`The paid work waits in the vault until the payout, about ${hm(END)} on Wednesday. If it happened now, this one job would be worth about ${(11.359/(at(N,T1,1)*1000)*6220800).toFixed(0)} vouchers and the whole pile about ${Math.round(vch())}. Every miner's new work shrinks each share, so the 4090 has to keep going.`],
 ['Voucher payout','When the clock hits zero',8,()=>`6.2 million vouchers and 6.2 million FLOP are shared by paid work. The likely share for the 4090 is about 400 of each. That is on top of the inference vouchers from each job, about ${(PAY.reduce((a,p)=>a+p[1],0)*IV).toFixed(1)} since 16:07. New York's last four payouts were 1,205, 695, 1,621 and 597. Then the clock restarts.`]];
-const target=()=>{const w=L.wide,i=J.i,g=(p,vw,dx=0)=>[p.x+dx,p.y,vw];if(i<2)return g(L.gate,w?760:460,w?60:90);if(i===2)return w?[540,420,880]:[330,644,600];if(i===3)return g(L.gpu,w?760:500,-20);if(i===4)return g(L.pack,w?720:440,30);if(i===5)return[(L.road[0]+L.road[1])/2+(w?0:40),L.road[2],w?760:470];if(i===6)return g(L.office,w?700:440,w?0:-20);
+const target=()=>{const w=L.wide,i=J.i,g=(p,vw,dx=0)=>[p.x+dx,p.y,vw];if(i<2)return g(L.gate,w?760:460,w?60:90);if(i===2)return w?[540,470,1000]:[310,560,620];if(i===3)return g(L.gpu,w?760:500,-20);if(i===4)return g(L.pack,w?720:440,30);if(i===5)return[(L.road[0]+L.road[1])/2+(w?0:40),L.road[2],w?760:470];if(i===6)return g(L.office,w?700:440,w?0:-20);
  if(i===7)return J.u<.42?g(L.cash,w?700:440,w?-20:-60):[L.screen.x+L.screen.w/2,L.screen.y+L.screen.h+(w?40:60),w?860:620];return g(L.vault,w?800:560,w?-10:-10)};
 const OUT=[0,'Full! The buyer walks away with nothing lost, and the guard waits for the next one.',0,0,0,'The receipts never reach the chain in time. The signer locks for a few minutes, then the same receipts go back to packing and try again. The two-hour clock keeps running.','Two hours are up before the last proof lands. The buyer gets the deposit back, and the 4090 earns nothing for the work it did.'];
 const hero=()=>{const{i,u,bad}=J,B='#c95f8a',G=L.gate,gold='#ffc83d',buyer=(X,o={})=>man(X,G.y,{s:1.05,shirt:'#4b59c9',hat:0,p:2.1,...o}),sheet=(X,Y,s=1.6)=>{ci(X,Y,26*s*.7,'#ffc83d44');paper(X,Y,s,gold)};
