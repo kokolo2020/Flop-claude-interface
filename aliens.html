@@ -23,12 +23,12 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </head>
 <body>
 <style>
-#tabs{display:flex;gap:6px;border-bottom:3px solid var(--line);margin-bottom:14px}#tabs button{flex:0 1 220px;border-bottom:0;border-radius:8px 8px 0 0;font-size:18px}#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#tabs{display:flex;gap:6px;border-bottom:3px solid var(--line);margin-bottom:14px}#tabs button{flex:0 1 220px;border-bottom:0;border-radius:8px 8px 0 0;font-size:18px}#tabs #ttop{flex:0 1 220px;display:grid;place-items:center;text-align:center;border:2px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--card);color:var(--ink);font:700 18px/1.15 "Nunito Sans",system-ui,sans-serif;text-decoration:none;padding:4px 8px}#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 header{padding-block:12px}#live{float:right;font-weight:900;margin:0!important}#live.on{color:var(--go)}#live.on::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--go);margin-right:8px;animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.25}}header p{margin-top:6px}
 #stage{position:relative;background:#c3cbe0}
 canvas{display:block;width:100%;cursor:pointer;touch-action:pan-y}
 </style>
-<header class="w"><div id="tabs" role="tablist" aria-label="Choose a GPU"><button role="tab" id="tg4" aria-selected="true">Single 4090</button><button role="tab" id="ta6" aria-selected="false">A6000</button></div><p id="live">Connecting to the network</p><h1 id="ttl">Single 4090 miner</h1><p id="sub"></p></header>
+<header class="w"><div id="tabs" role="tablist" aria-label="Choose a GPU"><button role="tab" id="tg4" aria-selected="true">Single 4090</button><button role="tab" id="ta6" aria-selected="false">A6000</button><a id="ttop" href="top.html">Top 3 miners</a></div><p id="live">Connecting to the network</p><h1 id="ttl">Single 4090 miner</h1><p id="sub"></p></header>
 <div id="stage"><canvas id="c" role="img" aria-label="Cartoon workshop: buyers ask at the gate, workers run the job on the GPU, a shuttle takes receipts to the chain, and a cashier pays"></canvas></div>
 <style>
 #nums{padding-block:18px 6px;display:grid;gap:18px}
