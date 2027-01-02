@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T17:10:00+07:00",
+ "updated": "2027-01-02T13:30:00+07:00",
  "live": [
   {
    "miner": 1,
@@ -21,20 +21,20 @@
   },
   {
    "miner": 2,
-   "start": "2026-12-28T15:34:17+07:00",
+   "start": "2027-01-02T13:14:31+07:00",
    "end": null,
-   "wstart": "2026-12-28T08:34:17Z",
-   "place": "Texas",
-   "card": "RTX 4090 48 GB",
+   "wstart": "2027-01-02T06:14:31Z",
+   "place": "Finland",
+   "card": "2x RTX 5090 32 GB",
    "model": "Qwen3-14B",
-   "slots": 16,
+   "slots": 24,
    "deposit": 1,
-   "turns": 128,
+   "turns": 256,
    "window": 3600,
-   "change": "Registrations sent in batches of up to 8",
-   "worker": "0.1.885 + New York fixes and fee rule + batching, stops at 1,000 FLOP",
-   "cap": 165271,
-   "price": 0.633,
+   "change": "Moved from the Texas RTX 4090 to two RTX 5090 cards, same account and settings",
+   "worker": "0.1.885 + our changes (same file as on Texas)",
+   "cap": 473297,
+   "price": 2.145,
    "address": "5GgLDa6vepdYv7hePYdMhpyZtXoHC6Jb8uTdM9zGm88HzMM8"
   }
  ],
@@ -598,6 +598,26 @@
    "served": 84,
    "flop": null,
    "reg": null
+  },
+  {
+   "miner": 2,
+   "start": "2026-12-28T15:34:17+07:00",
+   "end": "2027-01-02T13:13:18+07:00",
+   "place": "Texas",
+   "card": "RTX 4090 48 GB",
+   "model": "Qwen3-14B",
+   "slots": 16,
+   "deposit": 1,
+   "turns": 128,
+   "window": 3600,
+   "change": "Registrations sent in batches of up to 8; later 24 desks and 256 answers per job. Ended by the move to Finland",
+   "hours": 117.7,
+   "ready": null,
+   "opened": null,
+   "paid": null,
+   "served": null,
+   "flop": null,
+   "reg": null
   }
  ],
  "cards": [
@@ -730,6 +750,16 @@
    0.633,
    135,
    "The lock clearer was not moved along; five finished locks held it closed"
+  ],
+  [
+   "2 Jan",
+   "2x RTX 5090",
+   "Finland",
+   "Qwen3-14B",
+   473297,
+   2.145,
+   9,
+   "Both cards measured together. Closed 8 min 40 s for the move from the Texas 4090"
   ]
  ]
 }
